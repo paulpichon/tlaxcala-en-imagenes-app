@@ -146,6 +146,32 @@ export interface UsuarioLogueado {
   url: string; // slug del perfil
   uid: string;
   _id: string;
+  /** Solo en `GET /api/auth/me` (y desde la Fase 5 en perfil ajeno y autor de posteos). Ausente = `[]`. */
+  insignias?: Insignia[];
+  /** Solo en `GET /api/auth/me`. `null` si el backend no pudo contar los posteos: no mostrar nada. */
+  fundador?: ProgresoFundador | null;
+}
+/**
+ * Insignia de un usuario. `tipo` es un enum extensible del backend: los tipos
+ * que el frontend no conozca se ignoran (`string` para no romper con valores nuevos).
+ */
+export interface Insignia {
+  tipo: 'fundador' | (string & {});
+  otorgadaAt: string; // ISO-8601
+}
+/**
+ * Progreso hacia «Usuario Fundador» (`GET /api/auth/me` → `data.usuario.fundador`).
+ * Contrato: `login-autenticacion/docs/specs/SPECS-FRONTEND-USUARIOS-FUNDADORES.md`.
+ * - `esFundador` sale de la insignia, **no** de `posteos >= meta`.
+ * - `abierto` es la fuente de verdad (reloj del servidor), no `cierre` contra el reloj local.
+ */
+export interface ProgresoFundador {
+  meta: number;
+  posteos: number;
+  faltan: number;
+  cierre: string; // ISO-8601 UTC
+  abierto: boolean;
+  esFundador: boolean;
 }
 // Tipo de datos para el perfil de usuario
 // Extiende de UsuarioLogueado y agrega estadísticas adicionales 
@@ -232,6 +258,12 @@ export interface IAuthContext {
   fetchWithAuth: (input: RequestInfo, init?: RequestInit) => Promise<Response>;
   /** 🔄 Actualiza parcialmente los datos del usuario en memoria */
   updateUser: (newData: Partial<UsuarioLogueado>) => void;
+  /**
+   * Vuelve a pedir `GET /api/auth/me` y fusiona el resultado con el usuario en
+   * memoria (p. ej. para mover la barra de «Usuario Fundador» tras publicar o
+   * borrar). Best-effort: nunca lanza.
+   */
+  refrescarUsuario: () => Promise<void>;
 }
 // Interface para el usuario que da like a un posteo
 // Esta interface representa a un usuario que ha dado like a un posteo

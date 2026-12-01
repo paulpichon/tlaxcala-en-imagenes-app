@@ -83,7 +83,11 @@ export default function PerfilUsuarioContainer({ url }: UrlProps) {
           <div className="contenedor_contenido_principal">
             <div className="container-fluid">
               {/* ✅ Pasamos el total sincronizado */}
-                <InformacionUsuarioPerfil usuario={usuario} totalPosteos={totalPosteos} />
+                <InformacionUsuarioPerfil
+                  usuario={usuario}
+                  totalPosteos={totalPosteos}
+                  onPostCreated={handlePostCreated}
+                />
             </div>
           </div>
 

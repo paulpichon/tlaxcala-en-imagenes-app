@@ -357,6 +357,26 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser((prev) => (prev ? { ...prev, ...newData } : prev));
   }, []);
 
+  /**
+   * Vuelve a leer `/me` y lo fusiona con el usuario en memoria (si sigue habiendo
+   * sesión). Lo usan la creación/borrado de posteos (barra de Usuario Fundador) y
+   * la revalidación al volver a la pestaña. Best-effort: los cierres por
+   * SESSION_REVOKED / ACCOUNT_RESTRICTED ya los aplica fetchWithAuth y cualquier
+   * otro error se ignora.
+   */
+  const refrescarUsuario = useCallback(async () => {
+    try {
+      const data = await apiGet<ApiResponse<{ usuario: UsuarioLogueado }>>(
+        fetchWithAuth,
+        '/api/auth/me'
+      );
+      const usuario = data.data?.usuario;
+      if (usuario) setUser((prev) => (prev ? { ...prev, ...usuario } : prev));
+    } catch {
+      // Ver comentario de la función.
+    }
+  }, [fetchWithAuth]);
+
   const logout = useCallback(async () => {
     try {
       // Antes del logout, con la sesión aún válida: este dispositivo deja de
@@ -468,15 +488,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (document.visibilityState !== 'visible') return;
       if (Date.now() - ultimaRevalidacion < INTERVALO_REVALIDACION_MS) return;
       ultimaRevalidacion = Date.now();
-      apiGet(fetchWithAuth, '/api/auth/me').catch(() => {
-        // Los cierres por SESSION_REVOKED / ACCOUNT_RESTRICTED ya los aplicó
-        // fetchWithAuth; cualquier otro error se ignora.
-      });
+      // Además de revalidar, trae datos frescos (p. ej. el progreso de Usuario
+      // Fundador si se publicó desde otro dispositivo).
+      void refrescarUsuario();
     };
 
     document.addEventListener('visibilitychange', alCambiarVisibilidad);
     return () => document.removeEventListener('visibilitychange', alCambiarVisibilidad);
-  }, [haySesion, fetchWithAuth]);
+  }, [haySesion, refrescarUsuario]);
 
   return (
     <AuthContext.Provider
@@ -491,6 +510,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         logout,
         fetchWithAuth,
         updateUser,
+        refrescarUsuario,
       }}
     >
       {children}

@@ -12,13 +12,16 @@ import CambiarImagenModal from "../CambiarImagenModal";
 import FollowersModal from "./FollowersModal";
 import { FiCamera } from "react-icons/fi";
 import FollowingModal from "./FollowingModal";
+import ProgresoFundador from "../fundadores/ProgresoFundador";
 
 interface Props {
   usuario: UsuarioPerfil;
   totalPosteos?: number;
+  /** Tras publicar desde la tarjeta de Usuario Fundador (recarga el grid). */
+  onPostCreated?: () => void;
 }
 
-export default function InformacionUsuarioPerfil({ usuario, totalPosteos }: Props) {
+export default function InformacionUsuarioPerfil({ usuario, totalPosteos, onPostCreated }: Props) {
   const { user } = useAuth();
   const isOwnProfile = user?.uid === usuario._id;
 
@@ -145,6 +148,13 @@ export default function InformacionUsuarioPerfil({ usuario, totalPosteos }: Prop
           <div className="text-muted small">Siguiendo</div>
         </div>
       </div>
+
+      {/* Usuario Fundador (F1): solo en el perfil propio */}
+      {isOwnProfile && (
+        <div className="mt-3">
+          <ProgresoFundador onPostCreated={onPostCreated} />
+        </div>
+      )}
 
     </div>
   </div>

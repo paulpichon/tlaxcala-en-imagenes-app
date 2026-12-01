@@ -16,12 +16,13 @@ import {
   ApiErrorCode,
 } from "@/lib/apiClient";
 import { invalidarCatalogos } from "@/lib/catalogos";
+import { sumarPosteoFundador } from "@/lib/fundadores";
 
 export function useCrearPosteo(
   onPostCreated?: (newPost?: Posteo) => void,
   onSuccess?: () => void
 ) {
-  const { fetchWithAuth } = useAuth();
+  const { fetchWithAuth, user, updateUser, refrescarUsuario } = useAuth();
 
   /*
   ─────────────────────────────────────
@@ -202,6 +203,11 @@ export function useCrearPosteo(
         isFavorito: data.data.posteo.isFavorito ?? false,
         isFollowing: data.data.posteo.isFollowing ?? false,
       });
+
+      // Usuario Fundador: la barra se mueve al instante y luego se confirma
+      // con /me (el backend es quien cuenta los posteos válidos).
+      if (user?.fundador) updateUser({ fundador: sumarPosteoFundador(user.fundador) });
+      void refrescarUsuario();
 
       resetForm();
       onSuccess?.();

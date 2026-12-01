@@ -29,7 +29,7 @@ const ModalOpcionesPublicacion: React.FC<ModalOpcionesPublicacionProps> = ({
   onPostUpdated,
   onPostReported,
 }) => {
-  const { user, fetchWithAuth } = useAuth();
+  const { user, fetchWithAuth, refrescarUsuario } = useAuth();
   const pathname = usePathname();
   const { favoritosMap } = useFavorito();
 
@@ -99,6 +99,9 @@ const ModalOpcionesPublicacion: React.FC<ModalOpcionesPublicacionProps> = ({
       setShowConfirmDelete(false);
       onClose?.();
       onPostDeleted?.(selectedImage._id);
+      // Usuario Fundador: el conteo baja antes del cierre. Se pide a /me en
+      // lugar de restar localmente (un posteo oculto por moderación no contaba).
+      void refrescarUsuario();
     } catch (err) {
       const msg = getUserMessage(err, 'eliminar_posteo');
       console.error(msg, err);
