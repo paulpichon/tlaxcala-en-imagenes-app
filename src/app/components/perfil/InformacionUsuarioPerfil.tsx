@@ -150,11 +150,7 @@ export default function InformacionUsuarioPerfil({ usuario, totalPosteos, onPost
       </div>
 
       {/* Usuario Fundador (F1): solo en el perfil propio */}
-      {isOwnProfile && (
-        <div className="mt-3">
-          <ProgresoFundador onPostCreated={onPostCreated} />
-        </div>
-      )}
+      {isOwnProfile && <ProgresoFundador onPostCreated={onPostCreated} className="mt-3" />}
 
     </div>
   </div>

@@ -17,6 +17,19 @@ const FILTROS: { valor: FiltroNotificaciones; etiqueta: string }[] = [
   { valor: "posteo_eliminado_moderacion", etiqueta: "Moderación" },
 ];
 
+/**
+ * Ruta interna relativa del mismo formato que valida el backend
+ * (`Notificacion.enlace`): empieza con una sola `/`, sin `//host`, `\`,
+ * esquema ni espacios.
+ */
+const RUTA_INTERNA = /^\/(?!\/)[A-Za-z0-9\-._~/?=&%]*$/;
+
+/** Devuelve `enlace` si es una ruta interna segura; si no, `null` (se ignora). */
+function enlaceInternoSeguro(enlace: unknown): string | null {
+  if (typeof enlace !== "string" || enlace.length > 200) return null;
+  return RUTA_INTERNA.test(enlace) ? enlace : null;
+}
+
 export default function ListaNotificaciones() {
   const router = useRouter();
   const {
@@ -192,6 +205,14 @@ export default function ListaNotificaciones() {
                           notif={notif}
                           onClick={(id, urlUsuario) => {
                             marcarComoLeida(id);
+                            // `enlace` (2026-12-01): si viene, manda sobre la
+                            // navegación por tipo (bienvenida, inicio de sesión
+                            // nuevo, avisos de Usuarios Fundadores).
+                            const enlace = enlaceInternoSeguro(notif.enlace);
+                            if (enlace) {
+                              router.push(enlace);
+                              return;
+                            }
                             // Comentario, like y nueva publicación: abren el posteo
                             // (no el perfil del emisor, que en `like` es solo la
                             // última persona). Si el posteo ya no existe
@@ -205,18 +226,18 @@ export default function ListaNotificaciones() {
                               if (posteoId) router.push(`/posteo/${posteoId}`);
                               return;
                             }
-                            // Seguridad: el aviso de inicio de sesión nuevo abre las
-                            // sesiones activas. El backend solo distingue el subtipo
-                            // por el `mensaje`; el de contraseña no navega.
+                            // Seguridad sin `enlace` (anteriores al 2026-12-01): el
+                            // aviso de inicio de sesión nuevo se reconoce por el
+                            // `mensaje` y abre las sesiones; el de contraseña no navega.
                             if (notif.tipo === "seguridad") {
                               if (notif.mensaje.startsWith("Nuevo inicio de sesión")) {
                                 router.push("/configuracion/sesiones");
                               }
                               return;
                             }
-                            // Resto de avisos de sistema (moderación, reportes,
-                            // bienvenida): sin emisor, no navegan. Anonimato de
-                            // reportes: nunca abrir el posteo reportado.
+                            // Resto de avisos de sistema sin `enlace` (moderación,
+                            // reportes, bienvenidas antiguas): no navegan. Anonimato
+                            // de reportes: nunca abrir el posteo reportado.
                             if (
                               notif.tipo === "posteo_eliminado_moderacion" ||
                               notif.tipo === "reporte_resuelto" ||

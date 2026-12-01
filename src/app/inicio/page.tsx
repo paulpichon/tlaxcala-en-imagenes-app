@@ -8,6 +8,7 @@ import PublicacionUsuario from "../components/inicio/PublicacionUsuario";
 import NuevosUsuariosRegistrados from "../components/NuevosUsuariosRegistrados";
 import Publicidad from "../components/Publicidad";
 import FooterSugerencias from "../components/FooterSugerencias";
+import ProgresoFundador from "../components/fundadores/ProgresoFundador";
 
 // ✅ Metadata optimizada para la página de inicio
 export const metadata: Metadata = {
@@ -91,6 +92,8 @@ export default function Inicio() {
             </div>
             
             <div className="contenedor_contenido_principal" role="main">
+              {/* Usuario Fundador: destino de los avisos de arranque y recordatorio */}
+              <ProgresoFundador mostrarSiEsFundador={false} className="px-3 pt-3" />
               <PublicacionUsuario />
             </div>
           </div>

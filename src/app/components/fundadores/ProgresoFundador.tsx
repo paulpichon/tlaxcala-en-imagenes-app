@@ -17,6 +17,13 @@ import estilos from "@/app/ui/fundadores/fundadores.module.css";
 interface Props {
   /** Se llama tras publicar desde el botón de la tarjeta (p. ej. para recargar el grid del perfil). */
   onPostCreated?: (newPost?: Posteo) => void;
+  /**
+   * Muestra la tarjeta «Eres Usuario Fundador» cuando ya tiene la insignia.
+   * En `/inicio` va en `false`: ahí solo interesa el progreso de la campaña.
+   */
+  mostrarSiEsFundador?: boolean;
+  /** Clases del contenedor; solo se renderiza si hay tarjeta (sin huecos vacíos). */
+  className?: string;
 }
 
 /**
@@ -24,7 +31,11 @@ interface Props {
  * Lee `user.fundador` de `/me`; si no viene (backend sin la Fase 2) o es
  * `null` (fallo del conteo), no renderiza nada.
  */
-export default function ProgresoFundador({ onPostCreated }: Props) {
+export default function ProgresoFundador({
+  onPostCreated,
+  mostrarSiEsFundador = true,
+  className,
+}: Props) {
   const { user } = useAuth();
   const [mostrarCrear, setMostrarCrear] = useState(false);
   /** El modal se monta la primera vez que se abre y luego se conserva (toast de éxito). */
@@ -46,11 +57,15 @@ export default function ProgresoFundador({ onPostCreated }: Props) {
 
   const fundador = user?.fundador;
   const estado = estadoProgresoFundador(fundador);
+  const visible =
+    !!fundador && estado !== "oculto" && (mostrarSiEsFundador || estado !== "fundador");
 
   return (
     <>
-      {fundador && (
-        <ContenidoProgreso estado={estado} fundador={fundador} onPublicar={abrirCrear} />
+      {visible && (
+        <div className={className}>
+          <ContenidoProgreso estado={estado} fundador={fundador} onPublicar={abrirCrear} />
+        </div>
       )}
       {/* Fuera de las ramas: al publicar la 3.ª foto la tarjeta pasa a «meta
           cumplida» y el modal (con su toast de éxito) debe seguir montado. */}

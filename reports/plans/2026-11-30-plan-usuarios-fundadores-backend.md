@@ -26,12 +26,13 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 | Orden | Fase | Qué hace el backend | Fecha meta | Estado | Impacto en el frontend |
 |---|---|---|---|---|---|
 | 1 | 0 | Constantes y helper (`META = 3`, cierre en UTC) | 1–2 dic | ✅ Hecha (`86320b5`, `aac163c`) | Ninguno. |
-| 2 | 3 | Script de envío del correo de campaña a cuentas con 0–2 posteos | Envío 3–4 dic | ✅ Script hecho (`01bbb59`, `7c758cd`, `fef6cca`); ⏳ envío pendiente. Recordatorio opcional (10–11 dic) sin implementar | El botón del correo abre `{FRONTEND_URL}/inicio` (F0, verificado). |
+| 2 | 3 | Script de envío del correo de campaña a cuentas con 0–2 posteos | Envío 3–4 dic | ✅ Script hecho (`01bbb59`, `7c758cd`, `fef6cca`); ⏳ envío pendiente. Recordatorio por correo descartado (va por in-app y push, Fase 3b) | El botón del correo abre `{FRONTEND_URL}/inicio` (F0, verificado). |
+| 4 | 3b | Avisos in-app y push de arranque (3–4 dic) y recordatorio (10–11 dic), tipo `sistema` | 3–4 dic / 10–11 dic | ⏳ Pendiente | Ninguno obligatorio (ver «Avisos a los usuarios»). |
 | 3 | 1 | `Usuario.insignias: [{ tipo, otorgadaAt }]` | 4–6 dic | ✅ Hecha (`33841d0`) | Ninguno todavía. |
 | 3 | 2 | `GET /api/auth/me` agrega `usuario.fundador` y `usuario.insignias` | 4–6 dic | ✅ Hecha (`33841d0`) | **F1**: barra de progreso. |
-| 4 | 4 | Script de otorgamiento | 14 dic | ⏳ Pendiente | Ninguno. |
-| 4 | 5 | `insignias` en `GET /api/usuarios/:url` y en el autor de los posteos | 14 dic | ⏳ Pendiente (contrato provisional) | **F2**: insignia visible. |
-| 5 | 6 | Spec para el frontend, `docs/api/`, README, CHANGELOG, AGENTS | 14–15 dic | 🟡 Spec adelantada (`0b35359`); falta el resto | Contrato final. |
+| 5 | 4 | Script de otorgamiento + aviso in-app y push «¡Eres Usuario Fundador!» | 14 dic | ⏳ Pendiente | Ruta del perfil propio confirmada: `/{usuario.url}` (ver «Ruta del perfil propio»). |
+| 5 | 5 | `insignias` en `GET /api/usuarios/:url` y en el autor de los posteos | 14 dic | ⏳ Pendiente (contrato provisional) | **F2**: insignia visible. |
+| 6 | 6 | Spec para el frontend, `docs/api/`, README, CHANGELOG, AGENTS | 14–15 dic | 🟡 Spec adelantada (`0b35359`); falta el resto | Contrato final. |
 
 > **Despliegue:** al 2026-12-01 los commits de la campaña están solo en `desarrollo` local del backend (sin push a `origin/desarrollo` ni merge a `main`). F1 no se puede probar contra producción hasta que se despliegue.
 
@@ -88,6 +89,33 @@ Cambio aditivo en `data.usuario`:
 
 No hay códigos de error nuevos.
 
+## Avisos a los usuarios (correo, in-app y push)
+
+**Decisión del backend / producto (2026-12-01):** la campaña avisa por correo, in-app y push en tres momentos. El in-app y el push complementan al correo, no lo reemplazan.
+
+| Momento | Correo | In-app (`/notificaciones`) | Push |
+|---|---|---|---|
+| Arranque (3–4 dic) | ✅ Script listo; envío pendiente | ⏳ Fase 3b | ⏳ Fase 3b |
+| Recordatorio (10–11 dic) | ❌ Descartado (no se manda un segundo correo) | ⏳ Fase 3b | ⏳ Fase 3b |
+| Otorgamiento (14 dic) | ❌ | ⏳ Fase 4 (ya no opcional) | ⏳ Fase 4 |
+
+- Los tres avisos son tipo `sistema` vía `notificar()`, sin correo. Textos:
+  - Arranque, 0 posteos: «Conviértete en Usuario Fundador: publica 3 fotos de Tlaxcala antes del 13 de diciembre».
+  - Arranque, 1–2 posteos: «Te faltan N fotos para ser Usuario Fundador. Tienes hasta el 13 de diciembre».
+  - Recordatorio: «Quedan X días: te faltan N fotos para ser Usuario Fundador».
+  - Otorgamiento: «¡Eres Usuario Fundador de TlaxApp! Tu insignia ya está en tu perfil».
+- Siempre quedan en `/notificaciones`. Llegan además por push solo si la persona tiene el push activado y no silenció `push.sistema` («Avisos de TlaxApp»).
+- Payload del push: `url: '/inicio'` en arranque y recordatorio; en el otorgamiento, la ruta del perfil propio (`/{usuario.url}`, confirmada abajo). Los tres usan `tag: 'fundadores'`, así que cada push reemplaza al anterior en la bandeja.
+- **Navegación al tocar (decisión del 2026-12-01):** el backend agregó `enlace` (opcional) a cada notificación de `GET /api/notificaciones`: ruta interna relativa (`/inicio`, `/configuracion/sesiones`, perfil propio). Arranque y recordatorio → `/inicio`; otorgamiento → perfil propio; también la bienvenida (`/inicio`) y el aviso de inicio de sesión nuevo (`/configuracion/sesiones`). Ver tarea **F3** y `SPECS-FRONTEND-NOTIFICACIONES.md` §3.
+- Al tocar el aviso de arranque o el de recordatorio se llega a `/inicio`, donde ya se ve la tarjeta de progreso (F1, ver abajo).
+- Antes el frontend había recomendado solo correo para arranque y recordatorio (el push en iOS requiere la PWA instalada y el in-app solo lo ve quien entra). Se decidió usar los tres canales porque el costo es bajo y el push alcanza a quien ya tiene la app activa; el correo sigue siendo el canal principal para las cuentas sin posteos.
+
+### Ruta del perfil propio (confirmada por el frontend, 2026-12-01)
+
+- La ruta es **`/{usuario.url}`** (p. ej. `/ana-lopez`), del route group `src/app/(perfil)/[url]`. No existe una ruta fija tipo `/perfil`: el backend la arma por destinatario con `Usuario.url` en el script de la Fase 4, tanto para `enlace` como para `push.url`.
+- El slug cumple la validación de `Notificacion.enlace` (`/^\/(?!\/)[A-Za-z0-9\-._~/?=&%]*$/`).
+- El service worker (`public/sw.js`) resuelve la URL relativa contra el origen y la abre, así que el push no requiere cambios.
+
 ## Tareas del frontend
 
 ### F0 — Destino del correo (antes del 3 dic) ✅
@@ -99,7 +127,11 @@ No hay códigos de error nuevos.
      - El botón de crear posteo (`CrearPosteoModal`) está en `MenuPrincipal`, visible en `/inicio`: publicar es un toque.
    - Pendiente: confirmarlo en un dispositivo real.
 
-### F1 — Progreso hacia Fundador (antes del cierre; meta 6 dic)
+### F1 — Progreso hacia Fundador (antes del cierre; meta 6 dic) ✅ implementada
+
+- Commit `da59264` (2026-12-01): `ProgresoFundador` en el perfil propio, `refrescarUsuario()` en `AuthContext`, helpers en `src/lib/fundadores.ts` e `InsigniaFundador` (ícono provisional) lista para la F2.
+- 2026-12-01 (sin commit): la tarjeta también aparece arriba del feed en `/inicio` (`mostrarSiEsFundador={false}`: ahí no se muestra la tarjeta «Eres Usuario Fundador», solo el progreso).
+- Pendiente probarla con el backend desplegado.
 
 1. Tipos (`src/types/types.ts`):
    - `ProgresoFundador` y `Insignia`.
@@ -129,10 +161,24 @@ No hay códigos de error nuevos.
 3. Accesible: `aria-label` y texto alternativo; no depender solo del color.
 4. Tipos desconocidos en `insignias` se ignoran (el enum crecerá).
 
+### F3 — Navegación de notificaciones con `enlace` (antes del 3 dic, para el aviso de arranque) ✅ implementada
+
+2026-12-01 (sin commit): `enlace?: string` en `Notificacion` (`types.ts`); en `Notificaciones.tsx`, `enlaceInternoSeguro` valida con la misma expresión que el backend (rechaza `//host`, `\`, esquemas y más de 200 caracteres) y, si pasa, `router.push(enlace)` antes de la navegación por tipo. Sin `enlace` se conserva el comportamiento anterior, incluido el respaldo por texto «Nuevo inicio de sesión». Pendiente probarla con el backend desplegado.
+
+1. Tipo: `enlace?: string` en la notificación de `GET /api/notificaciones`.
+2. `NotificacionItem`: si viene `enlace`, al tocar navega con el router interno (`navigate(enlace)`); tiene prioridad sobre la navegación actual por tipo. Nunca `window.location` ni enlace externo.
+3. Defensa: ignorar `enlace` si no empieza con `/` o empieza con `//` (el backend ya lo valida).
+4. Sin `enlace`, comportamiento actual (notificaciones anteriores al cambio).
+5. El aviso de inicio de sesión nuevo trae `enlace: '/configuracion/sesiones'`: se puede dejar de distinguirlo por el texto «Nuevo inicio de sesión» (queda como respaldo para las antiguas).
+
 ## Decisiones abiertas
 
 | Decisión | Responsable | Plazo |
 |---|---|---|
 | Diseño del ícono de la insignia | Producto / diseño | Antes del 14 dic |
 | ¿Insignia también en comentarios, likes y listas de seguidores? (requiere ampliar proyecciones del backend) | Frontend | **Avisar al backend antes del 14 dic** |
-| ¿Progreso también en `/inicio` o solo en el perfil? | Frontend | Con F1 |
+| ~~¿Progreso también en `/inicio` o solo en el perfil?~~ **Decidido (2026-12-01): en los dos**; en `/inicio` solo el progreso, sin la tarjeta de fundador. | Frontend | — |
+| ~~¿Aviso in-app con push el 14 dic?~~ **Decidido (2026-12-01): sí**, obligatorio en la Fase 4. | Backend / producto | — |
+| ~~¿Aviso in-app o push al arranque o como recordatorio?~~ **Decidido (2026-12-01): sí a los dos**; el recordatorio va solo por in-app y push. | Backend / producto | — |
+| ~~Ruta del perfil propio para el `url` del push del otorgamiento~~ **Confirmada (2026-12-01): `/{usuario.url}`**. Falta avisar al backend. | Frontend | Antes del 14 dic |
+| ~~¿Hacer navegables las notificaciones in-app `sistema`?~~ **Decidido (2026-12-01): sí**, con el campo `enlace` (tarea F3). | Producto | — |

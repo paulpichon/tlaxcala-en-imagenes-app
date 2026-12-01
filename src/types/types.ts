@@ -458,6 +458,11 @@ export interface Notificacion {
   // sola notificación por posteo; `emisor` es la última persona y `mensaje` ya
   // viene redactado con el total. No baja al quitar un like.
   contador?: number;
+  // Ruta interna a la que lleva la notificación al tocarla (2026-12-01), p. ej.
+  // `/inicio`, `/configuracion/sesiones` o el perfil propio. Opcional: las
+  // anteriores al cambio no la traen. Tiene prioridad sobre la navegación por
+  // tipo. Usar solo con el router interno y tras `enlaceInternoSeguro`.
+  enlace?: string;
 };
 // ======================================
 // 📦 Favoritos
