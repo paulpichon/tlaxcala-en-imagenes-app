@@ -16,23 +16,31 @@ Espejo del plan del backend: `login-autenticacion/engineering/working/implementa
 ## Regla
 
 - **Usuario Fundador** = cuenta activa con **≥ 3 posteos** (no eliminados ni ocultos por moderación; públicos o de perfil) creados hasta el **13 de diciembre de 2026, 23:59:59, hora de Tlaxcala** (`2026-12-14T05:59:59.999Z`).
-- Se otorga una sola vez (script del backend el 14 de diciembre) y es permanente: borrar posteos después no la quita. Después del cierre no hay más fundadores.
+- Se otorga una sola vez (desde el panel de administración el 14 de diciembre; el script del backend queda de respaldo) y es permanente: borrar posteos después no la quita. Después del cierre no hay más fundadores.
 - El frontend **no calcula** la regla: muestra lo que manda el backend.
 
 ## Estado de las fases del backend
 
 Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va antes que el progreso en `/me` (Fases 1–2). Las fases conservan su número.
 
+**Cambio del 2026-12-01 (backend `780da1d`): dónde se ejecutan los envíos.** Las variables reales de producción solo están en App Platform, así que nada se corre desde una máquina local:
+
+- Arranque (3–4 dic, correo + in-app/push): script desde la **Console de App Platform**.
+- Recordatorio (10–11 dic) y otorgamiento (14 dic): desde un módulo nuevo **«Campañas» del panel de administración** (Fase 7 del backend + `frontend_panel_de_administracion`). El script queda de respaldo.
+
+**Para este frontend no cambia nada**: los avisos, textos, `enlace`, `tag` del push y la ruta del perfil son los mismos; solo cambia quién los dispara.
+
 | Orden | Fase | Qué hace el backend | Fecha meta | Estado | Impacto en el frontend |
 |---|---|---|---|---|---|
 | 1 | 0 | Constantes y helper (`META = 3`, cierre en UTC) | 1–2 dic | ✅ Hecha (`86320b5`, `aac163c`) | Ninguno. |
-| 2 | 3 | Script de envío del correo de campaña a cuentas con 0–2 posteos | Envío 3–4 dic | ✅ Script hecho (`01bbb59`, `7c758cd`, `fef6cca`); ⏳ envío pendiente. Recordatorio por correo descartado (va por in-app y push, Fase 3b) | El botón del correo abre `{FRONTEND_URL}/inicio` (F0, verificado). |
-| 4 | 3b | Avisos in-app y push de arranque (3–4 dic) y recordatorio (10–11 dic), tipo `sistema` | 3–4 dic / 10–11 dic | ✅ Script hecho (`b1fce59`, `1bb4ec7`: `--canal=app`, `--variante=recordatorio`); ⏳ envío pendiente | Ninguno obligatorio: F3 ya navega con `enlace` (ver «Avisos a los usuarios»). |
+| 2 | 3 | Script de envío del correo de campaña a cuentas con 0–2 posteos | Envío 3–4 dic | ✅ Script hecho (`01bbb59`, `7c758cd`, `fef6cca`) y probado con envío real en desarrollo (2026-12-01); ⏳ envío de producción pendiente (Console de App Platform). Recordatorio por correo descartado (va por in-app y push, Fase 3b) | El botón del correo abre `{FRONTEND_URL}/inicio` (F0, verificado). |
+| 4 | 3b | Avisos in-app y push de arranque (3–4 dic) y recordatorio (10–11 dic), tipo `sistema` | 3–4 dic / 10–11 dic | ✅ Script hecho (`b1fce59`, `1bb4ec7`: `--canal=app`, `--variante=recordatorio`); ⏳ envío pendiente (arranque: Console de App Platform; recordatorio: panel, Fase 7) | Ninguno obligatorio: F3 ya navega con `enlace` (ver «Avisos a los usuarios»). |
 | 3 | 1 | `Usuario.insignias: [{ tipo, otorgadaAt }]` | 4–6 dic | ✅ Hecha (`33841d0`) | Ninguno todavía. |
 | 3 | 2 | `GET /api/auth/me` agrega `usuario.fundador` y `usuario.insignias` | 4–6 dic | ✅ Hecha (`33841d0`) | **F1**: barra de progreso. |
-| 5 | 4 | Script de otorgamiento + aviso in-app y push «¡Eres Usuario Fundador!» | 14 dic | ⏳ Pendiente | Ruta del perfil propio confirmada: `/{usuario.url}`, ya incorporada al plan del backend (`5a0f809`; ver «Ruta del perfil propio»). |
-| 5 | 5 | `insignias` en `GET /api/usuarios/:url` y en el autor de los posteos | 14 dic | ⏳ Pendiente (contrato provisional) | **F2**: insignia visible. |
-| 6 | 6 | Spec para el frontend, `docs/api/`, README, CHANGELOG, AGENTS | 14–15 dic | 🟡 Spec adelantada (`0b35359`); falta el resto | Contrato final. |
+| 5 | 7 | Módulo «Campañas» en el panel: vista previa, prueba, envío en segundo plano con progreso y botón «Otorgar insignias» | 4–9 dic | ⏳ Pendiente | Ninguno (es del panel de administración). |
+| 6 | 4 | Otorgamiento (helper compartido; se ejecuta desde el panel, script de respaldo) + aviso in-app y push «¡Eres Usuario Fundador!» | 14 dic | ⏳ Pendiente | Ruta del perfil propio confirmada: `/{usuario.url}`, ya incorporada al plan del backend (`5a0f809`; ver «Ruta del perfil propio»). |
+| 6 | 5 | `insignias` en `GET /api/usuarios/:url` y en el autor de los posteos | 14 dic | ⏳ Pendiente (contrato provisional) | **F2**: insignia visible. |
+| 7 | 6 | Spec para el frontend, `docs/api/`, README, CHANGELOG, AGENTS | 14–15 dic | 🟡 Spec adelantada (`0b35359`); falta el resto | Contrato final. |
 
 > **Despliegue:** al 2026-12-01 los commits de la campaña están solo en `desarrollo` local del backend (sin push a `origin/desarrollo` ni merge a `main`). F1 no se puede probar contra producción hasta que se despliegue.
 >
@@ -99,7 +107,7 @@ No hay códigos de error nuevos.
 | Momento | Correo | In-app (`/notificaciones`) | Push |
 |---|---|---|---|
 | Arranque (3–4 dic) | ✅ Script listo; envío pendiente | ✅ Script listo (Fase 3b); envío pendiente | ✅ Script listo (Fase 3b); envío pendiente |
-| Recordatorio (10–11 dic) | ❌ Descartado (no se manda un segundo correo) | ✅ Script listo (Fase 3b); envío pendiente | ✅ Script listo (Fase 3b); envío pendiente |
+| Recordatorio (10–11 dic) | ❌ Descartado (no se manda un segundo correo) | ✅ Script listo (Fase 3b); envío pendiente desde el panel (Fase 7) | ✅ Script listo (Fase 3b); envío pendiente desde el panel (Fase 7) |
 | Otorgamiento (14 dic) | ❌ | ⏳ Fase 4 (ya no opcional) | ⏳ Fase 4 |
 
 - Los tres avisos son tipo `sistema` vía `notificar()`, sin correo, sin `emisor` ni `referencia`. Textos (`mensaje` = `body` del push; el texto no es contrato):
@@ -116,7 +124,7 @@ No hay códigos de error nuevos.
 
 ### Ruta del perfil propio (confirmada por el frontend, 2026-12-01)
 
-- La ruta es **`/{usuario.url}`** (p. ej. `/ana-lopez`), del route group `src/app/(perfil)/[url]`. No existe una ruta fija tipo `/perfil`: el backend la arma por destinatario con `Usuario.url` en el script de la Fase 4, tanto para `enlace` como para `push.url`.
+- La ruta es **`/{usuario.url}`** (p. ej. `/ana-lopez`), del route group `src/app/(perfil)/[url]`. No existe una ruta fija tipo `/perfil`: el backend la arma por destinatario con `Usuario.url` en el otorgamiento de la Fase 4 (panel o script de respaldo), tanto para `enlace` como para `push.url`.
 - El slug cumple la validación de `Notificacion.enlace` (`/^\/(?!\/)[A-Za-z0-9\-._~/?=&%]*$/`).
 - El service worker (`public/sw.js`) resuelve la URL relativa contra el origen y la abre, así que el push no requiere cambios.
 - **Riesgo conocido (anotado en el plan del backend, `5a0f809`):** `helpers/crear-url-usuario.js` no reserva palabras, así que una cuenta podría tener una `url` igual a una ruta fija del frontend (`inicio`, `notificaciones`, `configuracion`…). Como la ruta estática gana a `(perfil)/[url]`, el aviso del 14 a esa cuenta abriría esa página y no el perfil. Es un problema previo a la campaña y muy poco probable; no se corrige ahora. Si el frontend lo detecta en otro contexto, avisar al backend para reservar esas palabras.
@@ -148,7 +156,7 @@ No hay códigos de error nuevos.
    | `fundador` ausente o `null` | Nada. |
    | `abierto && faltan > 0` | Barra `posteos / meta`, «Te faltan N fotos para ser **Usuario Fundador**», fecha de cierre y botón «Publicar una foto». |
    | `abierto && faltan === 0 && !esFundador` | «¡Meta cumplida! Recibirás tu insignia el 14 de diciembre». |
-   | `!abierto && faltan === 0 && !esFundador` | «Estamos entregando las insignias» (entre el cierre y el script del 14). |
+   | `!abierto && faltan === 0 && !esFundador` | «Estamos entregando las insignias» (entre el cierre y el otorgamiento del 14). |
    | `!abierto && faltan > 0 && !esFundador` | Nada (la campaña terminó). |
    | `esFundador` | Insignia de Usuario Fundador, sin barra (se reutiliza `InsigniaFundador` de F2). |
 
