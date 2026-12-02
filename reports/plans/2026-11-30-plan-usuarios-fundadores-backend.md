@@ -34,7 +34,7 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 |---|---|---|---|---|---|
 | 1 | 0 | Constantes y helper (`META = 3`, cierre en UTC) | 1–2 dic | ✅ Hecha (`86320b5`, `aac163c`) | Ninguno. |
 | 2 | 3 | Script de envío del correo de campaña a cuentas con 0–2 posteos | Envío 3–4 dic | ✅ Script hecho (`01bbb59`, `7c758cd`, `fef6cca`) y probado con envío real en desarrollo (2026-12-01); ⏳ envío de producción pendiente (Console de App Platform). Recordatorio por correo descartado (va por in-app y push, Fase 3b) | El botón del correo abre `{FRONTEND_URL}/inicio` (F0, verificado). |
-| 4 | 3b | Avisos in-app y push de arranque (3–4 dic) y recordatorio (10–11 dic), tipo `sistema` | 3–4 dic / 10–11 dic | ✅ Script hecho (`b1fce59`, `1bb4ec7`: `--canal=app`, `--variante=recordatorio`); ⏳ envío pendiente (arranque: Console de App Platform; recordatorio: panel, Fase 7) | Ninguno obligatorio: F3 ya navega con `enlace` (ver «Avisos a los usuarios»). |
+| 4 | 3b | Avisos in-app y push de arranque (3–4 dic) y recordatorio (10–11 dic), tipo `sistema` | 3–4 dic / 10–11 dic | ✅ Script hecho (`b1fce59`, `1bb4ec7`: `--canal=app`, `--variante=recordatorio`; `44c157a`: `--variante=meta_cumplida` para quien ya tiene 3+); ⏳ envío pendiente (arranque y `meta_cumplida`: Console de App Platform; recordatorio: panel, Fase 7) | Ninguno obligatorio: F3 ya navega con `enlace` (ver «Avisos a los usuarios»). |
 | 3 | 1 | `Usuario.insignias: [{ tipo, otorgadaAt }]` | 4–6 dic | ✅ Hecha (`33841d0`) | Ninguno todavía. |
 | 3 | 2 | `GET /api/auth/me` agrega `usuario.fundador` y `usuario.insignias` | 4–6 dic | ✅ Hecha (`33841d0`) | **F1**: barra de progreso. |
 | 5 | 7 | Módulo «Campañas» en el panel: vista previa, prueba, envío en segundo plano con progreso y botón «Otorgar insignias» | 4–9 dic | ⏳ Pendiente | Ninguno (es del panel de administración). |
@@ -43,9 +43,9 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 | 7 | 6 | Spec para el frontend, `docs/api/`, README, CHANGELOG, AGENTS | 14–15 dic | 🟡 Spec adelantada (`0b35359`); falta el resto | Contrato final. |
 | 8 | 8 | Beneficios en el producto: middleware `requiereInsignia` («probar primero») y endpoint privado con el enlace del grupo | Después del 14 dic | ⏳ Pendiente | **F5** (ver abajo). |
 
-> **Despliegue:** al 2026-12-01 los commits de la campaña están solo en `desarrollo` local del backend (sin push a `origin/desarrollo` ni merge a `main`). F1 no se puede probar contra producción hasta que se despliegue.
+> **Desplegado a producción el 2026-12-01.** Backend `main` = `1ed4466` (Fases 0–3b, variante `meta_cumplida`, `Notificacion.enlace`); frontend `main` = `bfab70b` (F1, F3, textos de la tarjeta y modal «¿Qué es un Usuario Fundador?»). Antes se probó en staging (Render): el progreso en `/inicio` y en el perfil funciona. Los ensayos de los scripts corrieron sin errores desde la Console de App Platform contra la BD real. Desde este despliegue la tarjeta de la campaña es visible en producción.
 >
-> **Despliegue del frontend:** al 2026-12-01, F1 y F3 (`da59264`, `c2e0ad4`) están solo en `desarrollo` local (8 commits por delante de `origin/desarrollo`, sin merge a `main`). Hay que desplegarlos antes de los avisos de arranque (3–4 dic): sin F3 en producción, tocar el aviso en `/notificaciones` no lleva a `/inicio`. El push no depende de esto, porque lo abre el service worker.
+> Pendiente de verificar en producción con los envíos del 3–4 dic: que tocar el aviso en `/notificaciones` lleve a `/inicio` (F3) y el botón del correo en un dispositivo real (F0).
 
 ### Orden de trabajo en el frontend
 
