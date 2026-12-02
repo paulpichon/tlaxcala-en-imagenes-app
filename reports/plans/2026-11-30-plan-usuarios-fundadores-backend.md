@@ -41,6 +41,7 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 | 6 | 4 | Otorgamiento (helper compartido; se ejecuta desde el panel, script de respaldo) + aviso in-app y push «¡Eres Usuario Fundador!» | 14 dic | ⏳ Pendiente | Ruta del perfil propio confirmada: `/{usuario.url}`, ya incorporada al plan del backend (`5a0f809`; ver «Ruta del perfil propio»). |
 | 6 | 5 | `insignias` en `GET /api/usuarios/:url` y en el autor de los posteos | 14 dic | ⏳ Pendiente (contrato provisional) | **F2**: insignia visible. |
 | 7 | 6 | Spec para el frontend, `docs/api/`, README, CHANGELOG, AGENTS | 14–15 dic | 🟡 Spec adelantada (`0b35359`); falta el resto | Contrato final. |
+| 8 | 8 | Beneficios en el producto: middleware `requiereInsignia` («probar primero») y endpoint privado con el enlace del grupo | Después del 14 dic | ⏳ Pendiente | **F5** (ver abajo). |
 
 > **Despliegue:** al 2026-12-01 los commits de la campaña están solo en `desarrollo` local del backend (sin push a `origin/desarrollo` ni merge a `main`). F1 no se puede probar contra producción hasta que se despliegue.
 >
@@ -113,6 +114,7 @@ No hay códigos de error nuevos.
 - Los tres avisos son tipo `sistema` vía `notificar()`, sin correo, sin `emisor` ni `referencia`. Textos (`mensaje` = `body` del push; el texto no es contrato):
   - Arranque, 0 posteos: «Conviértete en Usuario Fundador: publica 3 fotos de Tlaxcala antes del 13 de diciembre.»
   - Arranque, 1–2 posteos: «Te faltan 2 fotos para ser Usuario Fundador. Tienes hasta el 13 de diciembre.» (con 2 posteos, en singular: «Te falta 1 foto…»).
+  - Arranque, 3 o más posteos (variante `meta_cumplida`, agregada el 2026-12-01): «¡Ya eres parte de los Usuarios Fundadores! Publicaste tus 3 fotos de Tlaxcala: tu insignia aparecerá en tu perfil el 14 de diciembre.» Va solo a quien ya cumplió la meta, que no recibe el correo de campaña. `enlace: '/inicio'`.
   - Recordatorio: «Quedan X días: te faltan N fotos para ser Usuario Fundador.» X cuenta días de calendario en hora de Tlaxcala, incluido hoy; el 13 dice «Hoy es el último día: …».
   - Otorgamiento (Fase 4, provisional): «¡Eres Usuario Fundador de TlaxApp! Tu insignia ya está en tu perfil».
 - Título del push: «TlaxApp | Usuarios Fundadores»; `data.tipo: 'sistema'`. Contrato completo en la sección «Avisos in-app y push de la campaña» de `SPECS-FRONTEND-USUARIOS-FUNDADORES.md` (backend, `1bb4ec7`).
@@ -144,7 +146,8 @@ No hay códigos de error nuevos.
 
 - Commit `da59264` (2026-12-01): `ProgresoFundador` en el perfil propio, `refrescarUsuario()` en `AuthContext`, helpers en `src/lib/fundadores.ts` e `InsigniaFundador` (ícono provisional) lista para la F2.
 - Commit `c2e0ad4` (2026-12-01): la tarjeta también aparece arriba del feed en `/inicio` (`mostrarSiEsFundador={false}`: ahí no se muestra la tarjeta «Eres Usuario Fundador», solo el progreso).
-- Pendiente probarla con el backend desplegado.
+- Probada en staging el 2026-12-01 (progreso en `/inicio` y en el perfil): funciona.
+- **Textos que se explican solos (2026-12-01)**: quien ya tenía 3+ fotos no recibe el correo y veía «¡Meta cumplida!» sin saber por qué. Cada estado explica el logro y enlaza al modal **«¿Qué es un Usuario Fundador?»** (`ModalQueEsFundador.tsx`): cómo se obtiene (en pasado tras el cierre), que las fotos eliminadas u ocultas no cuentan, fecha de entrega y los 4 beneficios confirmados por producto. Los beneficios son promesa pública: no cambiarlos sin aprobación.
 
 1. Tipos (`src/types/types.ts`):
    - `ProgresoFundador` y `Insignia`.
@@ -154,11 +157,13 @@ No hay códigos de error nuevos.
    | Condición | Qué mostrar |
    |---|---|
    | `fundador` ausente o `null` | Nada. |
-   | `abierto && faltan > 0` | Barra `posteos / meta`, «Te faltan N fotos para ser **Usuario Fundador**», fecha de cierre y botón «Publicar una foto». |
-   | `abierto && faltan === 0 && !esFundador` | «¡Meta cumplida! Recibirás tu insignia el 14 de diciembre». |
-   | `!abierto && faltan === 0 && !esFundador` | «Estamos entregando las insignias» (entre el cierre y el otorgamiento del 14). |
+   | `abierto && faltan > 0` | «Publica 3 fotos de Tlaxcala antes del 13 de diciembre, 23:59 (hora de Tlaxcala) y obtén una insignia permanente en tu perfil. Llevas N de 3: te faltan M fotos.», barra y botón «Publicar una foto». |
+   | `abierto && faltan === 0 && !esFundador` | «¡Ya eres parte de los Usuarios Fundadores! Publicaste tus 3 fotos de Tlaxcala durante el acceso anticipado. Tu insignia permanente aparecerá en tu perfil el 14 de diciembre.» |
+   | `!abierto && faltan === 0 && !esFundador` | «¡Cumpliste la meta! Estamos entregando las insignias… Muy pronto aparecerá la tuya en tu perfil.» (entre el cierre y el otorgamiento del 14). |
    | `!abierto && faltan > 0 && !esFundador` | Nada (la campaña terminó). |
    | `esFundador` | Insignia de Usuario Fundador, sin barra (se reutiliza `InsigniaFundador` de F2). |
+
+   Todos los estados visibles llevan el enlace «¿Qué es un Usuario Fundador?».
 
 3. Fecha de cierre a partir de `cierre`, formateada con `timeZone: 'America/Mexico_City'` («13 de diciembre, 23:59»), nunca hardcodeada. En UTC ya es día 14 y confundiría. Una cuenta regresiva, si se añade, se calcula con `cierre`, pero manda `abierto`.
 4. Refresco:
@@ -184,6 +189,12 @@ Commit `c2e0ad4` (2026-12-01): `enlace?: string` en `Notificacion` (`types.ts`);
 4. Sin `enlace`, comportamiento actual (notificaciones anteriores al cambio).
 5. El aviso de inicio de sesión nuevo trae `enlace: '/configuracion/sesiones'`: se puede dejar de distinguirlo por el texto «Nuevo inicio de sesión» (queda como respaldo para las antiguas).
 
+### F5 — Beneficios de los fundadores (después del 14 dic, Fase 8 del backend)
+
+1. **Probar primero las funciones nuevas**: una función en prueba se muestra solo con `tieneInsigniaFundador(user.insignias)` (`src/lib/fundadores.ts`); el backend la protege con `requiereInsignia('fundador')` (`403` con `code` propio). Tras 1–2 semanas se libera para todos. Staging queda solo para QA interna.
+2. **Bloque «Beneficios de Usuario Fundador»** en el perfil propio, visible solo con la insignia: botón para unirse al grupo (el enlace lo da un endpoint privado del backend, nunca va en el código del frontend) y recordatorio del permiso para Instagram.
+3. Grupo: Comunidad de WhatsApp con grupo de avisos (oculta los teléfonos entre miembros; verificar al crearla) o Telegram. Ingreso con aprobación.
+
 ## Decisiones abiertas
 
 | Decisión | Responsable | Plazo |
@@ -195,3 +206,5 @@ Commit `c2e0ad4` (2026-12-01): `enlace?: string` en `Notificacion` (`types.ts`);
 | ~~¿Aviso in-app o push al arranque o como recordatorio?~~ **Decidido (2026-12-01): sí a los dos**; el recordatorio va solo por in-app y push. | Backend / producto | — |
 | ~~Ruta del perfil propio para el `url` del push del otorgamiento~~ **Confirmada (2026-12-01): `/{usuario.url}`**, recibida e incorporada por el backend (`5a0f809`). | Frontend | — |
 | ~~¿Hacer navegables las notificaciones in-app `sistema`?~~ **Decidido (2026-12-01): sí**, con el campo `enlace` (tarea F3). | Producto | — |
+| ~~Beneficios de Usuario Fundador~~ **Confirmados (2026-12-01)**: insignia permanente, Instagram (con permiso y solo con el usuario de TlaxApp), probar primero las funciones y grupo directo. | Producto | — |
+| Plataforma del grupo (Comunidad de WhatsApp o Telegram) | Producto | Antes de la Fase 8 |
