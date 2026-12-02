@@ -16,35 +16,37 @@ export default function Publicidad() {
       onMouseEnter={pausar}
       onMouseLeave={reanudar}
     >
+      {/* Etiqueta fuera del banner, sobre fondo blanco: gris #6c757d (contraste 4.7:1, AA). */}
+      <span
+        className="d-block mb-1 fw-semibold text-uppercase"
+        style={{
+          color: "#6c757d",
+          fontSize: "11px",
+          letterSpacing: "0.06em"
+        }}
+      >
+        Publicidad
+      </span>
+
       <div
         className="position-relative rounded overflow-hidden shadow-sm publicidad-fade"
         style={{
-          height: "260px",
           cursor: "pointer",
           borderRadius: "18px",
           transition: "opacity 0.6s ease-in-out"
         }}
       >
+        {/* Ocupa todo el ancho del contenedor; la altura sale de la proporción de la imagen, sin recortes. */}
         <Image
           key={anuncioActual.id}
           src={anuncioActual.imagen}
           alt="Publicidad"
-          fill
+          width={0}
+          height={0}
           priority
-          style={{ objectFit: "cover" }}
+          style={{ width: "100%", height: "auto", display: "block" }}
           sizes="(max-width: 768px) 100vw, 300px"
         />
-
-        <span
-          className="position-absolute top-2 start-2 px-2 py-1 rounded text-white"
-          style={{
-            background: "rgba(0,0,0,0.55)",
-            fontSize: "12px",
-            backdropFilter: "blur(3px)"
-          }}
-        >
-          Patrocinado
-        </span>
 
         <div
           className="position-absolute bottom-0 w-100 p-3"
