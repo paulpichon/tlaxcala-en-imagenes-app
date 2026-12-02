@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { FiCamera } from "react-icons/fi";
 import { useAuth } from "@/context/AuthContext";
 import { Posteo, ProgresoFundador as ProgresoFundadorTipo } from "@/types/types";
@@ -12,6 +12,7 @@ import {
 } from "@/lib/fundadores";
 import CrearPosteoModal from "../CrearPosteoModal";
 import InsigniaFundador from "./InsigniaFundador";
+import ModalQueEsFundador from "./ModalQueEsFundador";
 import estilos from "@/app/ui/fundadores/fundadores.module.css";
 
 interface Props {
@@ -55,6 +56,10 @@ export default function ProgresoFundador({
     setMostrarCrear(true);
   };
 
+  const [mostrarInfo, setMostrarInfo] = useState(false);
+  const abrirInfo = useCallback(() => setMostrarInfo(true), []);
+  const cerrarInfo = useCallback(() => setMostrarInfo(false), []);
+
   const fundador = user?.fundador;
   const estado = estadoProgresoFundador(fundador);
   const visible =
@@ -64,7 +69,13 @@ export default function ProgresoFundador({
     <>
       {visible && (
         <div className={className}>
-          <ContenidoProgreso estado={estado} fundador={fundador} onPublicar={abrirCrear} />
+          <ContenidoProgreso
+            estado={estado}
+            fundador={fundador}
+            onPublicar={abrirCrear}
+            onQueEs={abrirInfo}
+          />
+          <ModalQueEsFundador show={mostrarInfo} onClose={cerrarInfo} fundador={fundador} />
         </div>
       )}
       {/* Fuera de las ramas: al publicar la 3.ª foto la tarjeta pasa a «meta
@@ -84,19 +95,34 @@ interface ContenidoProps {
   estado: EstadoProgresoFundador;
   fundador: ProgresoFundadorTipo;
   onPublicar: () => void;
+  /** Abre el modal «¿Qué es un Usuario Fundador?». */
+  onQueEs: () => void;
 }
 
-function ContenidoProgreso({ estado, fundador, onPublicar }: ContenidoProps) {
+/** Enlace al modal explicativo: cada estado lo muestra para que la tarjeta se entienda sola. */
+function EnlaceQueEs({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      className={`btn btn-link p-0 ${estilos.enlace_que_es}`}
+      onClick={onClick}
+    >
+      ¿Qué es un Usuario Fundador?
+    </button>
+  );
+}
+
+function ContenidoProgreso({ estado, fundador, onPublicar, onQueEs }: ContenidoProps) {
   if (estado === "oculto") return null;
 
   if (estado === "fundador") {
     return (
-      <section
-        className={`${estilos.tarjeta} d-flex align-items-center gap-2`}
-        aria-label="Usuario Fundador"
-      >
-        <InsigniaFundador />
-        <span className={`${estilos.texto} mb-0`}>Eres Usuario Fundador de TlaxApp.</span>
+      <section className={estilos.tarjeta} aria-label="Usuario Fundador">
+        <div className="d-flex align-items-center gap-2 mb-1">
+          <InsigniaFundador />
+          <span className={`${estilos.texto} mb-0`}>Eres Usuario Fundador de TlaxApp.</span>
+        </div>
+        <EnlaceQueEs onClick={onQueEs} />
       </section>
     );
   }
@@ -105,11 +131,13 @@ function ContenidoProgreso({ estado, fundador, onPublicar }: ContenidoProps) {
     const entrega = formatearEntregaFundadores(fundador.cierre);
     return (
       <section className={estilos.tarjeta} aria-label="Progreso para ser Usuario Fundador">
-        <p className={estilos.titulo}>¡Meta cumplida! 🎉</p>
-        <p className={`${estilos.texto} mb-0`}>
-          Recibirás tu insignia de <strong>Usuario Fundador</strong>
+        <p className={estilos.titulo}>¡Ya eres parte de los Usuarios Fundadores! 🎉</p>
+        <p className={estilos.texto}>
+          Publicaste tus {fundador.meta} fotos de Tlaxcala durante el acceso anticipado. Tu insignia
+          permanente de <strong>Usuario Fundador</strong> aparecerá en tu perfil
           {entrega ? ` el ${entrega}` : " muy pronto"}.
         </p>
+        <EnlaceQueEs onClick={onQueEs} />
       </section>
     );
   }
@@ -118,9 +146,11 @@ function ContenidoProgreso({ estado, fundador, onPublicar }: ContenidoProps) {
     return (
       <section className={estilos.tarjeta} aria-label="Progreso para ser Usuario Fundador">
         <p className={estilos.titulo}>¡Cumpliste la meta! 🎉</p>
-        <p className={`${estilos.texto} mb-0`}>
-          Estamos entregando las insignias de <strong>Usuario Fundador</strong>.
+        <p className={estilos.texto}>
+          Estamos entregando las insignias de <strong>Usuario Fundador</strong>. Muy pronto
+          aparecerá la tuya en tu perfil.
         </p>
+        <EnlaceQueEs onClick={onQueEs} />
       </section>
     );
   }
@@ -135,9 +165,13 @@ function ContenidoProgreso({ estado, fundador, onPublicar }: ContenidoProps) {
     <section className={estilos.tarjeta} aria-label="Progreso para ser Usuario Fundador">
       <p className={estilos.titulo}>Conviértete en Usuario Fundador</p>
       <p className={estilos.texto}>
-        Llevas {posteos} de {meta} fotos. Te{" "}
-        {faltan === 1 ? "falta 1 foto" : `faltan ${faltan} fotos`}
-        {cierre ? `; cierra el ${cierre} (hora de Tlaxcala).` : "."}
+        Publica {meta} fotos de Tlaxcala
+        {cierre ? ` antes del ${cierre} (hora de Tlaxcala)` : ""} y obtén una insignia permanente
+        en tu perfil. Llevas {posteos} de {meta}: te{" "}
+        {faltan === 1 ? "falta 1 foto" : `faltan ${faltan} fotos`}.
+      </p>
+      <p className={estilos.texto}>
+        <EnlaceQueEs onClick={onQueEs} />
       </p>
 
       <div

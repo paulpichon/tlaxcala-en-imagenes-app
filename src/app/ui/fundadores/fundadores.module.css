@@ -66,3 +66,17 @@
 .insignia_compacta {
   padding: 0.15rem;
 }
+
+/* Enlace «¿Qué es un Usuario Fundador?» dentro de la tarjeta */
+.enlace_que_es {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #6b4a12;
+  text-decoration: underline;
+  vertical-align: baseline;
+}
+
+.enlace_que_es:hover,
+.enlace_que_es:focus-visible {
+  color: #3d2a08;
+}
