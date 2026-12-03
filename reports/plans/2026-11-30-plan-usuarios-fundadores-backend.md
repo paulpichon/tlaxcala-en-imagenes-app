@@ -11,7 +11,7 @@ related: "login-autenticacion/engineering/working/implementation-plans/2026-11-3
 
 Espejo del plan del backend: `login-autenticacion/engineering/working/implementation-plans/2026-11-30-plan-usuarios-fundadores.md` (fuente de verdad). Contrato para el frontend: `login-autenticacion/docs/specs/SPECS-FRONTEND-USUARIOS-FUNDADORES.md`. Este documento refleja el impacto y las tareas del frontend. Se actualiza al terminar cada fase del backend.
 
-Última actualización: **2026-12-03** (F2 implementada y probada en el perfil).
+Última actualización: **2026-12-03** (F2 implementada y probada).
 
 ## Regla
 
@@ -61,7 +61,7 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 2. ✅ **4–6 dic:** F1 (barra de progreso), adelantada al 1 dic (`da59264`, `c2e0ad4`). Se prueba en cuanto el backend despliegue las Fases 1–2.
 3. ✅ **Antes del 3 dic:** F3 (navegación con `enlace`), hecha el 1 dic (`c2e0ad4`) y desplegada a producción (`bfab70b`). Falta probarla con los envíos del 3–4 dic; el aviso de otorgamiento de `sam-flores` en desarrollo ya permite probar que el `enlace` a un perfil (`/sam-flores`) funcione.
 4. ✅ **Decidido (2026-12-02):** la insignia va **solo en perfil y posteos**, no en comentarios, likes ni seguidores.
-5. **Desde ya (Fase 5 del backend lista en `desarrollo`, `6261ad8`):** F2 (insignia visible), contra el backend local. Desplegarla junto con la Fase 5 del backend (5–9 dic) o después; antes del 14. `InsigniaFundador` ya existe (ícono provisional); hoy solo se usa dentro de `ProgresoFundador`.
+5. ✅ **F2 (insignia visible):** hecha (`89d15c2`) y probada contra el backend local el 2026-12-03 (perfil, feed, detalle, `ImageModal` y sin sesión). Falta desplegarla junto con la Fase 5 del backend (5–9 dic) o después; antes del 14.
 
 ## Contrato
 
@@ -186,7 +186,12 @@ No hay códigos de error nuevos.
 
 ### F2 — Insignia visible (desbloqueada: Fase 5 del backend en `desarrollo`; visible en producción antes del 14 dic) ✅ implementada
 
-Implementada el 2026-12-02; `tsc` y `pnpm build` sin errores. Probada el 2026-12-03 contra el backend local: el perfil de `sam-flores` y el modal al tocar la insignia se ven bien. Falta revisar el feed, el detalle y el `ImageModal`, y desplegarla junto con la Fase 5 del backend o después.
+Implementada el 2026-12-02 (`89d15c2`); `tsc` y `pnpm build` sin errores. Probada el 2026-12-03 contra el backend local:
+- Perfil de `sam-flores`, feed y detalle: se ve y funciona.
+- `ImageModal` desde la grilla: Escape cierra solo el modal de la insignia.
+- Vista sin sesión: se ve y el modal muestra el texto general.
+
+Pendiente: desplegarla junto con la Fase 5 del backend (5–9 dic) o después, antes del 14, y revisarla en producción tras el otorgamiento.
 
 - **Diseño:** sello circular con la montaña del logo. Asset: `public/assets/insignias/insignia-fundador.svg`. El componente dibuja el mismo SVG en línea; si cambia uno, cambiar el otro. Las variantes descartadas y `preview.html` quedan solo en local (`reports/assets/`, en `.gitignore`). Relleno `#EBCA9A`, borde y montaña `#6B4A12` (el beige solo da 1.6:1 sobre blanco), nieve `#FFFAF2`. Sin texto ni año en el ícono. Resuelve la decisión abierta del ícono.
 - **Componentes:** `SelloFundador` (SVG en línea) e `InsigniaFundador` (no interactiva) en `InsigniaFundador.tsx`. `InsigniaFundadorUsuario` es el que va junto al nombre:
