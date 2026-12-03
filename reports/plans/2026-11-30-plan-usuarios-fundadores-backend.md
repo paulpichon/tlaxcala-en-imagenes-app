@@ -60,7 +60,7 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 1. ✅ **Antes del 3 dic:** F0, confirmar que `/inicio` permite publicar en un clic (destino del botón del correo).
 2. ✅ **4–6 dic:** F1 (barra de progreso), adelantada al 1 dic (`da59264`, `c2e0ad4`). Se prueba en cuanto el backend despliegue las Fases 1–2.
 3. ✅ **Antes del 3 dic:** F3 (navegación con `enlace`), hecha el 1 dic (`c2e0ad4`) y desplegada a producción (`bfab70b`). Falta probarla con los envíos del 3–4 dic; el aviso de otorgamiento de `sam-flores` en desarrollo ya permite probar que el `enlace` a un perfil (`/sam-flores`) funcione.
-4. **Lo antes posible (la Fase 5 del backend es la siguiente):** decidir si la insignia va también en comentarios, likes y seguidores. Sin respuesta, el backend la agrega solo en perfil y posteos.
+4. ✅ **Decidido (2026-12-02):** la insignia va **solo en perfil y posteos**, no en comentarios, likes ni seguidores.
 5. **14 dic:** F2 (insignia visible), tras la Fase 5 del backend. `InsigniaFundador` ya existe (ícono provisional); hoy solo se usa dentro de `ProgresoFundador`.
 
 ## Contrato
@@ -104,7 +104,7 @@ Cambio aditivo en `data.usuario`:
 ```
 
 - `insignias` puede faltar o venir vacío: tratarlo como `[]`.
-- Por defecto **no** se agrega en comentarios, likes ni seguidores. Si el frontend la quiere ahí, pedirlo antes del 14.
+- **Decidido (2026-12-02): solo perfil y posteos.** No se agrega en comentarios, likes ni listas de seguidores.
 - Hasta la Fase 5, perfil ajeno, feed, detalle y `PUT /api/usuarios/update` no traen `insignias`.
 
 No hay códigos de error nuevos.
@@ -208,7 +208,7 @@ Commit `c2e0ad4` (2026-12-01): `enlace?: string` en `Notificacion` (`types.ts`);
 | Decisión | Responsable | Plazo |
 |---|---|---|
 | Diseño del ícono de la insignia | Producto / diseño | Antes del 14 dic |
-| ¿Insignia también en comentarios, likes y listas de seguidores? (requiere ampliar proyecciones del backend) | Frontend | **Avisar al backend ya**: la Fase 5 se adelantó (2026-12-02). Sin respuesta, solo perfil y posteos. |
+| ~~¿Insignia también en comentarios, likes y listas de seguidores?~~ **Decidido (2026-12-02): no, solo perfil y posteos.** | Frontend | — |
 | ~~¿Progreso también en `/inicio` o solo en el perfil?~~ **Decidido (2026-12-01): en los dos**; en `/inicio` solo el progreso, sin la tarjeta de fundador. | Frontend | — |
 | ~~¿Aviso in-app con push el 14 dic?~~ **Decidido (2026-12-01): sí**, obligatorio en la Fase 4. | Backend / producto | — |
 | ~~¿Aviso in-app o push al arranque o como recordatorio?~~ **Decidido (2026-12-01): sí a los dos**; el recordatorio va solo por in-app y push. | Backend / producto | — |
