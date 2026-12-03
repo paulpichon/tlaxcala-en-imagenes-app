@@ -11,7 +11,7 @@ related: "login-autenticacion/engineering/working/implementation-plans/2026-11-3
 
 Espejo del plan del backend: `login-autenticacion/engineering/working/implementation-plans/2026-11-30-plan-usuarios-fundadores.md` (fuente de verdad). Contrato para el frontend: `login-autenticacion/docs/specs/SPECS-FRONTEND-USUARIOS-FUNDADORES.md`. Este documento refleja el impacto y las tareas del frontend. Se actualiza al terminar cada fase del backend.
 
-Última actualización: **2026-12-01**.
+Última actualización: **2026-12-02**.
 
 ## Regla
 
@@ -30,6 +30,8 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 
 **Para este frontend no cambia nada**: los avisos, textos, `enlace`, `tag` del push y la ruta del perfil son los mismos; solo cambia quién los dispara.
 
+**Cambio del 2026-12-02 (backend `7d2d052`): la Fase 4 va antes que la Fase 7.** El recordatorio ya tenía script de respaldo, pero el otorgamiento del 14 no tenía ningún camino implementado, y el botón del panel depende del helper de la Fase 4. Ahora el otorgamiento existe como helper + script de respaldo; el panel lo reutilizará si llega a tiempo. **Consecuencia para este frontend: la Fase 5 (insignia en perfil ajeno y posteos) se adelanta**, así que la decisión sobre comentarios, likes y seguidores se necesita antes (ver «Decisiones abiertas»).
+
 | Orden | Fase | Qué hace el backend | Fecha meta | Estado | Impacto en el frontend |
 |---|---|---|---|---|---|
 | 1 | 0 | Constantes y helper (`META = 3`, cierre en UTC) | 1–2 dic | ✅ Hecha (`86320b5`, `aac163c`) | Ninguno. |
@@ -37,22 +39,26 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 | 4 | 3b | Avisos in-app y push de arranque (3–4 dic) y recordatorio (10–11 dic), tipo `sistema` | 3–4 dic / 10–11 dic | ✅ Script hecho (`b1fce59`, `1bb4ec7`: `--canal=app`, `--variante=recordatorio`; `44c157a`: `--variante=meta_cumplida` para quien ya tiene 3+); ⏳ envío pendiente (arranque y `meta_cumplida`: Console de App Platform; recordatorio: panel, Fase 7) | Ninguno obligatorio: F3 ya navega con `enlace` (ver «Avisos a los usuarios»). |
 | 3 | 1 | `Usuario.insignias: [{ tipo, otorgadaAt }]` | 4–6 dic | ✅ Hecha (`33841d0`) | Ninguno todavía. |
 | 3 | 2 | `GET /api/auth/me` agrega `usuario.fundador` y `usuario.insignias` | 4–6 dic | ✅ Hecha (`33841d0`) | **F1**: barra de progreso. |
-| 5 | 7 | Módulo «Campañas» en el panel: vista previa, prueba, envío en segundo plano con progreso y botón «Otorgar insignias» | 4–9 dic | ⏳ Pendiente | Ninguno (es del panel de administración). |
-| 6 | 4 | Otorgamiento (helper compartido; se ejecuta desde el panel, script de respaldo) + aviso in-app y push «¡Eres Usuario Fundador!» | 14 dic | ⏳ Pendiente | Ruta del perfil propio confirmada: `/{usuario.url}`, ya incorporada al plan del backend (`5a0f809`; ver «Ruta del perfil propio»). |
-| 6 | 5 | `insignias` en `GET /api/usuarios/:url` y en el autor de los posteos | 14 dic | ⏳ Pendiente (contrato provisional) | **F2**: insignia visible. |
-| 7 | 6 | Spec para el frontend, `docs/api/`, README, CHANGELOG, AGENTS | 14–15 dic | 🟡 Spec adelantada (`0b35359`); falta el resto | Contrato final. |
-| 8 | 8 | Beneficios en el producto: middleware `requiereInsignia` («probar primero») y endpoint privado con el enlace del grupo | Después del 14 dic | ⏳ Pendiente | **F5** (ver abajo). |
+| 5 | 4 | Otorgamiento (helper compartido `helpers/otorgar-insignia-fundador.js` + script de respaldo) + aviso in-app y push «¡Eres Usuario Fundador!» | Hecho 2 dic; ejecución 14 dic | ✅ Hecha (`7d2d052`), 23 tests y probada en desarrollo; ⏳ despliegue y ejecución el 14 | Ruta del perfil propio `/{usuario.url}` implementada en `enlace` y `push.url`. En `tlaxapp_desarrollo`, `sam-flores` ya tiene la insignia (visible en su `/me`) para probar la F2. |
+| 6 | 5 | `insignias` en `GET /api/usuarios/:url` y en el autor de los posteos | Antes del 14 dic (siguiente) | ⏳ Pendiente (contrato provisional) | **F2**: insignia visible. |
+| 7 | 7 | Módulo «Campañas» en el panel: vista previa, prueba, envío en segundo plano con progreso y botón «Otorgar insignias» | 5–9 dic | ⏳ Pendiente; puede pasar a después del 14 sin bloquear nada (los scripts cubren recordatorio y otorgamiento) | Ninguno (es del panel de administración). |
+| 8 | 6 | Spec para el frontend, `docs/api/`, README, CHANGELOG, AGENTS | 14–15 dic | 🟡 Spec adelantada (`0b35359`); falta el resto | Contrato final. |
+| 9 | 8 | Beneficios en el producto: middleware `requiereInsignia` («probar primero») y endpoint privado con el enlace del grupo | Después del 14 dic | ⏳ Pendiente | **F5** (ver abajo). |
 
 > **Desplegado a producción el 2026-12-01.** Backend `main` = `1ed4466` (Fases 0–3b, variante `meta_cumplida`, `Notificacion.enlace`); frontend `main` = `bfab70b` (F1, F3, textos de la tarjeta y modal «¿Qué es un Usuario Fundador?»). Antes se probó en staging (Render): el progreso en `/inicio` y en el perfil funciona. Los ensayos de los scripts corrieron sin errores desde la Console de App Platform contra la BD real. Desde este despliegue la tarjeta de la campaña es visible en producción.
 >
 > Pendiente de verificar en producción con los envíos del 3–4 dic: que tocar el aviso en `/notificaciones` lleve a `/inicio` (F3) y el botón del correo en un dispositivo real (F0).
 
+> **Documentos del backend desactualizados (revisión del 2026-12-02, avisar al backend):**
+> - Su plan (§2, «Canales de aviso») marca como pendiente la F3 del frontend (`NotificacionItem` con `enlace`), que ya está hecha (`c2e0ad4`) y en producción.
+> - `SPECS-FRONTEND-USUARIOS-FUNDADORES.md` no refleja la Fase 4: llama «texto provisional» al aviso de otorgamiento y dice que la insignia se otorga «con un script» (ahora: panel, o script de respaldo).
+
 ### Orden de trabajo en el frontend
 
 1. ✅ **Antes del 3 dic:** F0, confirmar que `/inicio` permite publicar en un clic (destino del botón del correo).
 2. ✅ **4–6 dic:** F1 (barra de progreso), adelantada al 1 dic (`da59264`, `c2e0ad4`). Se prueba en cuanto el backend despliegue las Fases 1–2.
-3. ✅ **Antes del 3 dic:** F3 (navegación con `enlace`), hecha el 1 dic (`c2e0ad4`). Falta desplegarla (ver «Despliegue del frontend») y probarla cuando el backend despliegue la Fase 3b.
-4. **Antes del 14 dic:** decidir si la insignia va también en comentarios, likes y seguidores (el backend necesita saberlo antes de la Fase 5).
+3. ✅ **Antes del 3 dic:** F3 (navegación con `enlace`), hecha el 1 dic (`c2e0ad4`) y desplegada a producción (`bfab70b`). Falta probarla con los envíos del 3–4 dic; el aviso de otorgamiento de `sam-flores` en desarrollo ya permite probar que el `enlace` a un perfil (`/sam-flores`) funcione.
+4. **Lo antes posible (la Fase 5 del backend es la siguiente):** decidir si la insignia va también en comentarios, likes y seguidores. Sin respuesta, el backend la agrega solo en perfil y posteos.
 5. **14 dic:** F2 (insignia visible), tras la Fase 5 del backend. `InsigniaFundador` ya existe (ícono provisional); hoy solo se usa dentro de `ProgresoFundador`.
 
 ## Contrato
@@ -109,14 +115,14 @@ No hay códigos de error nuevos.
 |---|---|---|---|
 | Arranque (3–4 dic) | ✅ Script listo; envío pendiente | ✅ Script listo (Fase 3b); envío pendiente | ✅ Script listo (Fase 3b); envío pendiente |
 | Recordatorio (10–11 dic) | ❌ Descartado (no se manda un segundo correo) | ✅ Script listo (Fase 3b); envío pendiente desde el panel (Fase 7) | ✅ Script listo (Fase 3b); envío pendiente desde el panel (Fase 7) |
-| Otorgamiento (14 dic) | ❌ | ⏳ Fase 4 (ya no opcional) | ⏳ Fase 4 |
+| Otorgamiento (14 dic) | ❌ | ✅ Fase 4 lista (`7d2d052`); envío el 14 | ✅ Fase 4 lista (`7d2d052`); envío el 14 |
 
 - Los tres avisos son tipo `sistema` vía `notificar()`, sin correo, sin `emisor` ni `referencia`. Textos (`mensaje` = `body` del push; el texto no es contrato):
   - Arranque, 0 posteos: «Conviértete en Usuario Fundador: publica 3 fotos de Tlaxcala antes del 13 de diciembre.»
   - Arranque, 1–2 posteos: «Te faltan 2 fotos para ser Usuario Fundador. Tienes hasta el 13 de diciembre.» (con 2 posteos, en singular: «Te falta 1 foto…»).
   - Arranque, 3 o más posteos (variante `meta_cumplida`, agregada el 2026-12-01): «¡Ya eres parte de los Usuarios Fundadores! Publicaste tus 3 fotos de Tlaxcala: tu insignia aparecerá en tu perfil el 14 de diciembre.» Va solo a quien ya cumplió la meta, que no recibe el correo de campaña. `enlace: '/inicio'`.
   - Recordatorio: «Quedan X días: te faltan N fotos para ser Usuario Fundador.» X cuenta días de calendario en hora de Tlaxcala, incluido hoy; el 13 dice «Hoy es el último día: …».
-  - Otorgamiento (Fase 4, provisional): «¡Eres Usuario Fundador de TlaxApp! Tu insignia ya está en tu perfil».
+  - Otorgamiento (Fase 4, implementado): «¡Eres Usuario Fundador de TlaxApp! Tu insignia ya está en tu perfil.» `enlace` y `push.url` = `/{usuario.url}`. Solo lo reciben los recién otorgados: re-ejecutar el otorgamiento no repite el aviso.
 - Título del push: «TlaxApp | Usuarios Fundadores»; `data.tipo: 'sistema'`. Contrato completo en la sección «Avisos in-app y push de la campaña» de `SPECS-FRONTEND-USUARIOS-FUNDADORES.md` (backend, `1bb4ec7`).
 - Siempre quedan en `/notificaciones`. Llegan además por push solo si la persona tiene el push activado y no silenció `push.sistema` («Avisos de TlaxApp»).
 - Payload del push: `url: '/inicio'` en arranque y recordatorio; en el otorgamiento, la ruta del perfil propio (`/{usuario.url}`, confirmada abajo). Los tres usan `tag: 'fundadores'`, así que cada push reemplaza al anterior en la bandeja.
@@ -200,7 +206,7 @@ Commit `c2e0ad4` (2026-12-01): `enlace?: string` en `Notificacion` (`types.ts`);
 | Decisión | Responsable | Plazo |
 |---|---|---|
 | Diseño del ícono de la insignia | Producto / diseño | Antes del 14 dic |
-| ¿Insignia también en comentarios, likes y listas de seguidores? (requiere ampliar proyecciones del backend) | Frontend | **Avisar al backend antes del 14 dic** |
+| ¿Insignia también en comentarios, likes y listas de seguidores? (requiere ampliar proyecciones del backend) | Frontend | **Avisar al backend ya**: la Fase 5 se adelantó (2026-12-02). Sin respuesta, solo perfil y posteos. |
 | ~~¿Progreso también en `/inicio` o solo en el perfil?~~ **Decidido (2026-12-01): en los dos**; en `/inicio` solo el progreso, sin la tarjeta de fundador. | Frontend | — |
 | ~~¿Aviso in-app con push el 14 dic?~~ **Decidido (2026-12-01): sí**, obligatorio en la Fase 4. | Backend / producto | — |
 | ~~¿Aviso in-app o push al arranque o como recordatorio?~~ **Decidido (2026-12-01): sí a los dos**; el recordatorio va solo por in-app y push. | Backend / producto | — |
