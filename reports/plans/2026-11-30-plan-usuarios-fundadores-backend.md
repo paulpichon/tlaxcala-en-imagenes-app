@@ -108,6 +108,8 @@ Contrato confirmado en `SPECS-FRONTEND-USUARIOS-FUNDADORES.md`, sección «Fase 
 ```
 
 - Cada insignia trae solo `{ tipo, otorgadaAt }`. Si `insignias` falta, tratarlo como `[]`; ignorar tipos desconocidos.
+- El autor poblado (`_idUsuario`) trae además `nombre_completo_changed_at: null`. Ya venía antes de la Fase 5 (lo agrega el modelo `Usuario`) y no forma parte del contrato de la insignia: ignorarlo (code review del backend `6261ad8`, C2; spec actualizada en `069b16c`).
+- Si el perfil desaparece justo después de validarse, `GET /api/usuarios/:url` responde `404 NOT_FOUND` como cualquier perfil inexistente, ya no `500` (backend `069b16c`). No cambia nada en el frontend.
 - **Decidido (2026-12-02): solo perfil y posteos.** Comentarios, likes, seguidores y favoritos (`GET /api/favoritos`) no la traen. `PUT /api/usuarios/update` tampoco: el perfil propio usa `/me`.
 - Prueba en desarrollo: `sam-flores` tiene la insignia y `magaly-jimenez` no (BD `tlaxapp_desarrollo`).
 
