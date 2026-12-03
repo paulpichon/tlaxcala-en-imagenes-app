@@ -43,3 +43,6 @@ next-env.d.ts
 # ROBOTS, SEO
 robots.ts
 sitemap.ts
+
+# Evidencia de diseño (variantes y previews): solo local. El asset elegido vive en public/assets/
+reports/assets/

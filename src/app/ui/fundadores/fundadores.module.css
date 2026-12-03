@@ -58,13 +58,43 @@
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
-  padding: 0.2rem 0.5rem;
+  padding: 0.15rem 0.5rem 0.15rem 0.15rem;
   white-space: nowrap;
   vertical-align: middle;
 }
 
+/* Solo el sello, sin pastilla (junto al nombre en posteos y modales) */
 .insignia_compacta {
-  padding: 0.15rem;
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.sello {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Insignia tocable: abre «¿Qué es un Usuario Fundador?» */
+.insignia_boton {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: 0;
+  /* Área táctil de ~24 px sin mover el layout */
+  padding: 3px;
+  margin: -3px;
+  border-radius: 999px;
+  line-height: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.insignia_boton:focus-visible {
+  outline: 2px solid #6b4a12;
+  outline-offset: 1px;
 }
 
 /* Enlace «¿Qué es un Usuario Fundador?» dentro de la tarjeta */

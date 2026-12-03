@@ -306,6 +306,11 @@ export interface PublicacionesUsuarioProps {
   usuarioId?: string;
   refreshTrigger?: number;
   onPostCountChange?: (count: number) => void; // ✅ nuevo
+  /**
+   * Insignias del dueño del perfil (`GET /api/usuarios/:url`). La grilla no
+   * trae `insignias` del autor, así que `ImageModal` las toma de aquí (F2).
+   */
+  insigniasAutor?: Insignia[];
 }
 // Interface props de TOAST
 export interface ToastGlobalProps {

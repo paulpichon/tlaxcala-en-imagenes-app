@@ -18,6 +18,7 @@ import { formatearEtiquetaUbicacion } from "@/lib/etiquetaUbicacion";
 import ComentariosModal from "./ComentariosModal";
 import ComentariosSection from "./posteo/ComentariosSection";
 import TextoConEnlaces from "./TextoConEnlaces";
+import InsigniaFundadorUsuario from "./fundadores/InsigniaFundadorUsuario";
 
 
 
@@ -126,13 +127,17 @@ export default function PosteoCard({ post, isDetail = false, showUserUrl = false
           </Link>
 
           <div className="d-flex flex-column">
-          <Link
-            className="text-dark text-decoration-none fw-bold"
-            href={`/${posteoActual._idUsuario.url}`}
-            aria-label={`Perfil de ${posteoActual._idUsuario.url}`}
-          >
-            {posteoActual._idUsuario.url}
-          </Link>
+          <div className="d-flex align-items-center gap-1">
+            <Link
+              className="text-dark text-decoration-none fw-bold"
+              href={`/${posteoActual._idUsuario.url}`}
+              aria-label={`Perfil de ${posteoActual._idUsuario.url}`}
+            >
+              {posteoActual._idUsuario.url}
+            </Link>
+            {/* F2: insignia del autor (fuera del Link: es un botón) */}
+            <InsigniaFundadorUsuario insignias={posteoActual._idUsuario.insignias} compacta tamano={18} />
+          </div>
           {showUserUrl && (
             <Link  
                 className="text-dark text-decoration-none fw-bold"

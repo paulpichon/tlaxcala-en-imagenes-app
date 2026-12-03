@@ -11,7 +11,7 @@ related: "login-autenticacion/engineering/working/implementation-plans/2026-11-3
 
 Espejo del plan del backend: `login-autenticacion/engineering/working/implementation-plans/2026-11-30-plan-usuarios-fundadores.md` (fuente de verdad). Contrato para el frontend: `login-autenticacion/docs/specs/SPECS-FRONTEND-USUARIOS-FUNDADORES.md`. Este documento refleja el impacto y las tareas del frontend. Se actualiza al terminar cada fase del backend.
 
-Última actualización: **2026-12-02**.
+Última actualización: **2026-12-03** (F2 implementada y probada en el perfil).
 
 ## Regla
 
@@ -184,7 +184,25 @@ No hay códigos de error nuevos.
    - Al crear un posteo propio: volver a pedir `/me`, o incrementar `posteos` localmente y recalcular `faltan`.
    - Al borrar uno: volver a pedir `/me`.
 
-### F2 — Insignia visible (desbloqueada: Fase 5 del backend en `desarrollo`; visible en producción antes del 14 dic)
+### F2 — Insignia visible (desbloqueada: Fase 5 del backend en `desarrollo`; visible en producción antes del 14 dic) ✅ implementada
+
+Implementada el 2026-12-02; `tsc` y `pnpm build` sin errores. Probada el 2026-12-03 contra el backend local: el perfil de `sam-flores` y el modal al tocar la insignia se ven bien. Falta revisar el feed, el detalle y el `ImageModal`, y desplegarla junto con la Fase 5 del backend o después.
+
+- **Diseño:** sello circular con la montaña del logo. Asset: `public/assets/insignias/insignia-fundador.svg`. El componente dibuja el mismo SVG en línea; si cambia uno, cambiar el otro. Las variantes descartadas y `preview.html` quedan solo en local (`reports/assets/`, en `.gitignore`). Relleno `#EBCA9A`, borde y montaña `#6B4A12` (el beige solo da 1.6:1 sobre blanco), nieve `#FFFAF2`. Sin texto ni año en el ícono. Resuelve la decisión abierta del ícono.
+- **Componentes:** `SelloFundador` (SVG en línea) e `InsigniaFundador` (no interactiva) en `InsigniaFundador.tsx`. `InsigniaFundadorUsuario` es el que va junto al nombre:
+  - No renderiza nada sin la insignia.
+  - Es un botón **fuera** del `<Link>` del nombre.
+  - Tooltip y `aria-label`: «Usuario Fundador de TlaxApp · 2026», con el año sacado de `otorgadaAt` en hora de Tlaxcala (`anioInsignia`).
+  - Al tocarlo abre `ModalQueEsFundador` en un portal.
+- **Dónde aparece:**
+  - Perfil (`InformacionUsuarioPerfil`): sello de 22 px + «Fundador», desde `GET /api/usuarios/:url`. También en el perfil propio: esa ruta ya trae `insignias`, así que no hace falta `/me`.
+  - `PosteoCard`: 18 px, desde `_idUsuario.insignias`; cubre el feed y el detalle.
+  - `ImageModal`: 18 px, desde las insignias del perfil (`PerfilUsuarioContainer` → `PublicacionesUsuarioGrid` → `insigniasAutor`), porque la grilla no trae autor.
+  - Solo junto al nombre de la cabecera, no en la línea del texto del posteo.
+- **`ModalQueEsFundador`:**
+  - `fundador` puede ser `null` (visitante sin sesión): en ese caso muestra un texto general, sin escribir la meta a mano.
+  - Escape cierra solo este modal (no el `ImageModal` de abajo).
+  - Al cerrar restaura el `overflow` previo del `body`.
 
 1. Tipos: `insignias?: Insignia[]` en `UsuarioPerfil` y en el autor del posteo.
 2. Componente `InsigniaFundador` (ícono + tooltip «Usuario Fundador de TlaxApp») junto al nombre en:
@@ -213,7 +231,7 @@ Commit `c2e0ad4` (2026-12-01): `enlace?: string` en `Notificacion` (`types.ts`);
 
 | Decisión | Responsable | Plazo |
 |---|---|---|
-| Diseño del ícono de la insignia | Producto / diseño | Antes del 14 dic |
+| ~~Diseño del ícono de la insignia~~ **Decidido (2026-12-02): sello circular con la montaña del logo** (`public/assets/insignias/insignia-fundador.svg`). | Producto / diseño | — |
 | ~~¿Insignia también en comentarios, likes y listas de seguidores?~~ **Decidido (2026-12-02): no, solo perfil y posteos.** | Frontend | — |
 | ~~¿Progreso también en `/inicio` o solo en el perfil?~~ **Decidido (2026-12-01): en los dos**; en `/inicio` solo el progreso, sin la tarjeta de fundador. | Frontend | — |
 | ~~¿Aviso in-app con push el 14 dic?~~ **Decidido (2026-12-01): sí**, obligatorio en la Fase 4. | Backend / producto | — |

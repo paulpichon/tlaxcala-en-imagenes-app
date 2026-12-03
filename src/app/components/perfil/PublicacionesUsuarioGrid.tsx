@@ -23,7 +23,8 @@ type NextResponse = string | { url?: string } | null | undefined;
 export default function PublicacionesUsuarioGrid({
   usuarioId,
   refreshTrigger,
-  onPostCountChange
+  onPostCountChange,
+  insigniasAutor
 }: PublicacionesUsuarioProps) {
   const { fetchWithAuth } = useAuth();
   const [posteos, setPosteos] = useState<Posteo[]>([]);
@@ -282,6 +283,7 @@ export default function PublicacionesUsuarioGrid({
         onPostDeleted={handlePostDeleted}
         onPostReported={handlePostReported}
         onPostUpdated={handlePostUpdated}
+        insigniasAutor={insigniasAutor}
       />
 
       {/* ✅ Toast visual global */}

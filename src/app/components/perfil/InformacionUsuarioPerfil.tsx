@@ -13,6 +13,7 @@ import FollowersModal from "./FollowersModal";
 import { FiCamera } from "react-icons/fi";
 import FollowingModal from "./FollowingModal";
 import ProgresoFundador from "../fundadores/ProgresoFundador";
+import InsigniaFundadorUsuario from "../fundadores/InsigniaFundadorUsuario";
 
 interface Props {
   usuario: UsuarioPerfil;
@@ -102,9 +103,13 @@ export default function InformacionUsuarioPerfil({ usuario, totalPosteos, onPost
 
       {/* USERNAME + BOTON */}
       <div className="d-flex align-items-center flex-wrap gap-3 mb-2">
-        <h2 className="mb-0 fw-semibold">
-          {usuario.url}
-        </h2>
+        <div className="d-flex align-items-center gap-2">
+          <h2 className="mb-0 fw-semibold">
+            {usuario.url}
+          </h2>
+          {/* F2: `GET /api/usuarios/:url` trae `insignias` también en el perfil propio */}
+          <InsigniaFundadorUsuario insignias={usuario.insignias} tamano={22} />
+        </div>
 
         {!isOwnProfile && (
           <FollowButton

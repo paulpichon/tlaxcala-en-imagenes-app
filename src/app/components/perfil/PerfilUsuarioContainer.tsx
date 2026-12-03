@@ -105,6 +105,7 @@ export default function PerfilUsuarioContainer({ url }: UrlProps) {
                           usuarioId={usuario._id}
                           refreshTrigger={refreshPosteos}
                           onPostCountChange={setTotalPosteos}
+                          insigniasAutor={usuario.insignias}
                         />
                     </div>
                   </div>

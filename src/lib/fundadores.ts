@@ -78,5 +78,25 @@ export function sumarPosteoFundador(
 
 /** `true` si las insignias incluyen la de fundador. Ignora tipos desconocidos. */
 export function tieneInsigniaFundador(insignias: Insignia[] | null | undefined): boolean {
-  return (insignias ?? []).some((insignia) => insignia?.tipo === "fundador");
+  return insigniaFundador(insignias) !== null;
+}
+
+/**
+ * La insignia de fundador, o `null`. Tolera `insignias` ausente o mal formado
+ * (el backend puede no mandarla en algunas respuestas) e ignora tipos desconocidos.
+ */
+export function insigniaFundador(insignias: Insignia[] | null | undefined): Insignia | null {
+  if (!Array.isArray(insignias)) return null;
+  return insignias.find((insignia) => insignia?.tipo === "fundador") ?? null;
+}
+
+/** Año de otorgamiento («2026») en hora de Tlaxcala. `null` si la fecha no es válida. */
+export function anioInsignia(otorgadaAt: string | null | undefined): string | null {
+  if (!otorgadaAt) return null;
+  const fecha = new Date(otorgadaAt);
+  if (Number.isNaN(fecha.getTime())) return null;
+  return new Intl.DateTimeFormat("es-MX", {
+    timeZone: ZONA_HORARIA_TLAXCALA,
+    year: "numeric",
+  }).format(fecha);
 }

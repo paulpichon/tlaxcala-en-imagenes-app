@@ -9,8 +9,11 @@ import estilos from "@/app/ui/fundadores/fundadores.module.css";
 interface Props {
   show: boolean;
   onClose: () => void;
-  /** De `/me`: meta, fecha de cierre y si la campaña sigue abierta. */
-  fundador: ProgresoFundador;
+  /**
+   * De `/me`: meta, fecha de cierre y si la campaña sigue abierta. `null` cuando
+   * quien mira no tiene sesión (insignia en un posteo público): texto general.
+   */
+  fundador: ProgresoFundador | null;
 }
 
 /**
@@ -21,28 +24,44 @@ interface Props {
 export default function ModalQueEsFundador({ show, onClose, fundador }: Props) {
   const botonCerrar = useRef<HTMLButtonElement>(null);
 
-  // Escape cierra, foco inicial en «Cerrar» y sin scroll del fondo (como los demás modales).
+  // Escape cierra, foco inicial en «Entendido» y sin scroll del fondo (como los demás modales).
   useEffect(() => {
     if (!show) return;
     botonCerrar.current?.focus();
     const alPresionar = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key !== "Escape") return;
+      // Puede abrirse encima de `ImageModal`, que escucha Escape en `window`:
+      // se corta aquí (en `document`) para cerrar solo este modal.
+      e.stopPropagation();
+      onClose();
     };
     document.addEventListener("keydown", alPresionar);
+    // Se restaura el valor previo: si hay otro modal debajo, su bloqueo sigue.
+    const overflowPrevio = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", alPresionar);
-      document.body.style.overflow = "auto";
+      document.body.style.overflow = overflowPrevio;
     };
   }, [show, onClose]);
 
   if (!show) return null;
 
-  const { meta, abierto } = fundador;
-  const cierre = formatearCierreFundadores(fundador.cierre);
-  const entrega = formatearEntregaFundadores(fundador.cierre);
-  const fotos = `${meta} fotos de Tlaxcala`;
-  const plazo = cierre ? ` antes del ${cierre} (hora de Tlaxcala)` : " durante el acceso anticipado";
+  // Sin datos de la campaña (sin sesión) no se escribe la meta a mano: texto general.
+  let comoSeObtiene: string;
+  let entrega: string | null = null;
+  if (fundador) {
+    const cierre = formatearCierreFundadores(fundador.cierre);
+    entrega = formatearEntregaFundadores(fundador.cierre);
+    const fotos = `${fundador.meta} fotos de Tlaxcala`;
+    const plazo = cierre ? ` antes del ${cierre} (hora de Tlaxcala)` : " durante el acceso anticipado";
+    comoSeObtiene = fundador.abierto
+      ? `Publica ${fotos}${plazo}.`
+      : `Lo recibieron quienes publicaron ${fotos}${plazo}.`;
+  } else {
+    comoSeObtiene =
+      "Lo recibieron quienes compartieron sus primeras fotos de Tlaxcala durante el acceso anticipado de TlaxApp.";
+  }
 
   return (
     <div
@@ -75,9 +94,7 @@ export default function ModalQueEsFundador({ show, onClose, fundador }: Props) {
 
             <h3 className={estilos.titulo}>Cómo se obtiene</h3>
             <p className={estilos.texto}>
-              {abierto
-                ? `Publica ${fotos}${plazo}.`
-                : `Lo recibieron quienes publicaron ${fotos}${plazo}.`}{" "}
+              {comoSeObtiene}{" "}
               Las fotos eliminadas u ocultas por moderación no cuentan.
               {entrega && ` Las insignias se entregan el ${entrega}.`}
             </p>

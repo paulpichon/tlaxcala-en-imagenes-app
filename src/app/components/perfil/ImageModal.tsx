@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef } from "react";
-import { Posteo, LikeUsuario, ApiResponse } from "@/types/types";
+import { Posteo, LikeUsuario, ApiResponse, Insignia } from "@/types/types";
+import InsigniaFundadorUsuario from "../fundadores/InsigniaFundadorUsuario";
 import perfil from "../../ui/perfil/perfil.module.css";
 import Image from "next/image";
 import { FiMoreHorizontal, FiX, FiSend, FiEyeOff, FiSmile } from "react-icons/fi";
@@ -30,15 +31,18 @@ interface PropsImageModal {
   onPostDeleted?: (id: string) => void;
   onPostUpdated?: (posteo: Posteo) => void; // ✅ Nueva prop para actualizar posteo
   onPostReported?: (id: string) => void; // Oculta el posteo tras reportarlo
+  /** Insignias del dueño del perfil: la grilla no trae las del autor (F2). */
+  insigniasAutor?: Insignia[];
 }
 
-const ImageModal: React.FC<PropsImageModal> = ({ 
-  isOpen, 
-  selectedImage, 
-  onClose, 
+const ImageModal: React.FC<PropsImageModal> = ({
+  isOpen,
+  selectedImage,
+  onClose,
   onPostDeleted,
   onPostUpdated,
-  onPostReported 
+  onPostReported,
+  insigniasAutor
 }) => {
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const [isLikesModalOpen, setIsLikesModalOpen] = useState(false);
@@ -100,6 +104,9 @@ const ImageModal: React.FC<PropsImageModal> = ({
   };
 
   const textoUbicacion = formatearEtiquetaUbicacion(posteoActual?.ubicacion);
+  // La grilla no trae `insignias` del autor: se usan las del perfil (el modal
+  // solo se abre desde la grilla del dueño). Si algún día llegan en el posteo, mandan esas.
+  const insigniasDelAutor = posteoActual?._idUsuario?.insignias ?? insigniasAutor;
 
   const {
     comentarios,
@@ -273,6 +280,7 @@ const ImageModal: React.FC<PropsImageModal> = ({
                   <span className="text-dark text-decoration-none fw-bold">
                     {posteoActual._idUsuario.url}
                   </span>
+                  <InsigniaFundadorUsuario insignias={insigniasDelAutor} compacta tamano={18} />
                   {textoUbicacion && (
                     <span className="text-muted small d-flex align-items-center ms-2">
                       {textoUbicacion}
@@ -446,9 +454,12 @@ const ImageModal: React.FC<PropsImageModal> = ({
                         />
                       </div>
                       <div className="d-flex flex-column">
-                        <span className="text-dark text-decoration-none fw-bold">
-                          {posteoActual._idUsuario.url}
-                        </span>
+                        <div className="d-flex align-items-center gap-1">
+                          <span className="text-dark text-decoration-none fw-bold">
+                            {posteoActual._idUsuario.url}
+                          </span>
+                          <InsigniaFundadorUsuario insignias={insigniasDelAutor} compacta tamano={18} />
+                        </div>
                         {textoUbicacion && (
                           <span className="text-muted small d-flex align-items-center">
                             {textoUbicacion}
