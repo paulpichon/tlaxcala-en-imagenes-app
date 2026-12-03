@@ -42,7 +42,7 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 | 3 | 1 | `Usuario.insignias: [{ tipo, otorgadaAt }]` | 4–6 dic | ✅ Hecha (`33841d0`) | Ninguno todavía. |
 | 3 | 2 | `GET /api/auth/me` agrega `usuario.fundador` y `usuario.insignias` | 4–6 dic | ✅ Hecha (`33841d0`) | **F1**: barra de progreso. |
 | 5 | 4 | Otorgamiento (helper compartido `helpers/otorgar-insignia-fundador.js` + script de respaldo) + aviso in-app y push «¡Eres Usuario Fundador!» | Hecho 2 dic; ejecución 14 dic | ✅ Hecha (`7d2d052`) y corregida tras el code review (`d323a30`), 27 tests y probada en desarrollo; ⏳ despliegue y ejecución el 14 | Ruta del perfil propio `/{usuario.url}` implementada en `enlace` y `push.url`. En `tlaxapp_desarrollo`, `sam-flores` ya tiene la insignia (visible en su `/me`) para probar la F2. |
-| 6 | 5 | `insignias` en `GET /api/usuarios/:url` y en el autor de los posteos | Antes del 14 dic (siguiente) | ⏳ Pendiente (contrato provisional) | **F2**: insignia visible. |
+| 6 | 5 | `insignias` en `GET /api/usuarios/:url` y en el autor de los posteos | Hecha 2 dic; despliegue 5–9 dic | ✅ Hecha en `desarrollo` (`6261ad8`), contrato confirmado; ⏳ despliegue después de los envíos del 3–4 dic | **F2**: insignia visible. Ya se puede construir contra el backend local. |
 | 7 | 7 | Módulo «Campañas» en el panel: vista previa, prueba, envío en segundo plano con progreso y botón «Otorgar insignias» | 5–9 dic | ⏳ Pendiente; puede pasar a después del 14 sin bloquear nada (los scripts cubren recordatorio y otorgamiento) | Ninguno (es del panel de administración). |
 | 8 | 6 | Spec para el frontend, `docs/api/`, README, CHANGELOG, AGENTS | 14–15 dic | 🟡 Spec adelantada (`0b35359`); falta el resto | Contrato final. |
 | 9 | 8 | Beneficios en el producto: middleware `requiereInsignia` («probar primero») y endpoint privado con el enlace del grupo | Después del 14 dic | ⏳ Pendiente | **F5** (ver abajo). |
@@ -61,7 +61,7 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 2. ✅ **4–6 dic:** F1 (barra de progreso), adelantada al 1 dic (`da59264`, `c2e0ad4`). Se prueba en cuanto el backend despliegue las Fases 1–2.
 3. ✅ **Antes del 3 dic:** F3 (navegación con `enlace`), hecha el 1 dic (`c2e0ad4`) y desplegada a producción (`bfab70b`). Falta probarla con los envíos del 3–4 dic; el aviso de otorgamiento de `sam-flores` en desarrollo ya permite probar que el `enlace` a un perfil (`/sam-flores`) funcione.
 4. ✅ **Decidido (2026-12-02):** la insignia va **solo en perfil y posteos**, no en comentarios, likes ni seguidores.
-5. **14 dic:** F2 (insignia visible), tras la Fase 5 del backend. `InsigniaFundador` ya existe (ícono provisional); hoy solo se usa dentro de `ProgresoFundador`.
+5. **Desde ya (Fase 5 del backend lista en `desarrollo`, `6261ad8`):** F2 (insignia visible), contra el backend local. Desplegarla junto con la Fase 5 del backend (5–9 dic) o después; antes del 14. `InsigniaFundador` ya existe (ícono provisional); hoy solo se usa dentro de `ProgresoFundador`.
 
 ## Contrato
 
@@ -95,17 +95,21 @@ Cambio aditivo en `data.usuario`:
 - El login (`POST /api/auth/login`) **no** trae `fundador` ni `insignias`: se obtienen con `/me`, como ya se hace.
 - Un posteo oculto por moderación deja de contar; el autor lo sigue viendo en su perfil, así que la barra puede marcar uno menos. No hace falta explicarlo en la UI.
 
-### Perfil ajeno y autor de posteos (Fase 5, provisional)
+### Perfil ajeno y autor de posteos (Fase 5, implementada el 2026-12-02)
 
-`GET /api/usuarios/:url` y el autor de cada posteo (feed, detalle, perfil) agregan `insignias` junto a `nombre_completo`, `imagen_perfil` y `url`:
+Contrato confirmado en `SPECS-FRONTEND-USUARIOS-FUNDADORES.md`, sección «Fase 5» (backend `6261ad8`):
+
+- `GET /api/usuarios/:url` → `data.usuario.insignias`, siempre arreglo (`[]` si no tiene).
+- Autor de los posteos (`_idUsuario.insignias`, junto a `nombre_completo`, `imagen_perfil` y `url`) en el feed (`GET /api/posteos`), el detalle (`GET /api/posteos/post/:id`) y las respuestas de crear, editar y quitar ubicación.
+- La grilla de un perfil (`GET /api/posteos/usuario/:idUsuario`) **no** trae autor: en esa pantalla la insignia sale de `GET /api/usuarios/:url`.
 
 ```json
-{ "insignias": [{ "tipo": "fundador", "otorgadaAt": "2026-12-14T..." }] }
+{ "insignias": [{ "tipo": "fundador", "otorgadaAt": "2026-12-14T06:10:00.000Z" }] }
 ```
 
-- `insignias` puede faltar o venir vacío: tratarlo como `[]`.
-- **Decidido (2026-12-02): solo perfil y posteos.** No se agrega en comentarios, likes ni listas de seguidores.
-- Hasta la Fase 5, perfil ajeno, feed, detalle y `PUT /api/usuarios/update` no traen `insignias`.
+- Cada insignia trae solo `{ tipo, otorgadaAt }`. Si `insignias` falta, tratarlo como `[]`; ignorar tipos desconocidos.
+- **Decidido (2026-12-02): solo perfil y posteos.** Comentarios, likes, seguidores y favoritos (`GET /api/favoritos`) no la traen. `PUT /api/usuarios/update` tampoco: el perfil propio usa `/me`.
+- Prueba en desarrollo: `sam-flores` tiene la insignia y `magaly-jimenez` no (BD `tlaxapp_desarrollo`).
 
 No hay códigos de error nuevos.
 
@@ -178,12 +182,12 @@ No hay códigos de error nuevos.
    - Al crear un posteo propio: volver a pedir `/me`, o incrementar `posteos` localmente y recalcular `faltan`.
    - Al borrar uno: volver a pedir `/me`.
 
-### F2 — Insignia visible (14 dic)
+### F2 — Insignia visible (desbloqueada: Fase 5 del backend en `desarrollo`; visible en producción antes del 14 dic)
 
 1. Tipos: `insignias?: Insignia[]` en `UsuarioPerfil` y en el autor del posteo.
 2. Componente `InsigniaFundador` (ícono + tooltip «Usuario Fundador de TlaxApp») junto al nombre en:
-   - Perfil (`InformacionUsuarioPerfil`), incluido el propio (desde `/me`).
-   - `PosteoCard` / `PublicacionUsuario` e `ImageModal`.
+   - Perfil (`InformacionUsuarioPerfil`): el ajeno desde `GET /api/usuarios/:url`, el propio desde `/me`.
+   - `PosteoCard` / `PublicacionUsuario` e `ImageModal`, desde `_idUsuario.insignias` (feed y detalle). Si alguna de estas vistas se alimenta de la grilla del perfil o de favoritos, ahí no viene el autor: usar la insignia del perfil o no mostrarla.
 3. Accesible: `aria-label` y texto alternativo; no depender solo del color.
 4. Tipos desconocidos en `insignias` se ignoran (el enum crecerá).
 
