@@ -11,7 +11,7 @@ related: "login-autenticacion/engineering/working/implementation-plans/2026-11-3
 
 Espejo del plan del backend: `login-autenticacion/engineering/working/implementation-plans/2026-11-30-plan-usuarios-fundadores.md` (fuente de verdad). Contrato para el frontend: `login-autenticacion/docs/specs/SPECS-FRONTEND-USUARIOS-FUNDADORES.md`. Este documento refleja el impacto y las tareas del frontend. Se actualiza al terminar cada fase del backend.
 
-Última actualización: **2026-12-03** (F2 implementada y probada; arranque de la campaña enviado: correo, in-app y `meta_cumplida`; F0 y F3 verificadas en producción).
+Última actualización: **2026-12-04** (F2 y Fase 5 del backend desplegadas a producción; falta verificar la F2 tras el otorgamiento del 14).
 
 ## Regla
 
@@ -42,7 +42,7 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 | 3 | 1 | `Usuario.insignias: [{ tipo, otorgadaAt }]` | 4–6 dic | ✅ Hecha (`33841d0`) | Ninguno todavía. |
 | 3 | 2 | `GET /api/auth/me` agrega `usuario.fundador` y `usuario.insignias` | 4–6 dic | ✅ Hecha (`33841d0`) | **F1**: barra de progreso. |
 | 5 | 4 | Otorgamiento (helper compartido `helpers/otorgar-insignia-fundador.js` + script de respaldo) + aviso in-app y push «¡Eres Usuario Fundador!» | Hecho 2 dic; ejecución 14 dic | ✅ Hecha (`7d2d052`) y corregida tras el code review (`d323a30`), 27 tests y probada en desarrollo; ⏳ despliegue y ejecución el 14 | Ruta del perfil propio `/{usuario.url}` implementada en `enlace` y `push.url`. En `tlaxapp_desarrollo`, `sam-flores` ya tiene la insignia (visible en su `/me`) para probar la F2. |
-| 6 | 5 | `insignias` en `GET /api/usuarios/:url` y en el autor de los posteos | Hecha 2 dic; despliegue 5–9 dic | ✅ Hecha en `desarrollo` (`6261ad8`, corrección `069b16c`, `docs/api` en `3dc7c53`), contrato confirmado; ⏳ despliegue a producción entre el 5 y el 9 dic (los envíos del 3–4 dic ya salieron) | **F2**: insignia visible. Ya se puede construir contra el backend local. |
+| 6 | 5 | `insignias` en `GET /api/usuarios/:url` y en el autor de los posteos | Hecha 2 dic; despliegue 5–9 dic | ✅ Hecha (`6261ad8`, corrección `069b16c`, `docs/api` en `3dc7c53`), contrato confirmado; ✅ desplegada a producción el 2026-12-04 (backend `main` = `5647e37`) | **F2**: insignia visible, desplegada después del backend (frontend `main` = `7fcf517`). |
 | 7 | 7 | Módulo «Campañas» en el panel: vista previa, prueba, envío en segundo plano con progreso y botón «Otorgar insignias» | 5–9 dic | ⏳ Pendiente; puede pasar a después del 14 sin bloquear nada (los scripts cubren recordatorio y otorgamiento) | Ninguno (es del panel de administración). |
 | 8 | 6 | Spec para el frontend, `docs/api/`, README, CHANGELOG, AGENTS | 14–15 dic | 🟡 Spec confirmada y al día (2026-12-03), `docs/api` de la Fase 5 y límite de Titan en `AGENTS.md`; falta README, CHANGELOG y Postman | Contrato final. |
 | 9 | 8 | Beneficios en el producto: middleware `requiereInsignia` («probar primero») y endpoint privado con el enlace del grupo | Después del 14 dic | ⏳ Pendiente | **F5** (ver abajo). |
@@ -52,6 +52,8 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 > **Verificado en producción el 2026-12-03** con los envíos del arranque: tocar el aviso en `/notificaciones` lleva a `/inicio` (F3) y el botón del correo abre `https://anticipado.tlaxapp.com/inicio` (F0).
 >
 > **Despliegue intermedio (2026-12-03):** backend `main` = `14520d0` (Fases 0–4 + correo reescrito). La Fase 5 sigue solo en `desarrollo`.
+>
+> **Desplegado a producción el 2026-12-04:** primero el backend, `main` = `5647e37` (Fase 5: `insignias` en perfil y autor de posteos). Después el frontend, `main` = `7fcf517` (F2: insignia en perfil, feed, detalle e `ImageModal`). En producción nadie tiene la insignia hasta el otorgamiento del 14, así que la F2 todavía no se ve ahí: se verifica después de esa fecha.
 
 > ~~**Documentos del backend desactualizados (revisión del 2026-12-02)**~~ **Resuelto el 2026-12-03:** el plan del backend marca la F3 como hecha y verificada, y `SPECS-FRONTEND-USUARIOS-FUNDADORES.md` ya dice que la insignia se otorga desde el panel o con el script de respaldo.
 
@@ -61,7 +63,7 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 2. ✅ **4–6 dic:** F1 (barra de progreso), adelantada al 1 dic (`da59264`, `c2e0ad4`). Se prueba en cuanto el backend despliegue las Fases 1–2.
 3. ✅ **Antes del 3 dic:** F3 (navegación con `enlace`), hecha el 1 dic (`c2e0ad4`) y desplegada a producción (`bfab70b`). Falta probarla con los envíos del 3–4 dic; el aviso de otorgamiento de `sam-flores` en desarrollo ya permite probar que el `enlace` a un perfil (`/sam-flores`) funcione.
 4. ✅ **Decidido (2026-12-02):** la insignia va **solo en perfil y posteos**, no en comentarios, likes ni seguidores.
-5. ✅ **F2 (insignia visible):** hecha (`89d15c2`) y probada contra el backend local el 2026-12-03 (perfil, feed, detalle, `ImageModal` y sin sesión). Falta desplegarla junto con la Fase 5 del backend (5–9 dic) o después; antes del 14.
+5. ✅ **F2 (insignia visible):** hecha (`89d15c2`) y probada contra el backend local el 2026-12-03 (perfil, feed, detalle, `ImageModal` y sin sesión). Desplegada a producción el 2026-12-04, después del backend (frontend `main` = `7fcf517`). Falta verificarla en producción después del otorgamiento del 14.
 
 ## Contrato
 
@@ -184,14 +186,18 @@ No hay códigos de error nuevos.
    - Al crear un posteo propio: volver a pedir `/me`, o incrementar `posteos` localmente y recalcular `faltan`.
    - Al borrar uno: volver a pedir `/me`.
 
-### F2 — Insignia visible (desbloqueada: Fase 5 del backend en `desarrollo`; visible en producción antes del 14 dic) ✅ implementada
+### F2 — Insignia visible ✅ implementada y desplegada (2026-12-04)
 
 Implementada el 2026-12-02 (`89d15c2`); `tsc` y `pnpm build` sin errores. Probada el 2026-12-03 contra el backend local:
 - Perfil de `sam-flores`, feed y detalle: se ve y funciona.
 - `ImageModal` desde la grilla: Escape cierra solo el modal de la insignia.
 - Vista sin sesión: se ve y el modal muestra el texto general.
 
-Pendiente: desplegarla junto con la Fase 5 del backend (5–9 dic) o después, antes del 14, y revisarla en producción tras el otorgamiento.
+Desplegada a producción el 2026-12-04, después de la Fase 5 del backend (backend `main` = `5647e37`, frontend `main` = `7fcf517`).
+
+Pendiente: verificarla en producción después del otorgamiento del 14, porque antes nadie tiene la insignia. Revisar:
+- La insignia en el perfil, el feed y el detalle de una cuenta fundadora.
+- Que el aviso «¡Eres Usuario Fundador!» abra el perfil propio.
 
 - **Diseño:** sello circular con la montaña del logo. Asset: `public/assets/insignias/insignia-fundador.svg`. El componente dibuja el mismo SVG en línea; si cambia uno, cambiar el otro. Las variantes descartadas y `preview.html` quedan solo en local (`reports/assets/`, en `.gitignore`). Relleno `#EBCA9A`, borde y montaña `#6B4A12` (el beige solo da 1.6:1 sobre blanco), nieve `#FFFAF2`. Sin texto ni año en el ícono. Resuelve la decisión abierta del ícono.
 - **Componentes:** `SelloFundador` (SVG en línea) e `InsigniaFundador` (no interactiva) en `InsigniaFundador.tsx`. `InsigniaFundadorUsuario` es el que va junto al nombre:
