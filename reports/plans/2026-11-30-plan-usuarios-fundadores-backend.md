@@ -11,7 +11,7 @@ related: "login-autenticacion/engineering/working/implementation-plans/2026-11-3
 
 Espejo del plan del backend: `login-autenticacion/engineering/working/implementation-plans/2026-11-30-plan-usuarios-fundadores.md` (fuente de verdad). Contrato para el frontend: `login-autenticacion/docs/specs/SPECS-FRONTEND-USUARIOS-FUNDADORES.md`. Este documento refleja el impacto y las tareas del frontend. Se actualiza al terminar cada fase del backend.
 
-Última actualización: **2026-12-03** (F2 implementada y probada).
+Última actualización: **2026-12-03** (F2 implementada y probada; arranque de la campaña enviado: correo, in-app y `meta_cumplida`; F0 y F3 verificadas en producción).
 
 ## Regla
 
@@ -37,23 +37,23 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 | Orden | Fase | Qué hace el backend | Fecha meta | Estado | Impacto en el frontend |
 |---|---|---|---|---|---|
 | 1 | 0 | Constantes y helper (`META = 3`, cierre en UTC) | 1–2 dic | ✅ Hecha (`86320b5`, `aac163c`) | Ninguno. |
-| 2 | 3 | Script de envío del correo de campaña a cuentas con 0–2 posteos | Envío 3–4 dic | ✅ Script hecho (`01bbb59`, `7c758cd`, `fef6cca`) y probado con envío real en desarrollo (2026-12-01); ⏳ envío de producción pendiente (Console de App Platform). Recordatorio por correo descartado (va por in-app y push, Fase 3b) | El botón del correo abre `{FRONTEND_URL}/inicio` (F0, verificado). |
-| 4 | 3b | Avisos in-app y push de arranque (3–4 dic) y recordatorio (10–11 dic), tipo `sistema` | 3–4 dic / 10–11 dic | ✅ Script hecho (`b1fce59`, `1bb4ec7`: `--canal=app`, `--variante=recordatorio`; `44c157a`: `--variante=meta_cumplida` para quien ya tiene 3+); ⏳ envío pendiente (arranque y `meta_cumplida`: Console de App Platform; recordatorio: panel, Fase 7) | Ninguno obligatorio: F3 ya navega con `enlace` (ver «Avisos a los usuarios»). |
+| 2 | 3 | Script de envío del correo de campaña a cuentas con 0–2 posteos | Envío 3–4 dic | ✅ **Enviado el 2026-12-03: 76 de 76** desde la Console, con el correo reescrito (`14520d0`: más persuasivo, `Reply-To: contacto@tlaxapp.com`). Se hizo en dos tandas por el límite de Titan (50 correos por hora por buzón). Recordatorio por correo descartado (va por in-app y push, Fase 3b) | El botón del correo abre `{FRONTEND_URL}/inicio` = `https://anticipado.tlaxapp.com/inicio` (F0, verificado en producción). |
+| 4 | 3b | Avisos in-app y push de arranque (3–4 dic) y recordatorio (10–11 dic), tipo `sistema` | 3–4 dic / 10–11 dic | ✅ Script hecho (`b1fce59`, `1bb4ec7`: `--canal=app`, `--variante=recordatorio`; `44c157a`: `--variante=meta_cumplida` para quien ya tiene 3+); ✅ **Arranque enviado el 2026-12-03**: 75 de 75 avisos (push: 0, ninguna de esas cuentas tenía push activo) y `meta_cumplida` 24 de 24 (push: 9). ⏳ Recordatorio el 10–11 dic (panel, Fase 7; respaldo: script) | Ninguno: F3 navega con `enlace` (verificado en producción el 2026-12-03). |
 | 3 | 1 | `Usuario.insignias: [{ tipo, otorgadaAt }]` | 4–6 dic | ✅ Hecha (`33841d0`) | Ninguno todavía. |
 | 3 | 2 | `GET /api/auth/me` agrega `usuario.fundador` y `usuario.insignias` | 4–6 dic | ✅ Hecha (`33841d0`) | **F1**: barra de progreso. |
 | 5 | 4 | Otorgamiento (helper compartido `helpers/otorgar-insignia-fundador.js` + script de respaldo) + aviso in-app y push «¡Eres Usuario Fundador!» | Hecho 2 dic; ejecución 14 dic | ✅ Hecha (`7d2d052`) y corregida tras el code review (`d323a30`), 27 tests y probada en desarrollo; ⏳ despliegue y ejecución el 14 | Ruta del perfil propio `/{usuario.url}` implementada en `enlace` y `push.url`. En `tlaxapp_desarrollo`, `sam-flores` ya tiene la insignia (visible en su `/me`) para probar la F2. |
-| 6 | 5 | `insignias` en `GET /api/usuarios/:url` y en el autor de los posteos | Hecha 2 dic; despliegue 5–9 dic | ✅ Hecha en `desarrollo` (`6261ad8`), contrato confirmado; ⏳ despliegue después de los envíos del 3–4 dic | **F2**: insignia visible. Ya se puede construir contra el backend local. |
+| 6 | 5 | `insignias` en `GET /api/usuarios/:url` y en el autor de los posteos | Hecha 2 dic; despliegue 5–9 dic | ✅ Hecha en `desarrollo` (`6261ad8`, corrección `069b16c`, `docs/api` en `3dc7c53`), contrato confirmado; ⏳ despliegue a producción entre el 5 y el 9 dic (los envíos del 3–4 dic ya salieron) | **F2**: insignia visible. Ya se puede construir contra el backend local. |
 | 7 | 7 | Módulo «Campañas» en el panel: vista previa, prueba, envío en segundo plano con progreso y botón «Otorgar insignias» | 5–9 dic | ⏳ Pendiente; puede pasar a después del 14 sin bloquear nada (los scripts cubren recordatorio y otorgamiento) | Ninguno (es del panel de administración). |
-| 8 | 6 | Spec para el frontend, `docs/api/`, README, CHANGELOG, AGENTS | 14–15 dic | 🟡 Spec adelantada (`0b35359`); falta el resto | Contrato final. |
+| 8 | 6 | Spec para el frontend, `docs/api/`, README, CHANGELOG, AGENTS | 14–15 dic | 🟡 Spec confirmada y al día (2026-12-03), `docs/api` de la Fase 5 y límite de Titan en `AGENTS.md`; falta README, CHANGELOG y Postman | Contrato final. |
 | 9 | 8 | Beneficios en el producto: middleware `requiereInsignia` («probar primero») y endpoint privado con el enlace del grupo | Después del 14 dic | ⏳ Pendiente | **F5** (ver abajo). |
 
 > **Desplegado a producción el 2026-12-01.** Backend `main` = `1ed4466` (Fases 0–3b, variante `meta_cumplida`, `Notificacion.enlace`); frontend `main` = `bfab70b` (F1, F3, textos de la tarjeta y modal «¿Qué es un Usuario Fundador?»). Antes se probó en staging (Render): el progreso en `/inicio` y en el perfil funciona. Los ensayos de los scripts corrieron sin errores desde la Console de App Platform contra la BD real. Desde este despliegue la tarjeta de la campaña es visible en producción.
 >
-> Pendiente de verificar en producción con los envíos del 3–4 dic: que tocar el aviso en `/notificaciones` lleve a `/inicio` (F3) y el botón del correo en un dispositivo real (F0).
+> **Verificado en producción el 2026-12-03** con los envíos del arranque: tocar el aviso en `/notificaciones` lleva a `/inicio` (F3) y el botón del correo abre `https://anticipado.tlaxapp.com/inicio` (F0).
+>
+> **Despliegue intermedio (2026-12-03):** backend `main` = `14520d0` (Fases 0–4 + correo reescrito). La Fase 5 sigue solo en `desarrollo`.
 
-> **Documentos del backend desactualizados (revisión del 2026-12-02, avisar al backend):**
-> - Su plan (§2, «Canales de aviso») marca como pendiente la F3 del frontend (`NotificacionItem` con `enlace`), que ya está hecha (`c2e0ad4`) y en producción.
-> - `SPECS-FRONTEND-USUARIOS-FUNDADORES.md` no refleja la Fase 4: llama «texto provisional» al aviso de otorgamiento y dice que la insignia se otorga «con un script» (ahora: panel, o script de respaldo).
+> ~~**Documentos del backend desactualizados (revisión del 2026-12-02)**~~ **Resuelto el 2026-12-03:** el plan del backend marca la F3 como hecha y verificada, y `SPECS-FRONTEND-USUARIOS-FUNDADORES.md` ya dice que la insignia se otorga desde el panel o con el script de respaldo.
 
 ### Orden de trabajo en el frontend
 
@@ -218,7 +218,7 @@ Pendiente: desplegarla junto con la Fase 5 del backend (5–9 dic) o después, a
 
 ### F3 — Navegación de notificaciones con `enlace` (antes del 3 dic, para el aviso de arranque) ✅ implementada
 
-Commit `c2e0ad4` (2026-12-01): `enlace?: string` en `Notificacion` (`types.ts`); en `Notificaciones.tsx`, `enlaceInternoSeguro` valida con la misma expresión que el backend (rechaza `//host`, `\`, esquemas y más de 200 caracteres) y, si pasa, `router.push(enlace)` antes de la navegación por tipo. Sin `enlace` se conserva el comportamiento anterior, incluido el respaldo por texto «Nuevo inicio de sesión». Pendiente probarla con el backend desplegado.
+Commit `c2e0ad4` (2026-12-01): `enlace?: string` en `Notificacion` (`types.ts`); en `Notificaciones.tsx`, `enlaceInternoSeguro` valida con la misma expresión que el backend (rechaza `//host`, `\`, esquemas y más de 200 caracteres) y, si pasa, `router.push(enlace)` antes de la navegación por tipo. Sin `enlace` se conserva el comportamiento anterior, incluido el respaldo por texto «Nuevo inicio de sesión». **Verificada en producción el 2026-12-03**: el aviso de arranque abre `/inicio`.
 
 1. Tipo: `enlace?: string` en la notificación de `GET /api/notificaciones`.
 2. `NotificacionItem`: si viene `enlace`, al tocar navega con el router interno (`navigate(enlace)`); tiene prioridad sobre la navegación actual por tipo. Nunca `window.location` ni enlace externo.
