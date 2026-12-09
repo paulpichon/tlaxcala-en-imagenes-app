@@ -22,7 +22,6 @@ import { FiArrowLeft } from "react-icons/fi";
 import { useAuth } from '@/context/AuthContext';
 import ToastGlobal from '@/app/components/ToastGlobal';
 import { z } from 'zod';
-import ayudaSoporte from "@/app/ui/configuracion/AyudaSoporte.module.css";
 import { schemaAyudaSoporte } from '@/lib/validaciones';
 import Link from 'next/link';
 import { apiPost, isApiError, isRateLimit, getUserMessage } from '@/lib/apiClient';
@@ -234,7 +233,7 @@ export default function AyudaSoporte() {
                   <div className="d-grid">
                     <button
                       type="submit"
-                      className={`${ayudaSoporte.btnGuardarCambiarMedium}`}
+                      className="btn btn-tlx"
                       disabled={loading}
                     >
                       {loading ? 'Enviando...' : 'Enviar solicitud'}

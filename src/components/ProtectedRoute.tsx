@@ -5,8 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 // Spinner de carga
 import Spinner from '@/app/components/spinner';
-// Bootstrap
-import "bootstrap/dist/css/bootstrap.css";
 
 export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();

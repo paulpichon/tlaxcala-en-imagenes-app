@@ -62,7 +62,13 @@ button {
   --bs-btn-disabled-border-color: var(--tlx-beige);
   --bs-btn-disabled-color: var(--tlx-cafe);
   --bs-btn-focus-shadow-rgb: 235, 202, 154; /* --tlx-beige en RGB: Bootstrap lo exige así */
-  font-weight: 600;
+  --bs-btn-border-radius: 5px;
+  font-weight: 700;
+}
+/* Alto de 44px (área táctil mínima en iOS) */
+.btn-tlx:not(.btn-sm) {
+  --bs-btn-padding-y: 9px;
+  --bs-btn-padding-x: 20px;
 }
 /*
   HEADER PRINCIPAL

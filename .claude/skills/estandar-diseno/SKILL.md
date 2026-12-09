@@ -16,6 +16,7 @@ Objetivo: que lo nuevo parezca hecho por la misma persona que hizo el resto de l
    - Texto de usuarios: `TextoConEnlaces`. Insignia: `InsigniaFundadorUsuario`.
 3. Usa clases de Bootstrap 5.3 para layout y espaciado. Lo que falte va en el CSS Module del componente, bajo `src/app/ui/`.
 4. No agregues librerías de UI, iconos, fuentes ni CSS.
+5. No importes el CSS de Bootstrap: ya está en `layout.tsx`. Un segundo import se carga después de `globals.css` y anula sus estilos (dejó `btn-tlx` sin fondo y quitó Open Sans).
 
 Parte del código antiguo no cumple este estándar (enlaces azules, texto beige sobre blanco). **Si el código vecino contradice esta guía, manda la guía.** No migres código ajeno a la tarea: está listado en `reports/plans/2026-12-09-plan-migracion-estandar-diseno.md`.
 

@@ -6,8 +6,6 @@
 import { Metadata } from "next";
 // Link nextjs
 import Link from "next/link";
-// Bootstrap CSS
-import "bootstrap/dist/css/bootstrap.css";
 // Estilos de página
 import login from "../../ui/cuentas/login/login.module.css";
 // Componentes
