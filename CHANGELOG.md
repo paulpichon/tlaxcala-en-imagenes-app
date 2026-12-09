@@ -8,6 +8,27 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## 2026-12-09 · Estándar de diseño y colores en iPhone
+
+Desplegado a producción (`e940a81`) y revisado en un iPhone. Queda código anterior por migrar; plan: `reports/plans/2026-12-09-plan-migracion-estandar-diseno.md`.
+
+### Añadido
+
+- **Variables de diseño `--tlx-*`** en `globals.css` (`d3b96a5`): colores, fuentes, tamaños de letra y radios.
+- **Clase `btn-tlx`** para el botón de acción principal (`3f80749`).
+- **Skill `estandar-diseno`** (`d3b96a5`) para los agentes de IA, con reglas de estilo y de compatibilidad con iPhone y iPad. `AGENTS.md` obliga a cargarla antes de tocar la interfaz.
+
+### Cambiado
+
+- **Open Sans en toda la app:** antes, parte de los textos usaba la letra del sistema.
+- **Botones principales en beige con texto café** (`3f80749`): sustituyen a los azules de Bootstrap y al texto blanco sobre beige, que se leía mal.
+- «Cambiar contraseña» y «Enviar solicitud» tienen ahora el mismo aspecto (`e940a81`).
+
+### Corregido
+
+- **Opciones en azul en iPhone** (`d3b96a5`): en el menú de una publicación, «Añadir a favoritos», «Cerrar» y otras opciones salían de un color distinto al resto.
+- **Bootstrap se cargaba dos veces** (`e940a81`) en el login y en las pantallas con sesión, y anulaba estilos propios de la app.
+
 ## 2026-12-04 · Usuarios Fundadores: progreso e insignia
 
 Campaña para reconocer a quienes publiquen 3 fotos o más hasta el 13 de diciembre de 2026. Desplegado a producción en dos partes: progreso y navegación de avisos el 2026-12-01 (`bfab70b`, con el backend `1ed4466`) e insignia el 2026-12-04 (`7fcf517`, con el backend `5647e37`). **Pendiente:** verificar la insignia en producción después del otorgamiento del 14 de diciembre; antes nadie la tiene. Plan: `reports/plans/2026-11-30-plan-usuarios-fundadores-backend.md`.
