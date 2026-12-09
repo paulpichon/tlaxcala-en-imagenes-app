@@ -147,7 +147,7 @@ a.btn_opciones_publicaciones {
     border-bottom: 1px solid rgb(127, 127, 127, 0.2);
     font-size: 1rem;
     text-decoration: none;
-    color: #000000;
+    color: var(--tlx-texto);
     margin: 7px;
     border: none;
     border-bottom: 1px solid rgb(127, 127, 127, 0.2);
@@ -161,7 +161,7 @@ button.btn_opciones_publicaciones {
     width: 100%;
     font-size: 1rem;
     text-decoration: none;
-    /* color: #000000; */
+    /* Sin color aquí: hereda el del texto (regla button de globals.css). Definirlo taparía el de Seguir/Dejar de seguir. */
     margin: 7px;
     border: none;
     border-bottom: 1px solid rgb(127, 127, 127, 0.2);

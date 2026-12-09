@@ -65,6 +65,7 @@ Copied from `.env.example`. Key vars: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_API_UR
 
 ## Key Conventions
 
+- **Diseño (obligatorio):** antes de crear o modificar cualquier interfaz, cargar la skill `estandar-diseno` (`.claude/skills/estandar-diseno/SKILL.md`). Colores, fuentes, tamaños y radios salen de las variables `--tlx-*` de `src/app/ui/globals.css`; no introducir colores nuevos sin aprobación humana.
 - Full Spanish UI (`lang="es"`, locale `es_MX`)
 - Viewport locks `userScalable: false` (mobile-first)
 - Route groups: `(perfil)/[url]` for user profiles

@@ -1,9 +1,51 @@
 /*ESTILOS GENERALES PARA TODOS LAS PAGINAS(O EN SU MAYORIA PARA TODAS LAS PAGINAS)*/
+/*
+  VARIABLES DE DISEÑO
+  Única fuente de colores, fuentes, tamaños y radios. El código nuevo usa estas variables, no valores sueltos.
+  Guía de uso: .claude/skills/estandar-diseno/SKILL.md
+*/
+:root {
+  /* Marca */
+  --tlx-beige: #EBCA9A;
+  --tlx-beige-hover: #D4A76A;
+  --tlx-beige-suave: #FFFAF2;
+  --tlx-cafe: #4A3B2A;          /* texto e iconos sobre beige */
+  --tlx-cafe-enlace: #6B4A12;   /* enlaces y texto de marca sobre blanco */
+  /* Neutros */
+  --tlx-fondo: #FFFFFF;
+  --tlx-fondo-gris: #F8F9FA;
+  --tlx-texto: #212529;
+  --tlx-texto-secundario: #6C757D;
+  --tlx-borde: #DEE2E6;
+  /* Estados */
+  --tlx-peligro: #DC3545;
+  --tlx-exito: #198754;
+  --tlx-aviso-fondo: #FFF3CD;
+  --tlx-aviso-borde: #FFC107;
+  --tlx-aviso-texto: #856404;
+  /* Fuentes */
+  --tlx-fuente: 'Open Sans', system-ui, -apple-system, sans-serif;
+  --tlx-fuente-titulo: 'League Gothic', sans-serif;
+  /* Tamaños de letra */
+  --tlx-letra-xs: 0.75rem;
+  --tlx-letra-sm: 0.875rem;
+  --tlx-letra-base: 1rem;
+  --tlx-letra-md: 1.1rem;
+  --tlx-letra-lg: 1.3rem;
+  --tlx-letra-xl: 1.5rem;
+  /* Radios */
+  --tlx-radio: 8px;
+  --tlx-radio-tarjeta: 12px;
+  --tlx-radio-pildora: 999px;
+}
 /*body*/
 body{
-  background-color: #FFFFFF;
-  /* font-family: 'League Gothic', sans-serif;
-  font-family: 'Open Sans', sans-serif; */
+  background-color: var(--tlx-fondo);
+  font-family: var(--tlx-fuente);
+}
+/* iOS pinta de azul el texto de los <button> sin color propio. Cualquier clase con color sobrescribe esta regla. */
+button {
+  color: inherit;
 }
 /*
   HEADER PRINCIPAL
