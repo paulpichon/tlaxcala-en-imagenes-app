@@ -8,6 +8,21 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## 2026-12-04 · Usuarios Fundadores: progreso e insignia
+
+Campaña para reconocer a quienes publiquen 3 fotos o más hasta el 13 de diciembre de 2026. Desplegado a producción en dos partes: progreso y navegación de avisos el 2026-12-01 (`bfab70b`, con el backend `1ed4466`) e insignia el 2026-12-04 (`7fcf517`, con el backend `5647e37`). **Pendiente:** verificar la insignia en producción después del otorgamiento del 14 de diciembre; antes nadie la tiene. Plan: `reports/plans/2026-11-30-plan-usuarios-fundadores-backend.md`.
+
+### Añadido
+
+- **Tarjeta de progreso** en el perfil propio (`da59264`) y en `/inicio` (`c2e0ad4`): fotos publicadas, cuántas faltan, fecha de cierre en hora de Tlaxcala y botón «Publicar una foto». Se actualiza al crear o eliminar un posteo.
+- **Modal «¿Qué es un Usuario Fundador?»** (`e1ccb27`): cómo se obtiene la insignia, cuándo se entrega y sus beneficios.
+- **Insignia de Usuario Fundador** (`89d15c2`) junto al nombre en el perfil, el feed, el detalle del posteo y el modal de imagen. Al tocarla se abre el modal explicativo; también la ven los visitantes sin sesión.
+- `refrescarUsuario()` en `AuthContext`, helpers en `src/lib/fundadores.ts` y tipos `ProgresoFundador` e `Insignia`.
+
+### Cambiado
+
+- **Notificaciones con `enlace`** (`c2e0ad4`): si el aviso trae una ruta interna, el clic la abre, con prioridad sobre la navegación por tipo. Aplica a los avisos de la campaña, la bienvenida y el inicio de sesión nuevo. Verificado en producción el 2026-12-03 con el aviso de arranque.
+
 ## 2026-11-27 · Enlaces de Google Maps y comentarios en orden cronológico
 
 Implementado (`6d604df`, `c1f1e5c`) en la rama `Feat-agregar-links-google-maps-posteo-comentarios`. Requiere el backend `d14a611` (enlaces) y `25899bf` (orden y cursor). **Pendiente de probar en la app y de desplegar.** Plan: `reports/plans/2026-11-27-plan-comentarios-orden-cursor.md`.

@@ -11,7 +11,7 @@ related: "login-autenticacion/engineering/working/implementation-plans/2026-11-3
 
 Espejo del plan del backend: `login-autenticacion/engineering/working/implementation-plans/2026-11-30-plan-usuarios-fundadores.md` (fuente de verdad). Contrato para el frontend: `login-autenticacion/docs/specs/SPECS-FRONTEND-USUARIOS-FUNDADORES.md`. Este documento refleja el impacto y las tareas del frontend. Se actualiza al terminar cada fase del backend.
 
-Última actualización: **2026-12-04** (F2 y Fase 5 del backend desplegadas a producción; falta verificar la F2 tras el otorgamiento del 14; la Fase 7 del panel no ha empezado y está por decidir si se hace antes o después del 14).
+Última actualización: **2026-12-09** (Fase 7 en producción: backend el 7 dic y panel el 8 dic, probado con la cuenta propia. El recordatorio del 10–11 sale solo desde el panel. Falta verificar la F2 tras el otorgamiento del 14).
 
 ## Regla
 
@@ -26,7 +26,8 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 **Cambio del 2026-12-01 (backend `780da1d`): dónde se ejecutan los envíos.** Las variables reales de producción solo están en App Platform, así que nada se corre desde una máquina local:
 
 - Arranque (3–4 dic, correo + in-app/push): script desde la **Console de App Platform**.
-- Recordatorio (10–11 dic) y otorgamiento (14 dic): desde un módulo nuevo **«Campañas» del panel de administración** (Fase 7 del backend + `frontend_panel_de_administracion`) si llega a tiempo; si no, con los scripts desde la Console. Al 2026-12-04 la Fase 7 no ha empezado: decisión pendiente (ver la fila de la Fase 7).
+- Recordatorio (10–11 dic): **solo desde el módulo «Campañas» del panel de administración** (Fase 7, ya en producción). Decisión del 2026-12-08: el script no se ejecuta esos días, porque el in-app `sistema` no tiene índice único y el aviso podría salir dos veces. Si el panel falla, el recordatorio se retrasa con él.
+- Otorgamiento (14 dic): desde el panel si el recordatorio salió bien por ahí; si no, con el script de respaldo desde la Console.
 
 **Para este frontend no cambia nada**: los avisos, textos, `enlace`, `tag` del push y la ruta del perfil son los mismos; solo cambia quién los dispara.
 
@@ -38,13 +39,13 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 |---|---|---|---|---|---|
 | 1 | 0 | Constantes y helper (`META = 3`, cierre en UTC) | 1–2 dic | ✅ Hecha (`86320b5`, `aac163c`) | Ninguno. |
 | 2 | 3 | Script de envío del correo de campaña a cuentas con 0–2 posteos | Envío 3–4 dic | ✅ **Enviado el 2026-12-03: 76 de 76** desde la Console, con el correo reescrito (`14520d0`: más persuasivo, `Reply-To: contacto@tlaxapp.com`). Se hizo en dos tandas por el límite de Titan (50 correos por hora por buzón). Recordatorio por correo descartado (va por in-app y push, Fase 3b) | El botón del correo abre `{FRONTEND_URL}/inicio` = `https://anticipado.tlaxapp.com/inicio` (F0, verificado en producción). |
-| 4 | 3b | Avisos in-app y push de arranque (3–4 dic) y recordatorio (10–11 dic), tipo `sistema` | 3–4 dic / 10–11 dic | ✅ Script hecho (`b1fce59`, `1bb4ec7`: `--canal=app`, `--variante=recordatorio`; `44c157a`: `--variante=meta_cumplida` para quien ya tiene 3+); ✅ **Arranque enviado el 2026-12-03**: 75 de 75 avisos (push: 0, ninguna de esas cuentas tenía push activo) y `meta_cumplida` 24 de 24 (push: 9). ⏳ Recordatorio el 10–11 dic (panel, Fase 7; respaldo: script) | Ninguno: F3 navega con `enlace` (verificado en producción el 2026-12-03). |
+| 4 | 3b | Avisos in-app y push de arranque (3–4 dic) y recordatorio (10–11 dic), tipo `sistema` | 3–4 dic / 10–11 dic | ✅ Script hecho (`b1fce59`, `1bb4ec7`: `--canal=app`, `--variante=recordatorio`; `44c157a`: `--variante=meta_cumplida` para quien ya tiene 3+); ✅ **Arranque enviado el 2026-12-03**: 75 de 75 avisos (push: 0, ninguna de esas cuentas tenía push activo) y `meta_cumplida` 24 de 24 (push: 9). ⏳ Recordatorio el 10–11 dic, solo desde el panel (Fase 7), sin script | Ninguno: F3 navega con `enlace` (verificado en producción el 2026-12-03). |
 | 3 | 1 | `Usuario.insignias: [{ tipo, otorgadaAt }]` | 4–6 dic | ✅ Hecha (`33841d0`) | Ninguno todavía. |
 | 3 | 2 | `GET /api/auth/me` agrega `usuario.fundador` y `usuario.insignias` | 4–6 dic | ✅ Hecha (`33841d0`) | **F1**: barra de progreso. |
 | 5 | 4 | Otorgamiento (helper compartido `helpers/otorgar-insignia-fundador.js` + script de respaldo) + aviso in-app y push «¡Eres Usuario Fundador!» | Hecho 2 dic; ejecución 14 dic | ✅ Hecha (`7d2d052`) y corregida tras el code review (`d323a30`), 27 tests y probada en desarrollo; ✅ desplegada a producción el 2026-12-02 (`e8a48fb`); ⏳ ejecución el 14 | Ruta del perfil propio `/{usuario.url}` implementada en `enlace` y `push.url`. En `tlaxapp_desarrollo`, `sam-flores` ya tiene la insignia (visible en su `/me`) para probar la F2. |
 | 6 | 5 | `insignias` en `GET /api/usuarios/:url` y en el autor de los posteos | Hecha 2 dic; despliegue 5–9 dic | ✅ Hecha (`6261ad8`, corrección `069b16c`, `docs/api` en `3dc7c53`), contrato confirmado; ✅ desplegada a producción el 2026-12-04 (backend `main` = `5647e37`) | **F2**: insignia visible, desplegada después del backend (frontend `main` = `7fcf517`). |
-| 7 | 7 | Módulo «Campañas» en el panel: vista previa, prueba, envío en segundo plano con progreso y botón «Otorgar insignias» | 5–9 dic | ⏳ **Sin empezar** al 2026-12-04 (backend y panel). **Decisión pendiente**: hacerla ya o pasarla a después del 14; no bloquea nada (los scripts cubren recordatorio y otorgamiento) | Ninguno (es del panel de administración). |
-| 8 | 6 | Spec para el frontend, `docs/api/`, README, CHANGELOG, AGENTS | 14–15 dic | 🟡 Spec confirmada y al día (2026-12-03), `docs/api` de la Fase 5 y límite de Titan en `AGENTS.md`; falta README, CHANGELOG y Postman | Contrato final. |
+| 7 | 7 | Módulo «Campañas» en el panel: vista previa, prueba, envío en segundo plano con progreso y botón «Otorgar insignias» | 5–9 dic | ✅ **En producción**: backend el 2026-12-07 (`5fb1e01`) y panel el 2026-12-08 (`adb65b2`), probado con el envío de prueba a la cuenta propia. Alcance: recordatorio y otorgamiento. ⏳ Faltan los envíos reales (10–11 y 14 dic) | Ninguno (es del panel de administración). |
+| 8 | 6 | Spec para el frontend, `docs/api/`, README, CHANGELOG, AGENTS | 14–15 dic | 🟡 Documentación completa (spec, `docs/api`, README, CHANGELOG, AGENTS y Postman). Falta el cierre después del 14: marcar `CIERRE_FUNDADORES` como histórico y decidir si `fundadores` sigue registrada en el panel | Contrato final. |
 | 9 | 8 | Beneficios en el producto: middleware `requiereInsignia` («probar primero») y endpoint privado con el enlace del grupo | Después del 14 dic | ⏳ Pendiente | **F5** (ver abajo). |
 
 > **Desplegado a producción el 2026-12-01.** Backend `main` = `1ed4466` (Fases 0–3b, variante `meta_cumplida`, `Notificacion.enlace`); frontend `main` = `bfab70b` (F1, F3, textos de la tarjeta y modal «¿Qué es un Usuario Fundador?»). Antes se probó en staging (Render): el progreso en `/inicio` y en el perfil funciona. Los ensayos de los scripts corrieron sin errores desde la Console de App Platform contra la BD real. Desde este despliegue la tarjeta de la campaña es visible en producción.
@@ -124,7 +125,7 @@ No hay códigos de error nuevos.
 | Momento | Correo | In-app (`/notificaciones`) | Push |
 |---|---|---|---|
 | Arranque (3–4 dic) | ✅ Enviado el 2026-12-03: 76 de 76 | ✅ Enviado el 2026-12-03: 75 de 75 + `meta_cumplida` 24 de 24 | ✅ Con el in-app: 0 en el arranque (nadie tenía push activo) y 9 en `meta_cumplida` |
-| Recordatorio (10–11 dic) | ❌ Descartado (no se manda un segundo correo) | ✅ Script listo (Fase 3b); envío pendiente, desde el panel (Fase 7) o con el script | ✅ Script listo (Fase 3b); envío pendiente, desde el panel (Fase 7) o con el script |
+| Recordatorio (10–11 dic) | ❌ Descartado (no se manda un segundo correo) | ⏳ Envío pendiente, solo desde el panel (Fase 7) | ⏳ Con el in-app, solo desde el panel (Fase 7) |
 | Otorgamiento (14 dic) | ❌ | ✅ Fase 4 lista y desplegada (`e8a48fb`); envío el 14 | ✅ Fase 4 lista y desplegada (`e8a48fb`); envío el 14 |
 
 - Los tres avisos son tipo `sistema` vía `notificar()`, sin correo, sin `emisor` ni `referencia`. Textos (`mensaje` = `body` del push; el texto no es contrato):
@@ -156,7 +157,7 @@ No hay códigos de error nuevos.
      - `/inicio` va dentro de `ProtectedRoute`; sin sesión manda a `/cuentas/login`.
      - Tras el login, `FormularioLogin.tsx` siempre navega a `/inicio`.
      - El botón de crear posteo (`CrearPosteoModal`) está en `MenuPrincipal`, visible en `/inicio`: publicar es un toque.
-   - Pendiente: confirmarlo en un dispositivo real.
+   - Verificado en producción el 2026-12-03 con el correo de arranque: el botón abre `https://anticipado.tlaxapp.com/inicio`.
 
 ### F1 — Progreso hacia Fundador (antes del cierre; meta 6 dic) ✅ implementada
 

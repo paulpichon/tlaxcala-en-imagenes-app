@@ -155,7 +155,8 @@ Seguimiento del rediseño del backend: `reports/plans/2026-11-18-plan-notificaci
 - **Tipos en `/notificaciones`:** `follow` navega al perfil del emisor; `comentario` navega a `/posteo/<referencia._id>` (si `referencia` es `null` solo se marca como leída); `posteo_eliminado_moderacion` no navega (ver Moderación).
 - **Tipos de la Fase 6** (frontend `ce83790`; desplegado con el backend y probado en producción el 2026-11-25):
   - Avisos de sistema **sin emisor** y con `referencia: null`: `reporte_resuelto`, `reporte_descartado`, `seguridad` y `sistema`. El `mensaje` ya es la frase completa: no se antepone nombre. `NotificacionItem` los reconoce con `ICONOS_SISTEMA` (icono por tipo en lugar del avatar); un tipo de sistema nuevo se añade ahí.
-  - Clic: los de reporte, `sistema` y moderación no navegan (anonimato: los avisos al reportante nunca abren el posteo). `seguridad` abre `/configuracion/sesiones` solo si `mensaje` empieza por «Nuevo inicio de sesión» (el backend no manda subtipo); el de contraseña no navega.
+  - Clic: si la notificación trae `enlace` (opcional, desde el 2026-12-01), manda sobre la navegación por tipo. `enlaceInternoSeguro` (`Notificaciones.tsx`) solo acepta rutas internas, con la misma expresión que el backend, y se abre con `router.push`. Lo traen la bienvenida, el inicio de sesión nuevo y los avisos de Usuarios Fundadores.
+  - Sin `enlace`: los de reporte, `sistema` y moderación no navegan (anonimato: los avisos al reportante nunca abren el posteo). `seguridad` abre `/configuracion/sesiones` solo si `mensaje` empieza por «Nuevo inicio de sesión» (respaldo para los avisos antiguos); el de contraseña no navega.
   - `nueva_publicacion` lleva emisor (el autor) y se renderiza como `follow` (`<strong>nombre</strong> {mensaje}`), pero el clic abre `/posteo/<referencia._id>` como `comentario`/`like`. Solo llega a quien la activó (apagada por defecto).
   - Sin chips de filtro para `nueva_publicacion` ni `seguridad` hasta desplegar el backend: antes, `?tipo=` con esos valores da `422`.
 - **Likes agrupados** (Fase 3): una sola notificación `like` por posteo. `emisor` es la **última** persona, `contador` el total de personas distintas (no baja al quitar un like), y cada like nuevo la vuelve a no leída y la sube (`createdAt` = último like).
@@ -187,6 +188,25 @@ Seguimiento del rediseño del backend: `reports/plans/2026-11-18-plan-notificaci
 - **Verificado en producción** (2026-11-23): preferencias de la Fase 4 con el backend desplegado.
 - **Verificado en producción** (2026-11-24): likes agrupados de la Fase 3 con el backend desplegado.
 - **Pendiente:** chips opcionales de `nueva_publicacion` y `seguridad` (el backend desplegado ya los acepta). Fase 8 del backend (contrato final). Ver plan de seguimiento.
+
+## Usuarios Fundadores (campaña e insignia)
+
+Plan: `reports/plans/2026-11-30-plan-usuarios-fundadores-backend.md`. Contrato: `login-autenticacion/docs/specs/SPECS-FRONTEND-USUARIOS-FUNDADORES.md`.
+
+- **Regla:** 3 posteos o más hasta el 13 de diciembre de 2026, 23:59:59, hora de Tlaxcala. La insignia se otorga una vez (14 de diciembre) y es permanente. **El frontend no calcula la regla**: interpreta lo que manda el backend con los helpers de `src/lib/fundadores.ts`.
+- **Progreso** (`usuario.fundador`, solo en `GET /api/auth/me`; el login no lo trae):
+  - Puede ser `null` o faltar: la tarjeta se oculta sin mostrar error.
+  - `esFundador` sale de la insignia, **no** de `posteos >= meta`. `abierto` (reloj del servidor) decide si la campaña sigue abierta, no la fecha del dispositivo.
+  - No escribir a mano la meta ni las fechas de la campaña: usar `meta` y `cierre`, con `formatearCierreFundadores` / `formatearEntregaFundadores` (hora de Tlaxcala; en UTC el cierre ya es día 14).
+  - `ProgresoFundador` se muestra en el perfil propio y en `/inicio` (ahí con `mostrarSiEsFundador={false}`). Los estados salen de `estadoProgresoFundador`.
+  - Al crear un posteo se suma uno de forma optimista (`sumarPosteoFundador`) y se confirma con `refrescarUsuario()` (`AuthContext`); al eliminarlo solo se llama a `refrescarUsuario()`.
+- **Insignia** (`insignias: [{ tipo, otorgadaAt }]`):
+  - `tipo` es un enum extensible: ignorar los desconocidos y tratar `insignias` ausente como `[]`. Usar `insigniaFundador` / `tieneInsigniaFundador`.
+  - Solo se muestra en el **perfil y los posteos** (decisión del 2026-12-02), no en comentarios, likes, seguidores ni favoritos: esos endpoints no la traen.
+  - La grilla del perfil no trae autor: `ImageModal` la recibe por `insigniasAutor`, desde `GET /api/usuarios/:url`.
+  - Junto a un nombre se usa `InsigniaFundadorUsuario`, siempre **fuera** del `<Link>` (es un botón). No renderiza nada sin la insignia.
+  - El dibujo está dos veces: `SelloFundador` (SVG en línea) y `public/assets/insignias/insignia-fundador.svg`. Si cambia uno, cambiar el otro.
+- **Beneficios:** los que lista `ModalQueEsFundador` son una promesa pública. No cambiarlos sin aprobación humana.
 
 ## Error Handling
 
