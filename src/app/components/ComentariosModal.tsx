@@ -187,7 +187,7 @@ export default function ComentariosModal({
                     onChange={(e) => setTexto(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder="Escribe un comentario..."
-                    style={{ resize: "none", fontSize: "0.9rem" }}
+                    style={{ resize: "none" }}
                     disabled={sending}
                   />
                   <button

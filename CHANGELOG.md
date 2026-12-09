@@ -10,7 +10,7 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## 2026-12-09 · Estándar de diseño y colores en iPhone
 
-Desplegado a producción (`e940a81`) y revisado en un iPhone. Queda código anterior por migrar; plan: `reports/plans/2026-12-09-plan-migracion-estandar-diseno.md`.
+Desplegado a producción en dos partes: `e940a81`, revisado en un iPhone, y los botones de acceso (`db578b5`). Queda código anterior por migrar; plan: `reports/plans/2026-12-09-plan-migracion-estandar-diseno.md`.
 
 ### Añadido
 
@@ -23,6 +23,8 @@ Desplegado a producción (`e940a81`) y revisado en un iPhone. Queda código ante
 - **Open Sans en toda la app:** antes, parte de los textos usaba la letra del sistema.
 - **Botones principales en beige con texto café** (`3f80749`): sustituyen a los azules de Bootstrap y al texto blanco sobre beige, que se leía mal.
 - «Cambiar contraseña» y «Enviar solicitud» tienen ahora el mismo aspecto (`e940a81`).
+- **Botones de acceso** (`db578b5`): iniciar sesión, registrarse, recuperar y restablecer contraseña, y la página no encontrada usan el botón principal beige. Antes tenían letra beige sobre blanco, que se leía mal.
+- «Cambiar foto» y el «Iniciar sesión» de las publicaciones vistas sin sesión conservan el borde beige, ahora con letra café (`db578b5`).
 
 ### Corregido
 

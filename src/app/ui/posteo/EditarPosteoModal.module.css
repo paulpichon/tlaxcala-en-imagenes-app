@@ -8,7 +8,8 @@
 .modal {
   width: 90%;
   max-width: 500px;
-  max-height: calc(100vh - 2rem);
+  max-height: calc(100vh - 2rem); /* respaldo para navegadores sin dvh */
+  max-height: calc(100dvh - 2rem);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -27,5 +28,6 @@
 
   .modal {
     max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem);
   }
 }

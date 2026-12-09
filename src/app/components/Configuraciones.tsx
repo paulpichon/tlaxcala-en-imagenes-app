@@ -14,8 +14,8 @@ export default function Configuraciones() {
   };
 
   return (
-    <div className="d-flex flex-column vh-100 bg-light">
-      <main className="flex-grow-1 overflow-auto">
+    <div className="d-flex flex-column min-vh-100 bg-light pb-5 pb-md-0">
+      <main className="flex-grow-1">
         <header className="bg-white border-bottom shadow-sm">
           <div className="container">
             <div className="d-flex align-items-center justify-content-center py-3">

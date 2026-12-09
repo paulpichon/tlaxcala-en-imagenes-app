@@ -25,7 +25,8 @@ En producción (`e940a81`) y revisado en un iPhone el 2026-12-09.
 - Botones azules a `btn-tlx` (clase compartida en `globals.css`): cambiar contraseña, restablecer contraseña y acción de `ToastGlobal`. «Reintentar» de sesiones activas usa `btn-outline-secondary`.
 - Texto blanco sobre beige a café en los botones en uso, incluidos `PosteoPublicoCTA` y `PosteoDetalle`.
 - Imports repetidos de Bootstrap eliminados en `ProtectedRoute.tsx` y la página de login: se cargaban después de `globals.css` y anulaban `btn-tlx` y Open Sans.
-- Botones con letra beige sobre blanco: los de las pantallas de cuentas y `not-found` pasan a `btn-tlx`; «Iniciar sesión» de `PosteoPublicoCTA` y «Cambiar foto» conservan el borde beige con letra café. **Pendiente de revisar en staging.**
+- Botones con letra beige sobre blanco: los de las pantallas de cuentas y `not-found` pasan a `btn-tlx`; «Iniciar sesión» de `PosteoPublicoCTA` y «Cambiar foto» conservan el borde beige con letra café. En producción (`db578b5`).
+- Ajustes para iPhone: campos de comentario a 16 px (`ImageModal`, `ComentariosModal`, `ComentariosSection`); `min-vh-100` y espacio para el menú inferior en `Configuraciones`, `EditarPerfil` y FAQ; `dvh` en `EditarPosteoModal`. **Pendiente de probar en un iPhone.**
 
 ## Pendiente
 
@@ -43,12 +44,6 @@ En producción (`e940a81`) y revisado en un iPhone el 2026-12-09.
 
 - `CrearPosteoModal.tsx:347`, `EditarPosteoModal.tsx:522`, `.btn_seguir_usuario` de `perfil.module.css` y `.cameraBtn`.
 
-### 4. Posibles problemas en iPhone
-
-- Campos de comentario con `form-control-sm`: `ImageModal.tsx:362` y `:513`.
-- `vh-100` en pantallas con contenido largo: `Configuraciones.tsx:17`, `EditarPerfil.tsx:34`, `faq/page.tsx:119`.
-- `100vh` en `EditarPosteoModal.module.css:11` y `:29`.
-
 ### 5. Consistencia menor
 
 - Caracteres usados como iconos: `✕` en `CrearPosteoModal.tsx:229` y `ToastGlobal.tsx:85`; `▼` en `faq/page.tsx:148`.
@@ -56,4 +51,4 @@ En producción (`e940a81`) y revisado en un iPhone el 2026-12-09.
 
 ## Orden sugerido
 
-3, 4, 1, 5 y 2. Revisar cada pantalla en móvil después de cambiarla.
+3, 1, 5 y 2. Revisar cada pantalla en móvil después de cambiarla.

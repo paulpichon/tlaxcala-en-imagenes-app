@@ -31,7 +31,7 @@ export default function EditarPerfil() {
   } = useEditarPerfil();
 
   return (
-    <div className="d-flex flex-column bg-light vh-100">
+    <div className="d-flex flex-column bg-light min-vh-100 pb-5 pb-md-0">
       {toast.message && (
         <ToastGlobal message={toast.message} type={toast.type} duration={toast.duration} actions={toast.actions} onClose={() => setToast({ message: '' })} />
       )}

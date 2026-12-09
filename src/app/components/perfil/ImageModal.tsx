@@ -359,7 +359,7 @@ const ImageModal: React.FC<PropsImageModal> = ({
                 <>
                   <div className="d-flex align-items-center bg-white px-3 py-2 border-top flex-shrink-0">
                     <input
-                      className="form-control form-control-sm border-0 shadow-none"
+                      className="form-control border-0 shadow-none"
                       placeholder="Escribe un comentario..."
                       maxLength={MAX_TEXTO_COMENTARIO}
                       value={comentarioTexto}
@@ -367,7 +367,6 @@ const ImageModal: React.FC<PropsImageModal> = ({
                       onKeyDown={handleKeyDownComentario}
                       onFocus={(e) => { activeInputRef.current = e.currentTarget; }}
                       disabled={sendingComentario}
-                      style={{ fontSize: "0.85rem" }}
                     />
                     <button
                       type="button"
@@ -510,7 +509,7 @@ const ImageModal: React.FC<PropsImageModal> = ({
                   <>
                     <div className="d-flex align-items-center px-3 py-2 border-top">
                       <input
-                        className="form-control form-control-sm border-0 shadow-none"
+                        className="form-control border-0 shadow-none"
                         placeholder="Escribe un comentario..."
                         maxLength={MAX_TEXTO_COMENTARIO}
                         value={comentarioTexto}
@@ -518,7 +517,6 @@ const ImageModal: React.FC<PropsImageModal> = ({
                         onKeyDown={handleKeyDownComentario}
                         onFocus={(e) => { activeInputRef.current = e.currentTarget; }}
                         disabled={sendingComentario}
-                        style={{ fontSize: "0.85rem" }}
                       />
                       <button
                         type="button"

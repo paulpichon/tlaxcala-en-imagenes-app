@@ -116,8 +116,8 @@ export default function PreguntasFrecuentes() {
 
 
                   {/* CONTENIDO */}
-                  <div className="d-flex flex-column bg-light vh-100">
-                    <div className="container mt-4" style={{ maxWidth: '500px' }}>
+                  <div className="d-flex flex-column bg-light min-vh-100 pb-5 pb-md-0">
+                    <div className="container my-4" style={{ maxWidth: '500px' }}>
 
                       <div className="card shadow-sm border-0">
                         <div className="card-body">
