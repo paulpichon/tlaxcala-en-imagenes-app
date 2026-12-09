@@ -43,23 +43,6 @@ input.inputs_crear_cuenta:focus{
     outline-width: 0 !important;
     box-shadow: none;
 }
-/*Boton registrarse*/
-button.boton_registrarse {
-    font-family: 'Open Sans', sans-serif;
-    font-size: 1.2rem;
-    background-color: #FFFFFF;
-    border-radius: 20px;
-    padding: 3px 25px;
-    border: 2px solid #EBCA9A;
-    color: #EBCA9A;
-    /*EFECTOS*/
-    transition: all 0.3s ease 0s;
-}
-/* Boton con estado loading */
-.boton_registrarse:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-  }
   
 /* Errores */
 .error_servidor {
@@ -81,11 +64,6 @@ button.boton_registrarse {
     text-align: center;
 }
 
-/*Hover boton*/
-button.boton_registrarse:hover {
-    background-color: var(--tlx-beige);
-    color: var(--tlx-cafe);
-}
 /*Parrafo Link iniciar sesion*/
 p.pregunta {
     font-family: 'Open Sans', sans-serif;
@@ -119,11 +97,6 @@ a.enlace_recuperar_password {
     input.inputs_crear_cuenta {
         font-size: 1rem;
     }
-    /*Boton registrarse*/
-    button.boton_registrarse {
-        font-size: 1.3rem;
-        padding: 4px 30px;
-    }
     /*Parrafo Link iniciar sesion*/
     p.pregunta {
         font-size: 1.2rem;
@@ -134,12 +107,6 @@ a.enlace_recuperar_password {
     /*iniciar sesion*/
     h3.subtitulo_h3 {
         font-size: 1.1rem;
-    }
-    /*Boton registrarse*/
-    button.boton_registrarse {
-        font-size: 1rem;
-        padding: 3px 20px;
-        /* margin: 0!important; */
     }
     /*Parrafo Link iniciar sesion*/
     p.pregunta {
@@ -162,11 +129,6 @@ a.enlace_recuperar_password {
         font-size: 1.2rem;
         margin: 15px 0!important;
     }
-    /*Boton registrarse*/
-    button.boton_registrarse {
-        font-size: 1.3rem;
-        padding: 4px 30px;
-    }
     /*Parrafo Link iniciar sesion*/
     p.pregunta {
         margin-top: 10px;
@@ -175,8 +137,4 @@ a.enlace_recuperar_password {
 }
 /* XX-Large devices (larger desktops, 1400px and up)*/
 @media (min-width: 1400px) { 
-    /*Boton registrarse*/
-    button.boton_registrarse {
-        margin-top: 20px;
-    }
  }

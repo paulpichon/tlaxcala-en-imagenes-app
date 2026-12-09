@@ -85,7 +85,7 @@ export default function ConfirmacionPasswordRestablecidoClient() {
                     </div>
                     <div className="cool-md-12 text-center mt-2">
                         <p className={`${ styPassRes.pregunta}`}>
-                            <Link href="/cuentas/login" className={`${ styPassRes.boton_registrarse}`}>Iniciar sesión</ Link>
+                            <Link href="/cuentas/login" className="btn btn-tlx rounded-pill">Iniciar sesión</ Link>
                         </p>
                     </div>
                 </div>

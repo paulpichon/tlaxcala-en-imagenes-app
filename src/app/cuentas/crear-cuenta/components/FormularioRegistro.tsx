@@ -261,7 +261,7 @@ export function FormularioRegistro() {
 
         <button
           type="submit"
-          className={crearCuenta.boton_registrarse}
+          className="btn btn-tlx rounded-pill w-100 mt-2"
           disabled={isLoading || Object.keys(validationErrors).length > 0}
           aria-label="Botón para registrar cuenta"
         >

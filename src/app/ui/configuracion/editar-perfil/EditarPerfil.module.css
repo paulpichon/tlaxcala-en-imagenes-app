@@ -9,8 +9,8 @@
 /* Boton para cambiar fotos */
 .btnGuardarCambiar {
     background-color: transparent!important;
-    border: 1px solid #EBCA9A!important;
-    color: #EBCA9A;
+    border: 1px solid var(--tlx-beige)!important;
+    color: var(--tlx-cafe-enlace);
     font-weight: bold;
     width: 100%;
     padding: 10px;

@@ -148,7 +148,7 @@ export default function FormularioLogin() {
         {/* Botón */}
         <button
           type="submit"
-          className={loginEstilos.boton_registrarse}
+          className="btn btn-tlx rounded-pill w-100 mt-2"
           disabled={loading}
         >
           {loading ? 'Iniciando sesión…' : 'Iniciar sesión'}

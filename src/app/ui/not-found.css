@@ -15,24 +15,6 @@ h3.subtitulo_h3 {
   font-size: 1.2rem;
   padding: 10px 0;
 }
-/*Boton registrarse*/
-.boton_registrarse {
-  text-decoration: none;
-  font-family: 'Open Sans', sans-serif;
-  font-size: 1rem;
-  background-color: #FFFFFF;
-  border-radius: 20px;
-  padding: 3px 25px;
-  border: 2px solid #EBCA9A;
-  color: #EBCA9A;
-  /*EFECTOS*/
-  transition: all 0.3s ease 0s;
-}
-/*Hover boton*/
-.boton_registrarse:hover {
-  background-color: var(--tlx-beige);
-  color: var(--tlx-cafe);
-}
 /*FIN HOVER A_LINKS*/
 /*X-Small devices (portrait phones, less than 576px)*/
 /* No media query for `xs` since this is the default in Bootstrap*/

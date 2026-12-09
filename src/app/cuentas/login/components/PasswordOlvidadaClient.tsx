@@ -252,7 +252,7 @@ export default function PasswordOlvidadaClient() {
 								{/* Botón de submit con estados */}
 								<button
 									type="submit"
-									className={`${passwordOlvidado.boton_registrarse}`}
+									className="btn btn-tlx rounded-pill w-100 mt-2"
 									disabled={cargando || botonDeshabilitado}
 									aria-busy={cargando}
 								>

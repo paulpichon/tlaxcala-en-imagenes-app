@@ -114,7 +114,7 @@ export default function FormularioNuevaPassword({ token }: { token: string }) {
 
 			<button
 				type="submit"
-				className={`btn ${styles.boton_registrarse}`}
+				className="btn btn-tlx rounded-pill w-100 mt-2"
 				disabled={loading || enlaceMuerto}
 			>
 				{loading ? (

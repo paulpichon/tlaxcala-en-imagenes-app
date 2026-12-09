@@ -39,7 +39,7 @@ export default function NotFound() {
                           {/* Aqui se valida si hay sesion iniciada, ya sea para mostrar la pagina de inicio o la pagina de bienvenida */}
                           <Link 
                             href="/"
-                            className="boton_registrarse"
+                            className="btn btn-tlx rounded-pill"
                           >
                             Regresar a un lugar seguro
                           </Link>
