@@ -62,7 +62,7 @@ export default function ToastGlobal({
                 key={i}
                 type="button"
                 onClick={action.onClick}
-                className={`btn btn-sm ${action.variant === 'primary' ? 'btn-primary' : 'btn-outline-light'}`}
+                className={`btn btn-sm ${action.variant === 'primary' ? 'btn-tlx' : 'btn-outline-light'}`}
               >
                 {action.label}
               </button>

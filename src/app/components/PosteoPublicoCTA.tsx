@@ -35,9 +35,9 @@ export default function PosteoPublicoCTA() {
 
             {/* // "Crear cuenta" — gold sólido   */}
             <Link href="/cuentas/crear-cuenta" style={{
-              backgroundColor: "#EBCA9A",
-              border: "2px solid #EBCA9A",
-              color: "#FFFFFF",
+              backgroundColor: "var(--tlx-beige)",
+              border: "2px solid var(--tlx-beige)",
+              color: "var(--tlx-cafe)",
               borderRadius: "999px",
               padding: "0.3rem 1rem",
               fontWeight: 500,

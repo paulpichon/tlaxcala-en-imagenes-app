@@ -83,9 +83,9 @@ export default function PosteoDetalle() {
         <Link
           href="/cuentas/login"
           style={{
-            backgroundColor: "#EBCA9A",
-            border: "2px solid #EBCA9A",
-            color: "#FFFFFF",
+            backgroundColor: "var(--tlx-beige)",
+            border: "2px solid var(--tlx-beige)",
+            color: "var(--tlx-cafe)",
             borderRadius: "999px",
             padding: "0.4rem 1.4rem",
             fontWeight: 600,

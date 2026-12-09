@@ -1,8 +1,8 @@
 /* Boton para guardar la imagen en el Modal */
 .btnGuardarCambiarMedium {
-    background-color: #EBCA9A;
+    background-color: var(--tlx-beige);
     border: none;
-    color: white;
+    color: var(--tlx-cafe);
     font-weight: bold;
     padding: 10px 20px;
     border-radius: 5px;
@@ -11,5 +11,5 @@
 }
 /* :hover- */
 .btnGuardarCambiarMedium:hover {
-    background-color: #d4a76a;
+    background-color: var(--tlx-beige-hover);
 }

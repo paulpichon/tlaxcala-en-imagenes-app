@@ -229,7 +229,7 @@ export default function SesionesActivas() {
             ) : error && sesiones.length === 0 ? (
               <div className="text-center py-3">
                 <p className="text-danger fw-semibold">{error}</p>
-                <button type="button" className="btn btn-outline-primary" onClick={recargar}>
+                <button type="button" className="btn btn-outline-secondary" onClick={recargar}>
                   Reintentar
                 </button>
               </div>
@@ -243,7 +243,7 @@ export default function SesionesActivas() {
                 {sesiones.length === 0 ? (
                   <div className="text-center py-3">
                     <p className="text-secondary">No hay sesiones activas para mostrar.</p>
-                    <button type="button" className="btn btn-outline-primary" onClick={recargar}>
+                    <button type="button" className="btn btn-outline-secondary" onClick={recargar}>
                       Reintentar
                     </button>
                   </div>

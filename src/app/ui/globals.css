@@ -47,6 +47,23 @@ body{
 button {
   color: inherit;
 }
+/* Botón de acción principal: className="btn btn-tlx" */
+.btn-tlx {
+  --bs-btn-bg: var(--tlx-beige);
+  --bs-btn-border-color: var(--tlx-beige);
+  --bs-btn-color: var(--tlx-cafe);
+  --bs-btn-hover-bg: var(--tlx-beige-hover);
+  --bs-btn-hover-border-color: var(--tlx-beige-hover);
+  --bs-btn-hover-color: var(--tlx-cafe);
+  --bs-btn-active-bg: var(--tlx-beige-hover);
+  --bs-btn-active-border-color: var(--tlx-beige-hover);
+  --bs-btn-active-color: var(--tlx-cafe);
+  --bs-btn-disabled-bg: var(--tlx-beige);
+  --bs-btn-disabled-border-color: var(--tlx-beige);
+  --bs-btn-disabled-color: var(--tlx-cafe);
+  --bs-btn-focus-shadow-rgb: 235, 202, 154; /* --tlx-beige en RGB: Bootstrap lo exige así */
+  font-weight: 600;
+}
 /*
   HEADER PRINCIPAL
 */
@@ -154,8 +171,8 @@ a.postear {
 /* btn cancelar */
 .btnPublicarDescartar {
   cursor: pointer;
-  background-color: #EBCA9A;
-  color: #FFFFFF;
+  background-color: var(--tlx-beige);
+  color: var(--tlx-cafe);
   transform: .3s ease-in-out;
   border: none;
   display: inline-block;
@@ -164,9 +181,9 @@ a.postear {
   border-radius: 5px;
 }
 .btnPublicarDescartar:hover {
-  background-color: #D4B68B;
-  color: #FFFFFF;
-  border: 1px solid #EBCA9A;
+  background-color: var(--tlx-beige-hover);
+  color: var(--tlx-cafe);
+  border: 1px solid var(--tlx-beige);
 }
 /*
 *

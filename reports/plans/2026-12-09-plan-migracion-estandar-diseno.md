@@ -19,31 +19,26 @@ El estándar vive en `.claude/skills/estandar-diseno/SKILL.md` y sus variables e
 ## Ya aplicado
 
 - Variables `--tlx-*` y Open Sans en `body`.
-- `button { color: inherit }`: corrige el texto azul de iOS en el menú de opciones de una publicación. **Pendiente de probar en un iPhone.**
+- `button { color: inherit }`: corrige el texto azul de iOS en el menú de opciones de una publicación. Verificado en un iPhone (staging, 2026-12-09).
+- Botones azules a `btn-tlx` (clase compartida en `globals.css`): cambiar contraseña, restablecer contraseña y acción de `ToastGlobal`. «Reintentar» de sesiones activas usa `btn-outline-secondary`. **Pendiente de revisar en staging.**
+- Texto blanco sobre beige a café en los botones en uso, incluidos `PosteoPublicoCTA` y `PosteoDetalle`. **Pendiente de revisar en staging.**
 
 ## Pendiente
 
-### 1. Azul en la interfaz
+### 1. Azul en la interfaz (sin contar botones)
 
-- `btn-primary`: `CambiarPassword.tsx:214`, `ToastGlobal.tsx:65`, `ValidarTokenReset.tsx:77`, `:106` y `:154`.
-- `btn-outline-primary`: `SesionesActivas.tsx:232` y `:246`.
-- Botón Seguir de la barra lateral: `.btn-sidebar.btn_seguir_usuario` en `globals.css`.
 - `text-primary`: `PublicacionesUsuarioGrid.tsx` (indicadores de carga), `contacto/page.tsx`, `VerificacionCuenta.tsx`, `politica-de-privacidad/page.tsx`, `que-es-tlaxapp/page.tsx`.
 - Icono de `seguridad` en `NotificacionItem.tsx:20` y fondos azulados de `CrearPosteoModal.module.css`.
 
-### 2. Texto blanco sobre beige
+### 2. CSS sin uso (candidato a eliminarse)
 
-- `globals.css`: `a.postear`, `.btnPublicarDescartar`.
-- `Inicio.module.css`: `.btnCerrarModal`, `.btnGuardarCambiarMedium`.
-- `EditarPerfil.module.css`: `.iconoCambiarImgPerfil`, `.btnGuardarCambiar:hover`, `.btnGuardarCambiarMedium`.
-- `AyudaSoporte.module.css`: `.btnGuardarCambiarMedium`.
-- `CrearPosteoModal.module.css`: `.cameraBtn:hover`, `.primary`.
-- `CuentaVerificada.module.css`: `.boton_login`.
-- `boton_registrarse:hover` en las pantallas de cuentas y en `not-found.css`.
+- `globals.css`: `a.postear` y los dos `.btn-sidebar.btn_*_usuario`. Estos últimos nunca se aplican: `FollowButton` usa la clase del CSS Module, cuyo nombre cambia al compilar.
+- `Inicio.module.css`: `.btnCerrarModal` y `.btnGuardarCambiarMedium`.
 
 ### 3. Texto beige sobre blanco
 
 - `CrearPosteoModal.tsx:347`, `EditarPosteoModal.tsx:522`, `PosteoPublicoCTA.tsx:26`, `.btn_seguir_usuario` de `perfil.module.css` y `.cameraBtn`.
+- Estado normal de `boton_registrarse` (iniciar sesión, crear cuenta, recuperar y restablecer contraseña, `not-found`) y `.btnGuardarCambiar` («Cambiar foto»).
 
 ### 4. Posibles problemas en iPhone
 
@@ -58,4 +53,4 @@ El estándar vive en `.claude/skills/estandar-diseno/SKILL.md` y sus variables e
 
 ## Orden sugerido
 
-1 y 2 juntos (son los botones), luego 4, 3 y 5. Revisar cada pantalla en móvil después de cambiarla.
+3 (incluye el botón de iniciar sesión), 4, 1, 5 y 2. Revisar cada pantalla en móvil después de cambiarla.

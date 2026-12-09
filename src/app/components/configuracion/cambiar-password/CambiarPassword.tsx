@@ -211,7 +211,7 @@ export default function CambiarPassword() {
 
               <button
                 type="submit"
-                className="btn btn-primary w-100 py-2 fw-bold"
+                className="btn btn-tlx w-100 py-2 fw-bold"
                 disabled={loading || exito}
               >
                 {loading ? "Guardando..." : "Cambiar contraseña"}

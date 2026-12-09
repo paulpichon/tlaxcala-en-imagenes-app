@@ -63,15 +63,15 @@
     gap: 8px;
   }
   .cameraBtn:hover {
-    background: #EBCA9A;
-    color: white;
+    background: var(--tlx-beige);
+    color: var(--tlx-cafe);
     transform: translateY(-2px);
   }
   .primary {
-    background: #EBCA9A;
-    color: white;
+    background: var(--tlx-beige);
+    color: var(--tlx-cafe);
   }
   .primary:hover {
-    background: #EBCA9A;
+    background: var(--tlx-beige);
   }
   

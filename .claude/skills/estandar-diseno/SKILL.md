@@ -17,7 +17,7 @@ Objetivo: que lo nuevo parezca hecho por la misma persona que hizo el resto de l
 3. Usa clases de Bootstrap 5.3 para layout y espaciado. Lo que falte va en el CSS Module del componente, bajo `src/app/ui/`.
 4. No agregues librerías de UI, iconos, fuentes ni CSS.
 
-Parte del código antiguo no cumple este estándar (botones azules, blanco sobre beige). **Si el código vecino contradice esta guía, manda la guía.** No migres código ajeno a la tarea: está listado en `reports/plans/2026-12-09-plan-migracion-estandar-diseno.md`.
+Parte del código antiguo no cumple este estándar (enlaces azules, texto beige sobre blanco). **Si el código vecino contradice esta guía, manda la guía.** No migres código ajeno a la tarea: está listado en `reports/plans/2026-12-09-plan-migracion-estandar-diseno.md`.
 
 ## Colores
 
@@ -63,29 +63,11 @@ Pesos: 400 para texto, 600 para botones y títulos, 700 para énfasis puntual.
 
 | Acción | Estilo |
 |---|---|
-| Principal (una por pantalla o modal) | `btn` + clase del módulo con la receta de abajo |
+| Principal (una por pantalla o modal) | `btn btn-tlx` (definida en `globals.css`; no copies sus estilos) |
 | Cancelar / secundaria | `btn btn-outline-secondary` |
 | Destructiva | `btn btn-danger`, con confirmación previa |
 | Opción de menú de una publicación | `perfil.btn_opciones_publicaciones`; si es destructiva, más `text-danger` |
 | Solo icono | Fondo transparente, sin borde y con `aria-label` |
-
-```css
-.btn_principal {
-  --bs-btn-bg: var(--tlx-beige);
-  --bs-btn-border-color: var(--tlx-beige);
-  --bs-btn-color: var(--tlx-cafe);
-  --bs-btn-hover-bg: var(--tlx-beige-hover);
-  --bs-btn-hover-border-color: var(--tlx-beige-hover);
-  --bs-btn-hover-color: var(--tlx-cafe);
-  --bs-btn-active-bg: var(--tlx-beige-hover);
-  --bs-btn-active-border-color: var(--tlx-beige-hover);
-  --bs-btn-active-color: var(--tlx-cafe);
-  --bs-btn-disabled-bg: var(--tlx-beige);
-  --bs-btn-disabled-border-color: var(--tlx-beige);
-  --bs-btn-disabled-color: var(--tlx-cafe);
-  font-weight: 600;
-}
-```
 
 Las opciones de una misma lista o menú comparten color, tamaño y separador, sean `<button>` o `<Link>`. Solo cambia de color la destructiva y el estado de «Seguir / Dejar de seguir».
 

@@ -42,8 +42,8 @@ a.link_inciar_sesion {
     display: inline-block;
     margin-top: 1rem;
     padding: 0.6rem 1.2rem;
-    background-color: #EBCA9A;
-    color: #fff;
+    background-color: var(--tlx-beige);
+    color: var(--tlx-cafe);
     border-radius: 6px;
     text-decoration: none;
 }

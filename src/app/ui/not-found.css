@@ -30,8 +30,8 @@ h3.subtitulo_h3 {
 }
 /*Hover boton*/
 .boton_registrarse:hover {
-  background-color: #EBCA9A;
-  color: #FFFFFF;
+  background-color: var(--tlx-beige);
+  color: var(--tlx-cafe);
 }
 /*FIN HOVER A_LINKS*/
 /*X-Small devices (portrait phones, less than 576px)*/

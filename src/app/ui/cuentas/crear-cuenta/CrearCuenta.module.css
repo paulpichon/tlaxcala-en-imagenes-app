@@ -58,8 +58,8 @@ button.boton_registrarse {
 }
 /*Hover boton*/
 button.boton_registrarse:hover {
-    background-color: #EBCA9A;
-    color: #FFFFFF;
+    background-color: var(--tlx-beige);
+    color: var(--tlx-cafe);
 }
 /*Parrafo Link iniciar sesion*/
 p.pregunta {

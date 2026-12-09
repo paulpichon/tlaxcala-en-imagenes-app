@@ -74,7 +74,7 @@ export default function ValidarTokenReset({ token }: { token: string }) {
         <p className="text-muted mt-3">{resultado.mensaje}</p>
         <button
           type="button"
-          className="btn btn-primary mt-3"
+          className="btn btn-tlx mt-3"
           onClick={() => setIntento((n) => n + 1)}
         >
           Intentar de nuevo
@@ -103,7 +103,7 @@ export default function ValidarTokenReset({ token }: { token: string }) {
         </p>
 
         <Link
-          className="btn btn-primary mt-3"
+          className="btn btn-tlx mt-3"
           href="/cuentas/login/password-olvidado"
           aria-label="Solicitar nuevo enlace para restablecer contraseña"
         >
@@ -151,7 +151,7 @@ export default function ValidarTokenReset({ token }: { token: string }) {
       </p>
 
       <Link
-        className="btn btn-primary mt-3"
+        className="btn btn-tlx mt-3"
         href="/cuentas/login/password-olvidado"
         aria-label="Solicitar nuevo enlace para restablecer contraseña"
       >
