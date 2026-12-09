@@ -71,7 +71,11 @@ Copied from `.env.example`. Key vars: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_API_UR
 - Pantallas con `HeaderSuperior` (`sticky-top`, 56 px): la raíz usa `min-vh-100`, nunca `vh-100` (fija la altura y el contenido extra se sale del borde) ni `overflow-auto` propio (doble scroll). Un título fijo de la pantalla va con `position: sticky; top: 56; zIndex: 1010` (ver `/notificaciones` y `/configuracion/notificaciones`).
 - No test infrastructure at all
 - Documentation management: see section `## Gestión documental` below
-- Existing OpenCode subagents: `documentador` (writes to `reports/documentador/`), `technical-analysis` (writes to `reports/technical-analysis/`)
+- Existing OpenCode subagents (`.opencode/agents/`; none of them edits app code):
+  - `documentador`: full frontend documentation snapshot (writes to `reports/documentador/`)
+  - `technical-analysis`: architecture audit and drift against `docs/api/` (writes to `reports/technical-analysis/`); uses the latest `documentador` snapshot, so refresh it first if outdated
+  - `dependency-auditor`: outdated, vulnerable and deprecated packages (writes to `reports/dependency-auditor/`)
+  - `changelog-writer`: drafts entries from git history (writes to `CHANGELOG.md`)
 
 ## Posteo visibility (`visibilidad`)
 
