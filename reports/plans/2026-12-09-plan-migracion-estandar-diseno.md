@@ -38,6 +38,19 @@ Todo en producción desde el 2026-12-09. Los puntos sin commit indicado entraron
 
 - Hex sin equivalente exacto (`#000`, `#555`, `#2b2b2b`, `#28a745` del aviso de éxito, entre otros) y tamaños de letra fuera de la escala. Unificarlos **sí cambia el aspecto**: hay que decidirlo pantalla por pantalla. Las de cuentas ya están hechas.
 
-### 2. Teclado en iPhone (opcional)
+### 2. Emojis usados como iconos
+
+Cambiarlos por iconos Feather:
+
+- Crear publicación (`CrearPosteoModal.tsx`): `📸` al elegir la foto; `📍`, `✨` y `🖐️` en la ubicación; `📍` en la ayuda de Google Maps.
+- Editar publicación (`EditarPosteoModal.tsx`): `📍`, `✨` y `🖐️` en la ubicación; `📍` en la ayuda de Google Maps.
+- Inicio sin publicaciones (`PublicacionUsuario.tsx`): `📭`.
+- Contacto: `💡` y `⚠️`. Política de privacidad: `⚠️`.
+
+Por decidir: `📍` de «Ver en Google Maps» (`TextoConEnlaces.tsx`), que está descrito así en `AGENTS.md`.
+
+Se quedan los que forman parte de un mensaje (`🎉`, `🔔`, `🔕`, `🎟`, `❌`) y los del selector de emojis.
+
+### 3. Teclado en iPhone (opcional)
 
 - En Safari, el teclado tapa un poco los botones de `EditarPosteoModal`; se llega con scroll. Se arreglaría con `visualViewport`.
