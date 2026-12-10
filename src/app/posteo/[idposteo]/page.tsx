@@ -2,7 +2,6 @@ import { Metadata } from "next";
 import { apiUrl } from "@/lib/apiClient";
 import { getCloudinaryUrl } from "@/lib/cloudinary/getCloudinaryUrl";
 import PosteoPageClient from "@/app/components/PosteoPageClient";
-import "../../ui/inicio/Inicio.module.css";
 
 type Props = {
   params: Promise<{ idposteo: string }>;

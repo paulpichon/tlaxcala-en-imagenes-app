@@ -1,11 +1,11 @@
 /* Checked del input notifiaciones activadas */
 .check_notificaciones:checked {
-    background-color: #ebca9a;
-    border-color: #ebca9a;
+    background-color: var(--tlx-beige);
+    border-color: var(--tlx-beige);
 }
 /* Icono de notificaciones */
 .icono_notificaciones {
-    color: #EBCA9A;
+    color: var(--tlx-beige);
 }
 /* Columna de cada canal (Push / Correo) en las preferencias */
 .columna_canal {

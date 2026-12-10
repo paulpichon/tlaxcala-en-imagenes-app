@@ -14,11 +14,11 @@ import ToastGlobal from "../ToastGlobal";
 // Tipos 100% sistema (sin emisor): el `mensaje` ya es la frase completa y no se
 // antepone nombre. Cada uno lleva su icono en lugar del avatar.
 const ICONOS_SISTEMA: Partial<Record<Notificacion["tipo"], { Icono: IconType; color: string }>> = {
-  posteo_eliminado_moderacion: { Icono: FiShield, color: "#856404" },
-  reporte_resuelto: { Icono: FiFlag, color: "#856404" },
-  reporte_descartado: { Icono: FiFlag, color: "#856404" },
+  posteo_eliminado_moderacion: { Icono: FiShield, color: "var(--tlx-aviso-texto)" },
+  reporte_resuelto: { Icono: FiFlag, color: "var(--tlx-aviso-texto)" },
+  reporte_descartado: { Icono: FiFlag, color: "var(--tlx-aviso-texto)" },
   seguridad: { Icono: FiLock, color: "var(--tlx-cafe-enlace)" },
-  sistema: { Icono: FiBell, color: "#6c757d" },
+  sistema: { Icono: FiBell, color: "var(--tlx-texto-secundario)" },
 };
 
 interface Props {
@@ -96,7 +96,7 @@ export default function NotificacionItem({ notif, onClick, onEliminar }: Props) 
             {esLike && (
               <span
                 className="position-absolute d-flex align-items-center justify-content-center rounded-circle bg-white border"
-                style={{ width: 22, height: 22, right: -4, bottom: -4, color: "#dc3545" }}
+                style={{ width: 22, height: 22, right: -4, bottom: -4, color: "var(--tlx-peligro)" }}
                 aria-hidden="true"
               >
                 <FiHeart size={12} fill="currentColor" />

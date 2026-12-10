@@ -5,7 +5,6 @@ div.contenedor_titulos {
 }
 /*h3*/
 h3.subtitulo_h3 {
-    font-family: 'Open Sans', sans-serif;
     font-weight: bold;
     font-size: 1.2rem;
     padding: 10px 0;
@@ -63,11 +62,6 @@ input.inputs_crear_cuenta:focus{
     margin-bottom: 1rem;
     text-align: center;
 }
-
-/*Parrafo Link iniciar sesion*/
-p.pregunta {
-    font-family: 'Open Sans', sans-serif;
-}
 /* enlace recuperar contraseña */
 a.enlace_recuperar_password {
     color: #000000;
@@ -77,11 +71,7 @@ a.enlace_recuperar_password {
 /* No media query for `xs` since this is the default in Bootstrap*/
 
 /*Small devices (landscape phones, 576px and up)*/
-@media (min-width: 576px) { 
-    /*Parrafo Link iniciar sesion*/
-    p.pregunta {
-        font-size: 1.1rem;
-    }
+@media (min-width: 576px) {
 }
 /*Medium devices (tablets, 768px and up)*/
 @media (min-width: 768px) { 
@@ -97,20 +87,12 @@ a.enlace_recuperar_password {
     input.inputs_crear_cuenta {
         font-size: 1rem;
     }
-    /*Parrafo Link iniciar sesion*/
-    p.pregunta {
-        font-size: 1.2rem;
-    }
 }
 /* Large devices (desktops, 992px and up)*/
 @media (min-width: 992px) {
     /*iniciar sesion*/
     h3.subtitulo_h3 {
         font-size: 1.1rem;
-    }
-    /*Parrafo Link iniciar sesion*/
-    p.pregunta {
-        font-size: 1rem;
     }
 }
 /*X-Large devices (large desktops, 1200px and up)*/
@@ -128,11 +110,6 @@ a.enlace_recuperar_password {
     input.inputs_crear_cuenta {
         font-size: 1.2rem;
         margin: 15px 0!important;
-    }
-    /*Parrafo Link iniciar sesion*/
-    p.pregunta {
-        margin-top: 10px;
-        font-size: 1rem;
     }
 }
 /* XX-Large devices (larger desktops, 1400px and up)*/

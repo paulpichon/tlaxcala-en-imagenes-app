@@ -276,9 +276,9 @@ const ModalOpcionesPublicacion: React.FC<ModalOpcionesPublicacionProps> = ({
                   role="alert"
                   className="mt-3 d-flex align-items-start gap-2 p-2 rounded"
                   style={{
-                    backgroundColor: "#fff3cd",
-                    border: "1px solid #ffc107",
-                    color: "#856404",
+                    backgroundColor: "var(--tlx-aviso-fondo)",
+                    border: "1px solid var(--tlx-aviso-borde)",
+                    color: "var(--tlx-aviso-texto)",
                   }}
                 >
                   {esOcultoModeracion ? (

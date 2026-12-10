@@ -415,7 +415,7 @@ export default function EditarPosteoModal({
                 <div className="border rounded p-3 mb-3 bg-light">
                   <div className="d-flex flex-column align-items-center gap-2 mb-2">
                     <h6 className="fw-bold mb-0">
-                      <FiMapPin size={18} style={{ color: "#EBCA9A" }} className="me-1" />
+                      <FiMapPin size={18} style={{ color: "var(--tlx-beige)" }} className="me-1" />
                       Ubicación <small className="text-muted">(opcional)</small>
                     </h6>
 
@@ -498,7 +498,7 @@ export default function EditarPosteoModal({
 
                 <div className="border rounded p-3 mb-3 bg-light">
                   <h6 className="text-center fw-bold mb-2">
-                    <FiEdit3 size={18} style={{ color: "#EBCA9A" }} className="me-1" />
+                    <FiEdit3 size={18} style={{ color: "var(--tlx-beige)" }} className="me-1" />
                     Descripción <small className="text-muted">(opcional)</small>
                   </h6>
 
@@ -550,7 +550,7 @@ export default function EditarPosteoModal({
 
                 <div className="border rounded p-3 mb-3 bg-light">
                   <h6 className="text-center fw-bold mb-3">
-                    <FiLock size={18} style={{ color: "#EBCA9A" }} className="me-1" />
+                    <FiLock size={18} style={{ color: "var(--tlx-beige)" }} className="me-1" />
                     Visibilidad
                   </h6>
 

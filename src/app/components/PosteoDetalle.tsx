@@ -75,7 +75,7 @@ export default function PosteoDetalle() {
   if (isAuthRequired)
     return (
       <div className="d-flex flex-column align-items-center justify-content-center text-center px-4 mt-5">
-        <FiLock size={40} style={{ color: "#EBCA9A" }} />
+        <FiLock size={40} style={{ color: "var(--tlx-beige)" }} />
         <h5 className="mt-3 mb-1">Inicia sesión para ver este posteo</h5>
         <p className="text-muted small mb-3">
           Este posteo está configurado como "Solo perfil" y solo puede verse dentro de TlaxApp con una sesión iniciada.

@@ -95,14 +95,6 @@ button {
 /*
   HEADER PRINCIPAL
 */
-/*contenedor contenedor_tei_index*/
-div.contenedor_tei_index{
-  width: 100%;
-  height: 100%;
-  /* padding: 10px; */
-  text-align: center;
-  margin-top: 20px;
-}
 /*
   FIN HEADER PRINCIPAL
 */
@@ -115,7 +107,7 @@ div.contenedor_tei_index{
     align-items: center;
     height: 56px;
     border-bottom: 1px solid #eee;
-    background-color: #fff;
+    background-color: var(--tlx-fondo);
 }
 .header_marca {
     display: flex;
@@ -149,7 +141,7 @@ button.opciones_menu {
 }
 /*etiqueta a y button*/
 a.opciones_menu, button.opciones_menu {
-  color: #EBCA9A;
+  color: var(--tlx-beige);
   padding: 10px 10px;
   /*EFECTOS*/
   transition: all 0.3s ease 0s;
@@ -171,29 +163,14 @@ button.opciones_menu:hover, button.opciones_menu:focus {
   font-size: 1.2rem;
   margin: 0;
 }
-/* Boton POSTEAR */
-a.postear {
-  background-color:#EBCA9A;
-  color: white;
-  height:100%;
-}
 /* Submenu */
 .dropdown-menu {
-  font-family: 'Open Sans', sans-serif;
   width: 100%;
   bottom: 70px;
   right: 0px;
-  border: 1px solid #EBCA9A!important;
+  border: 1px solid var(--tlx-beige)!important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   border-radius: 0.5rem; /* opcional para que se vea más suave */
-}
-/* Letras del dropdown*/
-.buttonDropDown {
-  font-weight: bold!important;
-}
-.buttonDropDown:active {
-  /* color: red!important; */
-  background-color: #EBCA9A!important;
 }
 /* Botones modal confirmacion */
 /* btn cancelar */
@@ -244,13 +221,13 @@ a.postear {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #EBCA9A;
+  background: var(--tlx-beige);
   border: none;
   border-radius: 999px;
   padding: 8px 16px;
   font-size: 14px;
   font-weight: 600;
-  color: #4a3b2a;
+  color: var(--tlx-cafe);
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.2s ease, transform 0.1s ease;
@@ -266,7 +243,7 @@ a.postear {
 }
 
 .iconLocationBtn svg {
-  color: #4a3b2a;
+  color: var(--tlx-cafe);
 }
 /* Fin Estilos par ael boton de obtener ubicacion automaticamente */
 
@@ -293,15 +270,6 @@ div.sugerencias {
   height: 30px !important;
   line-height: 14px;
 }
-/* Opcional si quieres colores distintos */
-.btn-sidebar.btn_seguir_usuario {
-  background: #0d6efd !important;
-  color: #fff !important;
-}
-.btn-sidebar.btn_dejarSeguir_usuario {
-  background: #ffe3e3 !important;
-  color: #d60000 !important;
-}
 
 
 /* 
@@ -315,7 +283,6 @@ div.pie_pagina_index{
 /*Links de pie de pagina*/
 a.pie_pagina_links {
   color: #2b2b2b;
-  font-family: 'Open Sans', sans-serif;
   font-weight: lighter;
   font-size: .9rem;
   /*EFECTOS*/
@@ -375,8 +342,8 @@ button.like-button svg {
 /* Debemos mantener el estilo al precionar el boton me gusta */
 button.like-button svg:hover {
     transform: scale(1.1); /* Agranda ligeramente el botón */
-    fill: #EBCA9A; /*Relleno del icono*/
-    stroke: #EBCA9A; /* Para cambiar el color de la línea del ícono */
+    fill: var(--tlx-beige); /*Relleno del icono*/
+    stroke: var(--tlx-beige); /* Para cambiar el color de la línea del ícono */
     stroke-width: 2.5px; 
   }
 
@@ -388,13 +355,6 @@ button.like-button svg:hover {
   /* 
       HEADER BIENVENIDA A LA APP
   */
- 
-  /*span_tad TAD*/
-  span.span_tad {
-    font-size: 1.1rem;
-    margin-left: 80px;
-    margin-top: 10px;
-  }
   /*
     FIN HEADER BIENVENIDA A LA APP 
   */
@@ -531,22 +491,6 @@ li.nav-item{
     margin: 20px 5px;
     padding: 15px 5px;
   }
-  /* link imagen mas votadas */
-  a.link_imagen_mas_votadas {
-    text-decoration: none;
-  }
-  /* nombre de usuario imagenes mas votadas */
-  h6.titulo_card {
-    font-family: 'League Gothic', sans-serif;
-    /* font-weight: bold; */
-    font-size: 1rem;
-  }
-  /* numero de me gustas */
-  p.numero_me_gustas {
-    /* font-family: 'Open Sans', sans-serif; */
-    font-size: 0.8rem;
-    font-weight: lighter;
-  }
   /* Publicidad leyenda */
   
   /* 
@@ -554,30 +498,11 @@ li.nav-item{
   enlaces footer sugerencias 
   *
   */
-  a.enlaces_footer_sugerencias {
-    font-family: 'Open Sans', sans-serif;
-    text-decoration: none;
-    font-size: .8rem;
-    color: rgb(127, 127, 127, 0.4);
-    font-weight: bold; 
-    margin: 15px 0;
-  }
-  /* hover */
-  a.enlaces_footer_sugerencias:hover {
-      text-decoration: underline;
-      color: rgb(127, 127, 127, 0.6);
-  }
   /* titulo imagenes votadas sugerencias */
   h5.titulo_h5_sugerencias_imagenesvotadas {
-    font-family: 'Open Sans', sans-serif;
     margin: 10px 0 30px 0;  
     font-size: 1rem;
     font-weight: bold;
-  }
-  /* TLAXCALA EN IMAGENES FOOTER */
-  h6.tei_footer_sugerencias {
-      font-size: .8rem;
-      color: rgb(127, 127, 127, 0.5);
   }
 /* 
   *

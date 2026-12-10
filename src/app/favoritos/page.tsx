@@ -6,7 +6,6 @@
 import { Metadata } from "next";
 // Bootstrap CSS
 // Estilos de página
-import "../ui/inicio/Inicio.module.css";
 
 // ⚠️ IMPORTANTE: viewport NO se define aquí
 // El viewport ya está configurado en src/app/layout.tsx (layout raíz)

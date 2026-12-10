@@ -10,14 +10,12 @@ div.contenedor_formulario{
 }
 /*h3*/
 h3.subtitulo_h3 {
-  font-family: 'Open Sans', sans-serif;
   font-weight: bold;
   font-size: 1.5rem;
   padding: 10px 0;
 }
 /*Parrafo iniciar sesion*/
 p.texto {
-  font-family: 'Open Sans', sans-serif;
   font-size: 1rem;
   margin: 5px 0;
   text-decoration: none;
@@ -31,7 +29,6 @@ p.texto {
   padding: 7px 12px;
   /*estilos de texto del boton*/
   color: #000000;
-  font-family: 'Open Sans', sans-serif;
   text-decoration: none;
   font-size: 1rem;
   /*EFECTOS*/
@@ -39,7 +36,7 @@ p.texto {
 }
 /*HOVER boton try again*/
 .btn_tryagain:hover {
-  color: #EBCA9A;
+  color: var(--tlx-beige);
 }
 /*X-Small devices (portrait phones, less than 576px)*/
 /* No media query for `xs` since this is the default in Bootstrap*/

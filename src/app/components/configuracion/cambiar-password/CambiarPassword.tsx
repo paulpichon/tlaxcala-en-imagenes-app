@@ -146,7 +146,7 @@ export default function CambiarPassword() {
             background: "transparent",
             border: "none",
             cursor: "pointer",
-            color: "#6c757d",
+            color: "var(--tlx-texto-secundario)",
             padding: "0.25rem",
             display: "flex",
             alignItems: "center",

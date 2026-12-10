@@ -5,13 +5,6 @@
 div.contenedor_titulos {
     text-align: center;
 }
-/*h3*/
-h3.subtitulo_h3 {
-    font-family: 'Open Sans', sans-serif;
-    font-weight: bold;
-    font-size: 1.5rem;
-    padding: 10px 0;
-}
 /*contenedor_formulario*/
 div.contenedor_formulario{
     text-align: center;
@@ -19,7 +12,6 @@ div.contenedor_formulario{
 }
 /*Parrafo iniciar sesion*/
 p.texto {
-    font-family: 'Open Sans', sans-serif;
     font-size: 1.1rem;
     margin: 10px 0;
     text-decoration: none;
@@ -27,9 +19,8 @@ p.texto {
 }
 /* Link iniciar sesion */
 a.link_inciar_sesion {
-    color: #000000;
     font-size: 1.1rem;
-    color: #EBCA9A;
+    color: var(--tlx-cafe-enlace);
 }
 /* Icono de celebracion */
 .icono {
@@ -52,18 +43,10 @@ a.link_inciar_sesion {
 /* No media query for `xs` since this is the default in Bootstrap*/
 
 /*Small devices (landscape phones, 576px and up)*/
-@media (min-width: 576px) { 
-    /*Boton verificar*/
-    p.pregunta {
-        margin-top: 50px;
-    }
+@media (min-width: 576px) {
 }
 /*Medium devices (tablets, 768px and up)*/
 @media (min-width: 768px) {
-    /*cuenta verificada*/
-    h3.subtitulo_h3 {
-        font-size: 1.5rem;
-    }  
 }
 /* Large devices (desktops, 992px and up)*/
 @media (min-width: 992px) {
@@ -74,11 +57,6 @@ a.link_inciar_sesion {
 }
 /*X-Large devices (large desktops, 1200px and up)*/
 @media (min-width: 1200px) {
-    /*Crear cuenta*/
-    h3.subtitulo_h3 {
-        font-size: 2rem;
-        margin: 10px 0;
-    }
     /*Parrafo iniciar sesion*/
     p.texto {
         font-size: 1.2rem;

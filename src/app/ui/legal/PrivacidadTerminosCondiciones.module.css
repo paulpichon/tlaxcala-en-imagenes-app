@@ -1,6 +1,6 @@
 /* Contenedor principal */
 .contenedor_formulario {
-  background-color: #ffffff;
+  background-color: var(--tlx-fondo);
   border-radius: 16px;
   padding: 2.5rem 2.5rem;
   margin: 2rem 0;
@@ -22,7 +22,7 @@
 
 .fecha {
   font-size: 0.9rem;
-  color: #6c757d;
+  color: var(--tlx-texto-secundario);
 }
 
 /* Contenido */

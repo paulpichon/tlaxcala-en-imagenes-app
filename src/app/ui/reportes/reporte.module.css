@@ -12,36 +12,36 @@ label.opcion_categoria {
   margin: 0;
   border: 1px solid rgba(127, 127, 127, 0.25);
   border-radius: 8px;
-  background-color: #f8f9fa;
+  background-color: var(--tlx-fondo-gris);
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 label.opcion_categoria:hover {
-  border-color: #EBCA9A;
+  border-color: var(--tlx-beige);
 }
 
 label.opcion_categoria_seleccionada {
-  border-color: #EBCA9A;
+  border-color: var(--tlx-beige);
   background-color: #fff8ef;
-  box-shadow: 0 0 0 1px #EBCA9A;
+  box-shadow: 0 0 0 1px var(--tlx-beige);
 }
 
 label.opcion_categoria input[type="radio"] {
   flex-shrink: 0;
   margin: 0;
-  accent-color: #EBCA9A;
+  accent-color: var(--tlx-beige);
 }
 
 /* Texto de la opción */
 span.texto_categoria {
   font-size: 0.95rem;
   line-height: 1.25;
-  color: #212529;
+  color: var(--tlx-texto);
 }
 
 /* Contador de caracteres de la descripción */
 span.contador_descripcion {
   font-size: 0.8rem;
-  color: #6c757d;
+  color: var(--tlx-texto-secundario);
 }

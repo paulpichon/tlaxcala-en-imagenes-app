@@ -1,5 +1,4 @@
 import { Metadata } from "next";
-import "@/app/ui/inicio/Inicio.module.css";
 
 // Componentes
 import MenuPrincipal from "../components/MenuPrincipal";

@@ -44,9 +44,9 @@ export default function PasswordRequisitos({ password, visible }: PasswordRequis
         fontSize: '0.85rem',
         marginTop: '0.5rem',
         padding: '0.75rem',
-        backgroundColor: '#f8f9fa',
+        backgroundColor: 'var(--tlx-fondo-gris)',
         borderRadius: '0.375rem',
-        border: '1px solid #dee2e6',
+        border: '1px solid var(--tlx-borde)',
       }}
     >
       <p
@@ -68,7 +68,7 @@ export default function PasswordRequisitos({ password, visible }: PasswordRequis
               alignItems: 'center',
               gap: '0.5rem',
               marginBottom: '0.25rem',
-              color: cumple ? '#198754' : '#6c757d',
+              color: cumple ? 'var(--tlx-exito)' : 'var(--tlx-texto-secundario)',
             }}
           >
             {cumple ? <FiCheck size={16} /> : <FiX size={16} />}

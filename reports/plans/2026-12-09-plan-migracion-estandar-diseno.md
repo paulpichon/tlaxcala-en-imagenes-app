@@ -28,23 +28,18 @@ Todo en producción desde el 2026-12-09. Los puntos sin commit indicado entraron
 - Botones con letra beige sobre blanco: los de las pantallas de cuentas y `not-found` pasan a `btn-tlx`; «Iniciar sesión» de `PosteoPublicoCTA` y «Cambiar foto» conservan el borde beige con letra café. En producción (`db578b5`).
 - Ajustes para iPhone: campos de comentario a 16 px (`ImageModal`, `ComentariosModal`, `ComentariosSection`); `min-vh-100` y espacio para el menú inferior en `Configuraciones`, `EditarPerfil` y FAQ; `dvh` en `EditarPosteoModal`. Probado en un iPhone y en producción (`90b77e6`).
 - Azules restantes y letra beige sobre blanco: color base de los enlaces y del foco de los campos en `globals.css`, `border-tlx` en la visibilidad del posteo, «Seguir», «Galería», «Emoji», «Cargar más» de favoritos, indicadores de carga, icono de seguridad, recuadro «Tip» de contacto (`alert-tlx`) e iconos de enviar y emoji en comentarios. El menú principal se queda en beige por decisión de marca. En producción (`c55a3d5`).
+- Limpieza interna, sin cambio visual salvo tres iconos y dos enlaces: se borraron las clases CSS sin uso (incluido `Inicio.module.css` completo), los `font-family` repetidos y los hex que coincidían con una variable `--tlx-*`. `✕` y `▼` pasan a `FiX` y `FiChevronDown` en la vista previa de crear publicación, el aviso flotante y las preguntas frecuentes. Los dos enlaces de la verificación de cuenta pasan de beige a café. **Pendiente de revisar en staging.**
 
 ## Pendiente
 
-### 1. CSS sin uso (candidato a eliminarse)
+### 1. Colores y tamaños sin variable
 
-- `globals.css`: `a.postear` y los dos `.btn-sidebar.btn_*_usuario`. Estos últimos nunca se aplican: `FollowButton` usa la clase del CSS Module, cuyo nombre cambia al compilar.
-- `Inicio.module.css`: `.btnCerrarModal` y `.btnGuardarCambiarMedium`.
+- Hex sin equivalente exacto (`#000`, `#555`, `#2b2b2b`, `#28a745` del aviso de éxito, entre otros) y tamaños de letra fuera de la escala. Unificarlos **sí cambia el aspecto**: hay que decidirlo pantalla por pantalla.
 
-### 2. Consistencia menor
+### 2. League Gothic sin uso
 
-- Caracteres usados como iconos: `✕` en `CrearPosteoModal.tsx:229` y `ToastGlobal.tsx:85`; `▼` en `faq/page.tsx:148`.
-- Valores hex sueltos, tamaños de letra fuera de la escala y `font-family` repetidos en los CSS Modules.
+- Ninguna clase en uso la aplica, pero `fonts.ts` la sigue cargando. Decidir si se retira o se reserva para títulos de marca, y ajustar la skill según la decisión.
 
 ### 3. Teclado en iPhone (opcional)
 
 - En Safari, el teclado tapa un poco los botones de `EditarPosteoModal`; se llega con scroll. Se arreglaría con `visualViewport`.
-
-## Orden sugerido
-
-2 y 1; 3 es opcional. Revisar cada pantalla en móvil después de cambiarla.

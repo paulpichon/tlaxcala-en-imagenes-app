@@ -175,9 +175,9 @@ export default function PosteoCard({ post, isDetail = false, showUserUrl = false
             role="alert"
             className="d-flex align-items-center gap-2 px-3 py-2"
             style={{
-              backgroundColor: "#fff3cd",
-              borderBottom: "1px solid #ffc107",
-              color: "#856404",
+              backgroundColor: "var(--tlx-aviso-fondo)",
+              borderBottom: "1px solid var(--tlx-aviso-borde)",
+              color: "var(--tlx-aviso-texto)",
               fontSize: "0.85rem",
             }}
           >

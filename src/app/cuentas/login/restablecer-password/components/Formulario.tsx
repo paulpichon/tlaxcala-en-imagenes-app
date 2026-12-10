@@ -6,7 +6,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import Link from "next/link";
 import { resetPasswordSchema, ResetPasswordSchema } from "@/lib/validaciones";
-import styles from "@/app/ui/cuentas/login/restablecer-password/RestablecerPassword.module.css";
 import {
 	apiPost,
 	isApiError,

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { FiX } from "react-icons/fi";
 import { ToastGlobalProps } from "@/types/types";
 
 /**
@@ -28,9 +29,9 @@ export default function ToastGlobal({
   // Mapa de colores según tipo
   const colorMap: Record<string, { bg: string; text: string }> = {
     success: { bg: "#28a745", text: "#ffffff" },
-    danger: { bg: "#dc3545", text: "#ffffff" },
-    warning: { bg: "#ffc107", text: "#000000" },
-    creacion: { bg: "#EBCA9A", text: "#000000" },
+    danger: { bg: "var(--tlx-peligro)", text: "#ffffff" },
+    warning: { bg: "var(--tlx-aviso-borde)", text: "#000000" },
+    creacion: { bg: "var(--tlx-beige)", text: "#000000" },
   };
 
   const { bg, text } = colorMap[type] ?? colorMap.creacion;
@@ -82,7 +83,7 @@ export default function ToastGlobal({
                   cursor: "pointer",
                 }}
               >
-                ✕
+                <FiX size={18} />
               </button>
             )}
           </div>

@@ -1,9 +1,9 @@
 /* Campaña «Usuarios Fundadores» */
 
 .tarjeta {
-  border: 1px solid #ebca9a;
+  border: 1px solid var(--tlx-beige);
   border-radius: 12px;
-  background-color: #fffaf2;
+  background-color: var(--tlx-beige-suave);
   padding: 0.875rem 1rem;
 }
 
@@ -25,13 +25,13 @@
 }
 
 .barra_relleno {
-  background-color: #d4a76a;
+  background-color: var(--tlx-beige-hover);
   border-radius: 999px;
 }
 
 .boton_publicar {
-  background-color: #ebca9a;
-  border: 1px solid #ebca9a;
+  background-color: var(--tlx-beige);
+  border: 1px solid var(--tlx-beige);
   color: #000;
   font-weight: 600;
   font-size: 0.875rem;
@@ -41,8 +41,8 @@
 
 .boton_publicar:hover,
 .boton_publicar:focus-visible {
-  background-color: #d4a76a;
-  border-color: #d4a76a;
+  background-color: var(--tlx-beige-hover);
+  border-color: var(--tlx-beige-hover);
   color: #000;
 }
 
@@ -51,10 +51,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  border: 1px solid #d4a76a;
+  border: 1px solid var(--tlx-beige-hover);
   border-radius: 999px;
   background-color: #fff3df;
-  color: #6b4a12;
+  color: var(--tlx-cafe-enlace);
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
@@ -93,7 +93,7 @@
 }
 
 .insignia_boton:focus-visible {
-  outline: 2px solid #6b4a12;
+  outline: 2px solid var(--tlx-cafe-enlace);
   outline-offset: 1px;
 }
 
@@ -101,7 +101,7 @@
 .enlace_que_es {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #6b4a12;
+  color: var(--tlx-cafe-enlace);
   text-decoration: underline;
   vertical-align: baseline;
 }

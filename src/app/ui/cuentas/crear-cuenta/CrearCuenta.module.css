@@ -6,7 +6,6 @@ div.contenedor_titulos {
 }
 /*h3*/
 h3.subtitulo_h3 {
-    font-family: 'Open Sans', sans-serif;
     font-weight: bold;
     font-size: 1.2rem;
     padding: 10px 0;
@@ -41,10 +40,6 @@ input.inputs_crear_cuenta:focus{
     outline:none !important;
     outline-width: 0 !important;
     box-shadow: none;
-}
-/*Parrafo Link iniciar sesion*/
-p.pregunta {
-    font-family: 'Open Sans', sans-serif;
 }
 /*Link iniciar sesion*/
 a.enlace_iniciar_sesion {

@@ -1,6 +1,6 @@
 .section {
-  border-top: 1px solid #dee2e6;
-  background: #fff;
+  border-top: 1px solid var(--tlx-borde);
+  background: var(--tlx-fondo);
   max-height: min(70vh, 500px);
   display: flex;
   flex-direction: column;
@@ -14,7 +14,7 @@
 }
 
 .inputArea {
-  border-top: 1px solid #dee2e6;
+  border-top: 1px solid var(--tlx-borde);
   padding: 8px 16px;
   display: flex;
   align-items: center;

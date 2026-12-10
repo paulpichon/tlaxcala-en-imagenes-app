@@ -20,7 +20,7 @@ export default function Publicidad() {
       <span
         className="d-block mb-1 fw-semibold text-uppercase"
         style={{
-          color: "#6c757d",
+          color: "var(--tlx-texto-secundario)",
           fontSize: "11px",
           letterSpacing: "0.06em"
         }}

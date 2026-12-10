@@ -4,7 +4,6 @@
 // Meta datos NEXTJS
 import { Metadata } from "next";
 // Estilos de página
-import "../ui/inicio/Inicio.module.css";
 
 // Componentes
 import MenuPrincipal from "../components/MenuPrincipal";

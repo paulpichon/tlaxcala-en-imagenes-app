@@ -1,7 +1,7 @@
 /* Wrapper */
 .wrapper {
   min-height: 100vh;
-  background-color: #EBCA9A;
+  background-color: var(--tlx-beige);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -53,7 +53,7 @@
 
 /* Buttons */
 .primaryBtn {
-  background: #ffffff;
+  background: var(--tlx-fondo);
   color: #2b2b2b;
   padding: 0.9rem 1.8rem;
   border-radius: 999px;

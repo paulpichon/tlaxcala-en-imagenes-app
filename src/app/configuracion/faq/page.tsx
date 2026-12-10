@@ -13,7 +13,7 @@ import Publicidad from '@/app/components/Publicidad';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useState } from 'react';
-import { FiArrowLeft } from "react-icons/fi";
+import { FiArrowLeft, FiChevronDown } from "react-icons/fi";
 
 // =============================
 // 📄 Página de FAQ
@@ -145,7 +145,7 @@ export default function PreguntasFrecuentes() {
                                       transform: isOpen ? "rotate(180deg)" : "rotate(0deg)"
                                     }}
                                   >
-                                    ▼
+                                    <FiChevronDown size={18} aria-hidden="true" />
                                   </span>
                                 </button>
 
