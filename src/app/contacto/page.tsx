@@ -10,6 +10,7 @@ import contacto from "@/app/ui/legal/PrivacidadTerminosCondiciones.module.css";
 import { HeaderPrincipalTei } from "@/app/components/HeaderPrincipalTei";
 import FooterMain from "@/app/components/FooterMain";
 import Link from "next/link";
+import { FiArrowLeft } from "react-icons/fi";
 
 // ✅ Metadata optimizada para SEO
 // Esta página ES PÚBLICA y DEBE ser indexada
@@ -419,7 +420,8 @@ export default function Contacto() {
               className="btn btn-outline-secondary btn-sm"
               aria-label="Volver a la página de inicio"
             >
-              ← Volver al inicio
+              <FiArrowLeft size={14} className="me-1" aria-hidden="true" />
+              Volver al inicio
             </Link>
           </div>
 

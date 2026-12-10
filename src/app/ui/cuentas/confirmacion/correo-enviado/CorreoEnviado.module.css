@@ -3,23 +3,15 @@
 div.contenedor_titulos {
     text-align: center;
 }
-/*h3*/
-h3.subtitulo_h3 {
+/* Título de la página: h1, h2 o h3 */
+.subtitulo_h3 {
     font-weight: bold;
-    font-size: 1.2rem;
+    font-size: var(--tlx-letra-xl);
     padding: 10px 0;
 }
 /*contenedor_formulario*/
 div.contenedor_formulario{
     text-align: center;
-    /* margin: 20px 0; */
-}
-/*Parrafo introducir codigo*/
-a.texto {
-    font-size: 0.9rem;
-    margin: 10px 0;
-    text-decoration: none;
-    color: #000000;
 }
 /*Modal estilos*/
 button.boton_reenviar_correo {
@@ -32,7 +24,7 @@ button.boton_reenviar_correo {
     height: 56px;
     border-radius: 50%;
     background-color: var(--tlx-beige);
-    color: #000;
+    color: var(--tlx-cafe);
     font-size: 28px;
     display: flex;
     align-items: center;
@@ -41,56 +33,17 @@ button.boton_reenviar_correo {
 }
 /* Reenviar */
 .reenviar {
-    color: #555;
-    font-size: 0.85rem;
+    color: var(--tlx-cafe-enlace);
+    font-size: var(--tlx-letra-sm);
     text-decoration: underline;
     cursor: pointer;
 }
 /* Modal reenviar correo */
 .mensajeExito {
-    color: #2e7d32;
-    font-size: 0.9rem;
+    color: var(--tlx-exito);
+    font-size: var(--tlx-letra-sm);
 }
-
 .mensajeError {
-    color: #c62828;
-    font-size: 0.9rem;
-}  
-/*X-Small devices (portrait phones, less than 576px)*/
-/* No media query for `xs` since this is the default in Bootstrap*/
-
-/*Small devices (landscape phones, 576px and up)*/
-@media (min-width: 576px) { 
-    /*Parrafo introducir codigo*/
-    a.texto {
-        font-size: 1rem;
-    }
+    color: var(--tlx-peligro);
+    font-size: var(--tlx-letra-sm);
 }
-/*Medium devices (tablets, 768px and up)*/
-@media (min-width: 768px) {
-    /*Te enviamos un codigo*/
-    h3.subtitulo_h3 {
-        font-size: 1.4rem;
-    }
-}
-/* Large devices (desktops, 992px and up)*/
-@media (min-width: 992px) {
-    /*Crear cuenta*/
-    h3.subtitulo_h3 {
-        font-size: 1.2rem;
-    }
-    /*Parrafo introducir codigo*/
-    a.texto {
-        font-size: 1.1rem;
-    }
-}
-/*X-Large devices (large desktops, 1200px and up)*/
-@media (min-width: 1200px) { 
-    /*Crear cuenta*/
-    h3.subtitulo_h3 {
-        font-size: 1.5rem;
-        margin: 10px 0;
-    }
-}
-/* XX-Large devices (larger desktops, 1400px and up)*/
-@media (min-width: 1400px) { }

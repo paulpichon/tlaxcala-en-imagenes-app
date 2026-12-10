@@ -17,6 +17,7 @@ import { isApiError, isRateLimit, isApiErrorCode, ApiErrorCode, getUserMessage }
 // Validación de correo electrónico desde usuarioSchema usando un .pick()
 import { correoSchema } from "@/lib/validaciones";
 import Link from "next/link";
+import { FiArrowLeft } from "react-icons/fi";
 
 // Constante: Tiempo de espera entre solicitudes (5 minutos)
 // Previene abuso del sistema de recuperación de contraseñas
@@ -201,7 +202,7 @@ export default function PasswordOlvidadaClient() {
 							<h1 className={`${passwordOlvidado.subtitulo_h3}`}>
 								Recuperar contraseña
 							</h1>
-							<p className={passwordOlvidado.texto}>
+							<p>
 								Te enviaremos un correo con instrucciones para restablecer tu contraseña.
 							</p>
 						</div>
@@ -307,7 +308,8 @@ export default function PasswordOlvidadaClient() {
 									className="btn btn-sm"
 									aria-label="Volver a la página de inicio"
 								>
-									← Volver al inicio
+									<FiArrowLeft size={14} className="me-1" aria-hidden="true" />
+									Volver al inicio
 								</Link>
 							</div>
 						</div>

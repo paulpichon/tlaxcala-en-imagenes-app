@@ -81,7 +81,7 @@ export default function ConfirmacionPasswordRestablecidoClient() {
                 <div className={`${styPassRes.contenedor_formulario}`}>
                     <div className={`${ styPassRes.contenedor_titulos}`}>
                         <h3 className={`${ styPassRes.subtitulo_h3}`}>Contraseña restablecida</h3>
-                        <p className={`${ styPassRes.texto}`}>Ahora puedes iniciar sesión</p>
+                        <p>Ahora puedes iniciar sesión</p>
                     </div>
                     <div className="cool-md-12 text-center mt-2">
                         <p className={`${ styPassRes.pregunta}`}>

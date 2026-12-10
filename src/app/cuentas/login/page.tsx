@@ -6,6 +6,7 @@
 import { Metadata } from "next";
 // Link nextjs
 import Link from "next/link";
+import { FiArrowLeft } from "react-icons/fi";
 // Estilos de página
 import login from "../../ui/cuentas/login/login.module.css";
 // Componentes
@@ -236,7 +237,8 @@ export default function IniciarSesion() {
                     className="btn btn-sm"
                     aria-label="Volver a la página de inicio"
                   >
-                    ← Volver al inicio
+                    <FiArrowLeft size={14} className="me-1" aria-hidden="true" />
+                    Volver al inicio
                   </Link>
                 </div>
               </div>

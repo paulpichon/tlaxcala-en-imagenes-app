@@ -7,6 +7,7 @@ import contacto from "@/app/ui/legal/PrivacidadTerminosCondiciones.module.css";
 import { HeaderPrincipalTei } from "@/app/components/HeaderPrincipalTei";
 import FooterMain from "@/app/components/FooterMain";
 import Link from "next/link";
+import { FiArrowLeft } from "react-icons/fi";
 
 export const metadata: Metadata = {
   title: "¿Qué es TlaxApp?",
@@ -239,7 +240,8 @@ export default function QueEsTlaxApp() {
               href="/"
               className="btn btn-outline-secondary btn-sm"
             >
-              ← Volver al inicio
+              <FiArrowLeft size={14} className="me-1" aria-hidden="true" />
+              Volver al inicio
             </Link>
           </div>
 

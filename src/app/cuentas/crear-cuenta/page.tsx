@@ -8,6 +8,7 @@
 import { Metadata } from "next";
 // Link nextjs
 import Link from "next/link";
+import { FiArrowLeft } from "react-icons/fi";
 // Estilos de página
 import crearCuenta from "../../ui/cuentas/crear-cuenta/CrearCuenta.module.css";
 // Componentes
@@ -242,7 +243,8 @@ export default function CrearCuenta() {
                 className="btn btn-sm"
                 aria-label="Volver a la página de inicio"
               >
-                ← Volver al inicio
+                <FiArrowLeft size={14} className="me-1" aria-hidden="true" />
+                Volver al inicio
               </Link>
             </p>
 

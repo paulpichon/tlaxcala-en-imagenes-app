@@ -18,6 +18,7 @@ import { HeaderPrincipalTei } from "@/app/components/HeaderPrincipalTei";
 // Footer
 import FooterMain from "@/app/components/FooterMain";
 import Link from "next/link";
+import { FiArrowLeft, FiCheck } from "react-icons/fi";
 // Rutas de la paginas de registro y restablecer contraseña
 const rutas = {
   registro: "/cuentas/confirmacion/correo-enviado",
@@ -162,11 +163,11 @@ export default function CorreoEnviado() {
           <div className={estilosCorreoEnviado.contenedor_titulos}>
             <h3 className={estilosCorreoEnviado.subtitulo_h3}>{contenido.titulo}</h3>
             <div className={estilosCorreoEnviado.icono}>
-              ✓
+              <FiCheck aria-hidden="true" />
             </div>
 
-            <p className={estilosCorreoEnviado.texto}>{contenido.textoUno}</p>
-            <p className={estilosCorreoEnviado.texto}>{contenido.textoDos}</p>
+            <p>{contenido.textoUno}</p>
+            <p>{contenido.textoDos}</p>
           </div>
           <div className={`${estilosCorreoEnviado.contenedor_formulario} d-block`}>
             <a className={estilosCorreoEnviado.reenviar} onClick={openModal}>
@@ -179,7 +180,8 @@ export default function CorreoEnviado() {
               className="btn  btn-sm"
               aria-label="Enlace volver a iniciar sesión"
             >
-              ← Volver a iniciar sesión
+              <FiArrowLeft size={14} className="me-1" aria-hidden="true" />
+              Volver a iniciar sesión
             </Link>
           )}
 

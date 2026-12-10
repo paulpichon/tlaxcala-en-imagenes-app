@@ -11,6 +11,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { FiArrowLeft, FiLock } from "react-icons/fi";
 import restaPasssword from "@/app/ui/cuentas/login/restablecer-password/RestablecerPassword.module.css";
 import FormularioNuevaPassword from "./Formulario";
 import { validarTokenRestablecerPassword, type ValidacionTokenReset } from "@/lib/actions";
@@ -47,7 +48,7 @@ export default function ValidarTokenReset({ token }: { token: string }) {
   if (resultado.rateLimited) {
     return (
       <div className="text-center mt-5" role="alert">
-        <h2>Demasiadas solicitudes</h2>
+        <h2 className={restaPasssword.subtitulo_h3}>Demasiadas solicitudes</h2>
         <p className="text-muted mt-3">{resultado.mensaje}</p>
         <p className="text-muted">
           Tu enlace sigue siendo válido: vuelve a abrirlo en unos minutos.
@@ -58,7 +59,8 @@ export default function ValidarTokenReset({ token }: { token: string }) {
             href="/cuentas/login"
             aria-label="Volver a iniciar sesión"
           >
-            ← Volver a iniciar sesión
+            <FiArrowLeft size={14} className="me-1" aria-hidden="true" />
+            Volver a iniciar sesión
           </Link>
         </p>
       </div>
@@ -70,7 +72,7 @@ export default function ValidarTokenReset({ token }: { token: string }) {
   if (resultado.error) {
     return (
       <div className="text-center mt-5" role="alert">
-        <h2>No pudimos comprobar tu enlace</h2>
+        <h2 className={restaPasssword.subtitulo_h3}>No pudimos comprobar tu enlace</h2>
         <p className="text-muted mt-3">{resultado.mensaje}</p>
         <button
           type="button"
@@ -85,7 +87,8 @@ export default function ValidarTokenReset({ token }: { token: string }) {
             href="/cuentas/login"
             aria-label="Volver a iniciar sesión"
           >
-            ← Volver a iniciar sesión
+            <FiArrowLeft size={14} className="me-1" aria-hidden="true" />
+            Volver a iniciar sesión
           </Link>
         </p>
       </div>
@@ -96,7 +99,7 @@ export default function ValidarTokenReset({ token }: { token: string }) {
   if (resultado.expirado) {
     return (
       <div className="text-center mt-5">
-        <h2>Este enlace expiró</h2>
+        <h2 className={restaPasssword.subtitulo_h3}>Este enlace expiró</h2>
         <p className="text-muted mt-3">
           Por seguridad, los enlaces para cambiar contraseña solo funcionan
           durante 1 hora. Solicita uno nuevo para continuar.
@@ -116,7 +119,8 @@ export default function ValidarTokenReset({ token }: { token: string }) {
             href="/cuentas/login"
             aria-label="Volver a iniciar sesión"
           >
-            ← Volver a iniciar sesión
+            <FiArrowLeft size={14} className="me-1" aria-hidden="true" />
+            Volver a iniciar sesión
           </Link>
         </p>
       </div>
@@ -129,10 +133,10 @@ export default function ValidarTokenReset({ token }: { token: string }) {
       <div className={`${restaPasssword.contenedor_formulario}`}>
         <div className={`${restaPasssword.contenedor_titulos}`}>
           <h1 className={`${restaPasssword.subtitulo_h3}`}>Restablecer contraseña</h1>
-          <div className={restaPasssword.icono} role="img" aria-label="Candado">
-            🔒
+          <div className={restaPasssword.icono}>
+            <FiLock size={40} aria-hidden="true" />
           </div>
-          <p className={restaPasssword.texto}>
+          <p>
             Elige una nueva contraseña segura para tu cuenta.
           </p>
         </div>
@@ -144,7 +148,7 @@ export default function ValidarTokenReset({ token }: { token: string }) {
   // ❌ 401 UNAUTHORIZED (firma inválida, mal formado, ya usado) u otro 4xx
   return (
     <div className="text-center mt-5">
-      <h2>Este enlace ya no es válido</h2>
+      <h2 className={restaPasssword.subtitulo_h3}>Este enlace ya no es válido</h2>
       <p className="text-muted mt-3">
         Por seguridad, los enlaces para cambiar contraseña solo
         funcionan por tiempo limitado y se invalidan después de usarse.
@@ -164,7 +168,8 @@ export default function ValidarTokenReset({ token }: { token: string }) {
           href="/cuentas/login"
           aria-label="Volver a iniciar sesión"
         >
-          ← Volver a iniciar sesión
+          <FiArrowLeft size={14} className="me-1" aria-hidden="true" />
+          Volver a iniciar sesión
         </Link>
       </p>
     </div>

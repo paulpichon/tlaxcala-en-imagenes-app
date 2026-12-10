@@ -8,6 +8,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { FiAlertTriangle, FiCheckCircle, FiClock } from "react-icons/fi";
 import cuentaVerificada from "@/app/ui/cuentas/crear-cuenta/cuenta-verificada/CuentaVerificada.module.css";
 import { apiGet, getUserMessage, isRateLimit, isTokenExpired, isUnauthorized } from "@/lib/apiClient";
 
@@ -88,7 +89,7 @@ export default function VerificacionCuenta({ token }: { token: string }) {
     return (
       <div className={cuentaVerificada.contenedor_formulario}>
         <div className={cuentaVerificada.contenedor_titulos}>
-          <h1>¡Tu cuenta ha sido verificada!</h1>
+          <h1 className={cuentaVerificada.subtitulo_h3}>¡Tu cuenta ha sido verificada!</h1>
           <p>
             Ya puedes iniciar sesión y comenzar a usar TlaxApp para
             descubrir y compartir los mejores lugares de Tlaxcala.
@@ -99,12 +100,12 @@ export default function VerificacionCuenta({ token }: { token: string }) {
             role="img"
             aria-label="Cuenta verificada exitosamente"
           >
-            ✅
+            <FiCheckCircle size={40} aria-hidden="true" />
           </div>
 
           <Link
             href="/cuentas/login"
-            className={cuentaVerificada.boton_login}
+            className="btn btn-tlx mt-3"
             aria-label="Ir a iniciar sesión"
           >
             Iniciar sesión
@@ -123,20 +124,20 @@ export default function VerificacionCuenta({ token }: { token: string }) {
     return (
       <div className={cuentaVerificada.contenedor_formulario}>
         <div className={cuentaVerificada.contenedor_titulos} role="alert">
-          <h2>Demasiadas solicitudes</h2>
+          <h2 className={cuentaVerificada.subtitulo_h3}>Demasiadas solicitudes</h2>
           <p>{resultado.mensaje}</p>
           <p className="text-muted small">
             Tu cuenta aún no se ha verificado, pero tu enlace sigue siendo
             válido: vuelve a abrirlo en unos minutos.
           </p>
 
-          <div className="text-center my-4" style={{ fontSize: "4rem" }} aria-hidden="true">
-            ⏳
+          <div className={cuentaVerificada.icono_espera}>
+            <FiClock size={40} aria-hidden="true" />
           </div>
 
           <Link
             href="/cuentas/login"
-            className={cuentaVerificada.boton_login}
+            className="btn btn-tlx mt-3"
             aria-label="Volver a inicio de sesión"
           >
             Volver a inicio de sesión
@@ -153,7 +154,7 @@ export default function VerificacionCuenta({ token }: { token: string }) {
     return (
       <div className={cuentaVerificada.contenedor_formulario}>
         <div className={cuentaVerificada.contenedor_titulos}>
-          <h2>Este enlace expiró</h2>
+          <h2 className={cuentaVerificada.subtitulo_h3}>Este enlace expiró</h2>
 
           <p>
             Por seguridad, los enlaces de verificación solo funcionan durante
@@ -165,7 +166,7 @@ export default function VerificacionCuenta({ token }: { token: string }) {
 
             <Link
               href="/contacto"
-              className={cuentaVerificada.boton_login}
+              className="btn btn-tlx mt-3"
               aria-label="Solicitar un nuevo enlace de verificación a soporte"
             >
               Solicitar nuevo enlace
@@ -191,7 +192,7 @@ export default function VerificacionCuenta({ token }: { token: string }) {
     return (
       <div className={cuentaVerificada.contenedor_formulario}>
         <div className={cuentaVerificada.contenedor_titulos}>
-          <h2>Este enlace ya no es válido</h2>
+          <h2 className={cuentaVerificada.subtitulo_h3}>Este enlace ya no es válido</h2>
 
           <p>
             Por seguridad, los enlaces de verificación tienen un tiempo
@@ -238,20 +239,20 @@ export default function VerificacionCuenta({ token }: { token: string }) {
   return (
     <div className={cuentaVerificada.contenedor_formulario}>
       <div className={cuentaVerificada.contenedor_titulos}>
-        <h2>Error al verificar la cuenta</h2>
+        <h2 className={cuentaVerificada.subtitulo_h3}>Error al verificar la cuenta</h2>
         <p>
           Hubo un problema al procesar tu solicitud.
           Por favor, intenta nuevamente más tarde.
         </p>
 
-        <div className="text-center my-4" style={{ fontSize: "4rem" }}>
-          ⚠️
+        <div className={cuentaVerificada.icono_error}>
+          <FiAlertTriangle size={40} aria-hidden="true" />
         </div>
 
         <div className="mt-4">
           <Link
             href="/cuentas/login"
-            className={cuentaVerificada.boton_login}
+            className="btn btn-tlx mt-3"
             aria-label="Volver a inicio de sesión"
           >
             Volver a inicio de sesión

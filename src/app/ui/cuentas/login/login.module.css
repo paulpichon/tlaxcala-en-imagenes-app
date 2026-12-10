@@ -3,10 +3,10 @@
 div.contenedor_titulos {
     text-align: center;
 }
-/*h3*/
-h3.subtitulo_h3 {
+/* Título de la página: h1, h2 o h3 */
+.subtitulo_h3 {
     font-weight: bold;
-    font-size: 1.2rem;
+    font-size: var(--tlx-letra-xl);
     padding: 10px 0;
 }
 /*contenedor_formulario*/
@@ -15,103 +15,69 @@ div.contenedor_formulario{
 }
 /* Descripcion */
 .descripcion {
-    font-size: 0.95rem;
-    color: #4b4b4b;
+    color: var(--tlx-texto-secundario);
     margin-top: 0.25rem;
     margin-bottom: 1.5rem;
-  }
-  
+}
 /* contenedor inputs login */
 div.contenedor_inputs_login {
     margin-bottom: 20px;
 }
 /* Labels */
 .label {
-    font-size: 0.85rem;
-    color: #555;
+    font-size: var(--tlx-letra-sm);
+    color: var(--tlx-texto-secundario);
     margin-bottom: 0.25rem;
-  }  
-/*Inputs formulario*/
+}
+/* Inputs formulario: 1rem (16px) en todos los tamaños; con menos, Safari hace zoom al enfocar */
 input.inputs_crear_cuenta{
-    border-radius: 20px;
-    border: 2px solid #000000;
+    border-radius: var(--tlx-radio-pildora);
+    border: 2px solid var(--tlx-texto);
+    font-size: var(--tlx-letra-base);
 }
 input.inputs_crear_cuenta:focus{
-    border: 2px solid #000000;
+    border: 2px solid var(--tlx-texto);
     outline:none !important;
     outline-width: 0 !important;
     box-shadow: none;
 }
-  
 /* Errores */
 .error_servidor {
-    font-size: 0.9rem;
-    color: #b02a37;
+    font-size: var(--tlx-letra-sm);
+    color: var(--tlx-peligro);
     text-align: center;
     margin-bottom: 1rem;
 }
-
 /* Aviso de sesión cerrada por el servidor (SESSION_REVOKED / ACCOUNT_RESTRICTED) */
 .aviso_sesion {
-    font-size: 0.9rem;
-    color: #664d03;
-    background-color: #fff3cd;
-    border: 1px solid #ffe69c;
-    border-radius: 8px;
+    font-size: var(--tlx-letra-sm);
+    color: var(--tlx-aviso-texto);
+    background-color: var(--tlx-aviso-fondo);
+    border: 1px solid var(--tlx-aviso-borde);
+    border-radius: var(--tlx-radio);
     padding: 0.75rem 1rem;
     margin-bottom: 1rem;
     text-align: center;
 }
-/* enlace recuperar contraseña */
+/* enlaces: recuperar contraseña y crear cuenta */
 a.enlace_recuperar_password {
-    color: #000000;
+    color: var(--tlx-cafe-enlace);
     text-decoration: none;
 }
-/*X-Small devices (portrait phones, less than 576px)*/
-/* No media query for `xs` since this is the default in Bootstrap*/
-
-/*Small devices (landscape phones, 576px and up)*/
-@media (min-width: 576px) {
+@media (hover: hover) {
+    a.enlace_recuperar_password:hover {
+        text-decoration: underline;
+    }
 }
 /*Medium devices (tablets, 768px and up)*/
-@media (min-width: 768px) { 
-    /*ar sesion*/
-    h3.subtitulo_h3 {
-        font-size: 1.2rem;
-    }
-    /* contenedor inputs login */
+@media (min-width: 768px) {
     div.contenedor_inputs_login {
         margin-bottom: 10px;
-    }
-    /*Inputs*/
-    input.inputs_crear_cuenta {
-        font-size: 1rem;
-    }
-}
-/* Large devices (desktops, 992px and up)*/
-@media (min-width: 992px) {
-    /*iniciar sesion*/
-    h3.subtitulo_h3 {
-        font-size: 1.1rem;
     }
 }
 /*X-Large devices (large desktops, 1200px and up)*/
-@media (min-width: 1200px) { 
-    /*Crear cuenta*/
-    h3.subtitulo_h3 {
-        font-size: 1.5rem;
-        margin: 10px 0;
-    }
-    /* contenedor inputs login */
-    div.contenedor_inputs_login {
-        margin-bottom: 10px;
-    }
-    /*Inputs*/
+@media (min-width: 1200px) {
     input.inputs_crear_cuenta {
-        font-size: 1.2rem;
         margin: 15px 0!important;
     }
 }
-/* XX-Large devices (larger desktops, 1400px and up)*/
-@media (min-width: 1400px) { 
- }
