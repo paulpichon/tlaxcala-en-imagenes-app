@@ -23,9 +23,8 @@
   --tlx-aviso-fondo: #FFF3CD;
   --tlx-aviso-borde: #FFC107;
   --tlx-aviso-texto: #856404;
-  /* Fuentes */
+  /* Fuente */
   --tlx-fuente: 'Open Sans', system-ui, -apple-system, sans-serif;
-  --tlx-fuente-titulo: 'League Gothic', sans-serif;
   /* Tamaños de letra */
   --tlx-letra-xs: 0.75rem;
   --tlx-letra-sm: 0.875rem;

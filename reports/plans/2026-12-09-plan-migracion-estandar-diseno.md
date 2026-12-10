@@ -29,6 +29,7 @@ Todo en producción desde el 2026-12-09. Los puntos sin commit indicado entraron
 - Ajustes para iPhone: campos de comentario a 16 px (`ImageModal`, `ComentariosModal`, `ComentariosSection`); `min-vh-100` y espacio para el menú inferior en `Configuraciones`, `EditarPerfil` y FAQ; `dvh` en `EditarPosteoModal`. Probado en un iPhone y en producción (`90b77e6`).
 - Azules restantes y letra beige sobre blanco: color base de los enlaces y del foco de los campos en `globals.css`, `border-tlx` en la visibilidad del posteo, «Seguir», «Galería», «Emoji», «Cargar más» de favoritos, indicadores de carga, icono de seguridad, recuadro «Tip» de contacto (`alert-tlx`) e iconos de enviar y emoji en comentarios. El menú principal se queda en beige por decisión de marca. En producción (`c55a3d5`).
 - Limpieza interna, sin cambio visual salvo tres iconos y dos enlaces: se borraron las clases CSS sin uso (incluido `Inicio.module.css` completo), los `font-family` repetidos y los hex que coincidían con una variable `--tlx-*`. `✕` y `▼` pasan a `FiX` y `FiChevronDown` en la vista previa de crear publicación, el aviso flotante y las preguntas frecuentes. Los dos enlaces de la verificación de cuenta pasan de beige a café. En producción (`2479364`).
+- League Gothic retirada de `fonts.ts`, de las variables y de la skill: ninguna clase en uso la aplicaba. **Pendiente de revisar en staging.**
 
 ## Pendiente
 
@@ -36,10 +37,6 @@ Todo en producción desde el 2026-12-09. Los puntos sin commit indicado entraron
 
 - Hex sin equivalente exacto (`#000`, `#555`, `#2b2b2b`, `#28a745` del aviso de éxito, entre otros) y tamaños de letra fuera de la escala. Unificarlos **sí cambia el aspecto**: hay que decidirlo pantalla por pantalla.
 
-### 2. League Gothic sin uso
-
-- Ninguna clase en uso la aplica, pero `fonts.ts` la sigue cargando. Decidir si se retira o se reserva para títulos de marca, y ajustar la skill según la decisión.
-
-### 3. Teclado en iPhone (opcional)
+### 2. Teclado en iPhone (opcional)
 
 - En Safari, el teclado tapa un poco los botones de `EditarPosteoModal`; se llega con scroll. Se arreglaría con `visualViewport`.

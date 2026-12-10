@@ -46,7 +46,7 @@ Las variables viven en `:root` de `src/app/ui/globals.css`, que es la fuente de 
 ## Letra
 
 - Todo hereda Open Sans desde `body`; no repitas `font-family`.
-- League Gothic (`--tlx-fuente-titulo`) es solo para títulos de marca, como el nombre en el perfil.
+- Es la única fuente de la app, también en títulos y nombres. No cargues otra en `fonts.ts`.
 - Tamaños: usa las variables y elige el más cercano; no crees intermedios.
 
 | Variable | Tamaño | Uso |
