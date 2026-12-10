@@ -77,6 +77,7 @@ Copied from `.env.example`. Key vars: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_API_UR
   - `technical-analysis`: architecture audit and drift against `docs/api/` (writes to `reports/technical-analysis/`); uses the latest `documentador` snapshot, so refresh it first if outdated
   - `dependency-auditor`: outdated, vulnerable and deprecated packages (writes to `reports/dependency-auditor/`)
   - `changelog-writer`: drafts entries from git history (writes to `CHANGELOG.md`)
+  - `contrato-api`: endpoint-by-endpoint check of every API call in this app against the backend's canonical `docs/api/` + `inventario-endpoints.json` (repo `login-autenticacion`) — method, path, auth, payload, pagination, and error-`code` handling (writes to `reports/api-contract/`); broader architecture drift remains `technical-analysis`'s job
 
 ## Posteo visibility (`visibilidad`)
 
