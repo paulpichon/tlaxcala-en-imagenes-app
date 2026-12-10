@@ -10,7 +10,7 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## 2026-12-09 · Estándar de diseño y colores en iPhone
 
-Desplegado a producción en cuatro partes: `e940a81`, los botones de acceso (`db578b5`), los ajustes para iPhone (`90b77e6`) y los azules restantes (`c55a3d5`). Queda una limpieza interna menor; plan: `reports/plans/2026-12-09-plan-migracion-estandar-diseno.md`.
+Desplegado a producción en cinco partes: `e940a81`, los botones de acceso (`db578b5`), los ajustes para iPhone (`90b77e6`), los azules restantes (`c55a3d5`) y la limpieza interna (`2479364`). Quedan decisiones menores de diseño; plan: `reports/plans/2026-12-09-plan-migracion-estandar-diseno.md`.
 
 ### Añadido
 
@@ -27,6 +27,9 @@ Desplegado a producción en cuatro partes: `e940a81`, los botones de acceso (`db
 - «Cambiar foto» y el «Iniciar sesión» de las publicaciones vistas sin sesión conservan el borde beige, ahora con letra café (`db578b5`).
 - **Sin azul en la interfaz** (`c55a3d5`): los enlaces pasan a café, y el resplandor de los campos, la visibilidad elegida al publicar, los indicadores de carga y el recuadro «Tip» de contacto, a beige.
 - «Seguir», «Galería», «Emoji», «Cargar más» en favoritos y los iconos de enviar y emoji de los comentarios pasan de beige a café (`c55a3d5`). El menú principal sigue en beige por marca.
+- **Iconos en lugar de caracteres** (`2479364`): la «X» de la vista previa al publicar y de los avisos flotantes, y la flecha de las preguntas frecuentes.
+- Los enlaces de la pantalla de verificación de cuenta fallida pasan de beige a café (`2479364`).
+- **Limpieza interna** (`2479364`): se eliminan los estilos sin uso y los colores repetidos pasan a variables `--tlx-*`, sin cambio visual.
 
 ### Corregido
 
