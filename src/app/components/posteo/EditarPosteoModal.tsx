@@ -519,7 +519,7 @@ export default function EditarPosteoModal({
                   <button
                     type="button"
                     className="btn btn-sm btn-link text-decoration-none p-0 mt-2 d-flex align-items-center gap-1"
-                    style={{ color: "#EBCA9A", fontSize: "0.85rem" }}
+                    style={{ color: "var(--tlx-cafe-enlace)", fontSize: "0.85rem" }}
                     onClick={() => setShowEmojiPicker((v) => !v)}
                     aria-label="Abrir selector de emojis"
                   >
@@ -558,7 +558,7 @@ export default function EditarPosteoModal({
                     {/* Público */}
                     <div
                       className={`p-3 rounded border flex-fill btn ${
-                        visibilidad === "publico" ? "border-primary bg-white shadow-sm" : "bg-light"
+                        visibilidad === "publico" ? "border-tlx bg-white shadow-sm" : "bg-light"
                       }`}
                       onClick={() => setVisibilidad("publico")}
                     >
@@ -571,7 +571,7 @@ export default function EditarPosteoModal({
                     {/* Solo perfil */}
                     <div
                       className={`p-3 rounded border flex-fill btn ${
-                        visibilidad === "perfil" ? "border-primary bg-white shadow-sm" : "bg-light"
+                        visibilidad === "perfil" ? "border-tlx bg-white shadow-sm" : "bg-light"
                       }`}
                       onClick={() => setVisibilidad("perfil")}
                     >

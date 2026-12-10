@@ -219,7 +219,7 @@ export default function PublicacionesUsuarioGrid({
     <>
       {refreshing && (
         <div className="text-center py-2">
-          <div className="spinner-border spinner-border-sm text-primary" role="status" />
+          <div className="spinner-border spinner-border-sm" style={{ color: "var(--tlx-beige)" }} role="status" />
           <small className="text-muted ms-2">Actualizando publicaciones...</small>
         </div>
       )}
@@ -261,7 +261,7 @@ export default function PublicacionesUsuarioGrid({
         <div ref={observerRef} className="text-center my-3">
           {loadingMore && (
             <>
-              <div className="spinner-border text-primary" role="status" />
+              <div className="spinner-border" style={{ color: "var(--tlx-beige)" }} role="status" />
               <p className="text-muted mt-2">Cargando más publicaciones...</p>
             </>
           )}

@@ -230,7 +230,6 @@ export default function PoliticaDePrivacidad() {
                   <strong>TlaxApp</strong> (
                   <a 
                     href={`mailto:${process.env.CORREO_LEGAL}`}
-                    className="text-primary"
                     aria-label="Contacto legal de TlaxApp"
                   >
                     { process.env.CORREO_LEGAL }
@@ -361,11 +360,11 @@ export default function PoliticaDePrivacidad() {
                 </ul>
                 <p>
                   Para ejercer tus derechos ARCO, puedes contactarnos a través de:{" "}
-                  <a href={`mailto:${process.env.CORREO_LEGAL}`} className="text-primary">
+                  <a href={`mailto:${process.env.CORREO_LEGAL}`}>
                     { process.env.CORREO_LEGAL }
                   </a>{" "}
                   o mediante los canales de contacto indicados en{" "}
-                  <Link href="/contacto" className="text-primary">
+                  <Link href="/contacto">
                     nuestra página de contacto
                   </Link>
                   .
@@ -480,13 +479,13 @@ export default function PoliticaDePrivacidad() {
                   </h3>
                   <p className="mb-1">
                     <strong>Email:</strong>{" "}
-                    <a href={`mailto:${process.env.CORREO_LEGAL}`} className="text-primary">
+                    <a href={`mailto:${process.env.CORREO_LEGAL}`}>
                       { process.env.CORREO_LEGAL } 
                     </a>
                   </p>
                   <p className="mb-0">
                     <strong>Más información:</strong>{" "}
-                    <Link href="/contacto" className="text-primary">
+                    <Link href="/contacto">
                       Página de contacto
                     </Link>
                   </p>

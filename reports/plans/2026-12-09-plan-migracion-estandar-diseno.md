@@ -26,23 +26,19 @@ En producción (`e940a81`) y revisado en un iPhone el 2026-12-09.
 - Texto blanco sobre beige a café en los botones en uso, incluidos `PosteoPublicoCTA` y `PosteoDetalle`.
 - Imports repetidos de Bootstrap eliminados en `ProtectedRoute.tsx` y la página de login: se cargaban después de `globals.css` y anulaban `btn-tlx` y Open Sans.
 - Botones con letra beige sobre blanco: los de las pantallas de cuentas y `not-found` pasan a `btn-tlx`; «Iniciar sesión» de `PosteoPublicoCTA` y «Cambiar foto» conservan el borde beige con letra café. En producción (`db578b5`).
-- Ajustes para iPhone: campos de comentario a 16 px (`ImageModal`, `ComentariosModal`, `ComentariosSection`); `min-vh-100` y espacio para el menú inferior en `Configuraciones`, `EditarPerfil` y FAQ; `dvh` en `EditarPosteoModal`. **Pendiente de probar en un iPhone.**
+- Ajustes para iPhone: campos de comentario a 16 px (`ImageModal`, `ComentariosModal`, `ComentariosSection`); `min-vh-100` y espacio para el menú inferior en `Configuraciones`, `EditarPerfil` y FAQ; `dvh` en `EditarPosteoModal`. Probado en un iPhone y en producción (`90b77e6`).
+- Azules restantes y letra beige sobre blanco: color base de los enlaces y del foco de los campos en `globals.css`, `border-tlx` en la visibilidad del posteo, «Seguir», «Galería», «Emoji», «Cargar más» de favoritos, indicadores de carga, icono de seguridad, recuadro «Tip» de contacto (`alert-tlx`) e iconos de enviar y emoji en comentarios. El menú principal se queda en beige por decisión de marca. **Pendiente de revisar en staging.**
 
 ## Pendiente
-
-### 1. Azul en la interfaz (sin contar botones)
-
-- `text-primary`: `PublicacionesUsuarioGrid.tsx` (indicadores de carga), `contacto/page.tsx`, `VerificacionCuenta.tsx`, `politica-de-privacidad/page.tsx`, `que-es-tlaxapp/page.tsx`.
-- Icono de `seguridad` en `NotificacionItem.tsx:20` y fondos azulados de `CrearPosteoModal.module.css`.
 
 ### 2. CSS sin uso (candidato a eliminarse)
 
 - `globals.css`: `a.postear` y los dos `.btn-sidebar.btn_*_usuario`. Estos últimos nunca se aplican: `FollowButton` usa la clase del CSS Module, cuyo nombre cambia al compilar.
 - `Inicio.module.css`: `.btnCerrarModal` y `.btnGuardarCambiarMedium`.
 
-### 3. Texto beige sobre blanco
+### 4. Teclado en iPhone (opcional)
 
-- `CrearPosteoModal.tsx:347`, `EditarPosteoModal.tsx:522`, `.btn_seguir_usuario` de `perfil.module.css` y `.cameraBtn`.
+- En Safari, el teclado tapa un poco los botones de `EditarPosteoModal`; se llega con scroll. Se arreglaría con `visualViewport`.
 
 ### 5. Consistencia menor
 
@@ -51,4 +47,4 @@ En producción (`e940a81`) y revisado en un iPhone el 2026-12-09.
 
 ## Orden sugerido
 
-3, 1, 5 y 2. Revisar cada pantalla en móvil después de cambiarla.
+5 y 2; 4 es opcional. Revisar cada pantalla en móvil después de cambiarla.

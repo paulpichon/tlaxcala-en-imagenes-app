@@ -10,7 +10,7 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## 2026-12-09 · Estándar de diseño y colores en iPhone
 
-Desplegado a producción en dos partes: `e940a81`, revisado en un iPhone, y los botones de acceso (`db578b5`). Queda código anterior por migrar; plan: `reports/plans/2026-12-09-plan-migracion-estandar-diseno.md`.
+Desplegado a producción en tres partes: `e940a81`, los botones de acceso (`db578b5`) y los ajustes para iPhone (`90b77e6`). Queda código anterior por migrar; plan: `reports/plans/2026-12-09-plan-migracion-estandar-diseno.md`.
 
 ### Añadido
 
@@ -30,6 +30,7 @@ Desplegado a producción en dos partes: `e940a81`, revisado en un iPhone, y los 
 
 - **Opciones en azul en iPhone** (`d3b96a5`): en el menú de una publicación, «Añadir a favoritos», «Cerrar» y otras opciones salían de un color distinto al resto.
 - **Bootstrap se cargaba dos veces** (`e940a81`) en el login y en las pantallas con sesión, y anulaba estilos propios de la app.
+- **Ajustes para iPhone** (`90b77e6`): campos de comentario a 16 px para que Safari no acerque la pantalla; el menú inferior ya no tapa el final de configuración, editar perfil y preguntas frecuentes; la ventana de editar publicación descuenta la barra de Safari.
 
 ## 2026-12-04 · Usuarios Fundadores: progreso e insignia
 

@@ -287,7 +287,6 @@ export default function Contacto() {
                     <strong>Correo electrónico:</strong>{" "}
                     <a 
                       href={`mailto:${process.env.CORREO_CONTACTO}`}
-                      className="text-primary"
                       aria-label="Enviar correo a TlaxApp"
                     >
                       {process.env.CORREO_CONTACTO}
@@ -327,7 +326,7 @@ export default function Contacto() {
                     (conforme a la Ley Federal de Protección de Datos Personales)
                   </li>
                 </ul>
-                <p className="alert alert-info" role="alert">
+                <p className="alert alert-tlx" role="alert">
                   💡 <strong>Tip:</strong> Para agilizar tu solicitud, incluye
                   todos los detalles relevantes en tu primer mensaje (capturas de
                   pantalla, descripción del problema, pasos para reproducirlo,
@@ -359,7 +358,7 @@ export default function Contacto() {
                   y profesionalismo. Nos reservamos el derecho de no responder a
                   solicitudes que no cumplan con estas condiciones o que violen
                   nuestros{" "}
-                  <Link href="/legal/terminos-y-condiciones" className="text-primary">
+                  <Link href="/legal/terminos-y-condiciones">
                     Términos y Condiciones
                   </Link>
                   .
@@ -370,7 +369,7 @@ export default function Contacto() {
                 <p>
                   Antes de contactarnos, te recomendamos revisar nuestra sección
                   de{" "}
-                  <Link href="/legal/preguntas-frecuentes" className="text-primary">
+                  <Link href="/legal/preguntas-frecuentes">
                     Preguntas Frecuentes (FAQ)
                   </Link>{" "}
                   donde podrás encontrar respuestas a las dudas más comunes sobre:
@@ -398,7 +397,7 @@ export default function Contacto() {
                 <p>
                   Al contactarnos, aceptas que procesemos la información que nos
                   proporciones de acuerdo con nuestra{" "}
-                  <Link href="/legal/politica-de-privacidad" className="text-primary">
+                  <Link href="/legal/politica-de-privacidad">
                     Política de Privacidad
                   </Link>
                   . Tus datos personales serán utilizados exclusivamente para

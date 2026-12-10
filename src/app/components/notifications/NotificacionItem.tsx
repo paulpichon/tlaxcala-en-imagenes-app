@@ -17,7 +17,7 @@ const ICONOS_SISTEMA: Partial<Record<Notificacion["tipo"], { Icono: IconType; co
   posteo_eliminado_moderacion: { Icono: FiShield, color: "#856404" },
   reporte_resuelto: { Icono: FiFlag, color: "#856404" },
   reporte_descartado: { Icono: FiFlag, color: "#856404" },
-  seguridad: { Icono: FiLock, color: "#0d6efd" },
+  seguridad: { Icono: FiLock, color: "var(--tlx-cafe-enlace)" },
   sistema: { Icono: FiBell, color: "#6c757d" },
 };
 

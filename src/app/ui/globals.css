@@ -37,6 +37,11 @@
   --tlx-radio: 8px;
   --tlx-radio-tarjeta: 12px;
   --tlx-radio-pildora: 999px;
+  /* Enlaces de Bootstrap en café en lugar de azul (RGB de --tlx-cafe-enlace) */
+  --bs-link-color: #6B4A12;
+  --bs-link-color-rgb: 107, 74, 18;
+  --bs-link-hover-color: #3D2A08;
+  --bs-link-hover-color-rgb: 61, 42, 8;
 }
 /*body*/
 body{
@@ -69,6 +74,23 @@ button {
 .btn-tlx:not(.btn-sm) {
   --bs-btn-padding-y: 9px;
   --bs-btn-padding-x: 20px;
+}
+/* Borde de la opción seleccionada: className="border border-tlx" */
+.border-tlx {
+  border-color: var(--tlx-beige) !important;
+}
+/* Recuadro informativo: className="alert alert-tlx" */
+.alert-tlx {
+  --bs-alert-bg: var(--tlx-beige-suave);
+  --bs-alert-border-color: var(--tlx-beige);
+  --bs-alert-color: var(--tlx-cafe);
+}
+/* Campos enfocados en beige en lugar del azul de Bootstrap */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--tlx-beige);
+  box-shadow: 0 0 0 0.25rem rgba(235, 202, 154, 0.35);
 }
 /*
   HEADER PRINCIPAL
@@ -211,7 +233,7 @@ a.postear {
   LINK ACTIVO PARA EL DROPDOWN
 */
 .linkActivoDropdown {
-  color: #EBCA9A!important;
+  color: var(--tlx-cafe-enlace)!important;
 }
 /* 
   FIN LINK ACTIVO PARA EL DROPDOWN

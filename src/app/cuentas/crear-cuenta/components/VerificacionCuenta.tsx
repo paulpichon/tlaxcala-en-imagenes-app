@@ -223,7 +223,6 @@ export default function VerificacionCuenta({ token }: { token: string }) {
               ¿Necesitas un nuevo enlace?{" "}
               <Link
                 href="/contacto"
-                className="text-primary"
                 aria-label="Contactar a soporte"
               >
                 Contacta a soporte
@@ -260,7 +259,7 @@ export default function VerificacionCuenta({ token }: { token: string }) {
 
           <p className="text-muted small mt-3">
             Si el problema persiste,{" "}
-            <Link href="/contacto" className="text-primary">
+            <Link href="/contacto">
               contacta a soporte
             </Link>
           </p>

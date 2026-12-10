@@ -219,7 +219,7 @@ export default function QueEsTlaxApp() {
                   primeros.
                 </p>
                 <p>
-                  <Link href="/" className="text-primary">
+                  <Link href="/">
                     Registrarse para el acceso anticipado
                   </Link>
                 </p>

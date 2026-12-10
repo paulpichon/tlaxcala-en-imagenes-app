@@ -48,9 +48,9 @@ button.btn_base_usuario {
 }
 /* boton seguir usuario */
 button.btn_seguir_usuario {
-    color: #EBCA9A;
+    color: var(--tlx-cafe-enlace);
     /* margin-top: 10px; */
-    border: 1px solid #EBCA9A;
+    border: 1px solid var(--tlx-beige);
     
 }
 button.btn_dejarSeguir_usuario {

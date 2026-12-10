@@ -10,14 +10,14 @@
 .sendBtn {
   background: none;
   border: none;
-  color: #EBCA9A;
+  color: var(--tlx-cafe-enlace);
   cursor: pointer;
   padding: 8px 12px;
   transition: color 0.2s;
 }
 
 .sendBtn:hover {
-  color: #d4b68b;
+  color: var(--tlx-cafe);
 }
 
 .sendBtn:disabled {

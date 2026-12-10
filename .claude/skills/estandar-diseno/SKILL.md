@@ -18,7 +18,7 @@ Objetivo: que lo nuevo parezca hecho por la misma persona que hizo el resto de l
 4. No agregues librerías de UI, iconos, fuentes ni CSS.
 5. No importes el CSS de Bootstrap: ya está en `layout.tsx`. Un segundo import se carga después de `globals.css` y anula sus estilos (dejó `btn-tlx` sin fondo y quitó Open Sans).
 
-Parte del código antiguo no cumple este estándar (enlaces azules, texto beige sobre blanco). **Si el código vecino contradice esta guía, manda la guía.** No migres código ajeno a la tarea: está listado en `reports/plans/2026-12-09-plan-migracion-estandar-diseno.md`.
+Parte del código antiguo no cumple este estándar (colores hex sueltos, tamaños fuera de la escala). **Si el código vecino contradice esta guía, manda la guía.** No migres código ajeno a la tarea: está listado en `reports/plans/2026-12-09-plan-migracion-estandar-diseno.md`.
 
 ## Colores
 
@@ -38,7 +38,7 @@ Las variables viven en `:root` de `src/app/ui/globals.css`, que es la fuente de 
 | Confirmación | `--tlx-exito` |
 | Advertencia (siempre los tres juntos) | `--tlx-aviso-fondo`, `--tlx-aviso-borde`, `--tlx-aviso-texto` |
 
-- **Sin azul** en la interfaz: nada de `btn-primary`, `btn-outline-primary`, `text-primary`, `bg-primary` ni enlaces con el color por defecto de Bootstrap.
+- **Sin azul** en la interfaz: nada de `btn-primary`, `btn-outline-primary`, `text-primary`, `bg-primary` ni `border-primary`. Los enlaces y el foco de los campos ya salen en café y beige desde `globals.css`: no les pongas clase de color. Para marcar una opción seleccionada usa `border border-tlx`; para un recuadro informativo, `alert alert-tlx` (no `alert-info`).
 - **Nunca texto blanco sobre beige** ni texto beige sobre blanco: casi no se leen (contraste 1.6:1). El beige sobre blanco solo vale para bordes e iconos que acompañan a un texto.
 - Solo hay tema claro. No agregues `prefers-color-scheme` ni `data-bs-theme`.
 - ¿Ninguna variable sirve? No inventes un color: propón la variable nueva y espera la aprobación de la persona.
@@ -76,7 +76,7 @@ Las opciones de una misma lista o menú comparten color, tamaño y separador, se
 
 - Solo Feather: `react-icons/fi`. No uses otras familias, Bootstrap Icons ni emojis o caracteres (`✕`, `▼`) como iconos de interfaz: usa `FiX`, `FiChevronDown`.
 - Tamaños: 14 junto a texto pequeño, 18 por defecto, 20 en acciones, 40 en estados vacíos o bloqueados.
-- El icono hereda el color del texto, salvo que sea decorativo (`--tlx-beige`).
+- El icono hereda el color del texto, salvo que sea decorativo (`--tlx-beige`). Si es la única pista de una acción (enviar, emoji), va en `--tlx-cafe-enlace`. El menú principal es la excepción: beige por marca.
 
 ## Forma y espacio
 

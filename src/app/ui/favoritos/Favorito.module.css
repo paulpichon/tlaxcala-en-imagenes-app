@@ -6,17 +6,17 @@ Favoritos
 /* Boton para cargare mas favoritos */
 .btnCargarMas {
   cursor: pointer;
-  background-color: #FFFFFF;
-  color: #EBCA9A;
+  background-color: var(--tlx-fondo);
+  color: var(--tlx-cafe-enlace);
   transform: .3s ease-in-out;
-  border: 1PX SOLID #EBCA9A;
+  border: 1px solid var(--tlx-beige);
   display: inline-block;
   width: 100px;
   height: 38px;
   border-radius: 5px;
 }
 .btnCargarMas:hover {
-  color: #D4B68B;
+  background-color: var(--tlx-beige-suave);
 }
 
 /*X-Small devices (portrait phones, less than 576px)

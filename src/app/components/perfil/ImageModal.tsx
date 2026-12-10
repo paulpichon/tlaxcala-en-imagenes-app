@@ -372,7 +372,7 @@ const ImageModal: React.FC<PropsImageModal> = ({
                       type="button"
                       onClick={() => setShowEmojiPicker((v) => !v)}
                       className="btn btn-sm"
-                      style={{ background: "none", border: "none", color: "#EBCA9A" }}
+                      style={{ background: "none", border: "none", color: "var(--tlx-cafe-enlace)" }}
                       aria-label="Abrir selector de emojis"
                     >
                       <FiSmile size={18} />
@@ -381,7 +381,7 @@ const ImageModal: React.FC<PropsImageModal> = ({
                       onClick={handleEnviarComentario}
                       disabled={sendingComentario || !comentarioTexto.trim()}
                       className="btn btn-sm"
-                      style={{ background: "none", border: "none", color: "#EBCA9A" }}
+                      style={{ background: "none", border: "none", color: "var(--tlx-cafe-enlace)" }}
                     >
                       {sendingComentario ? (
                         <span className="spinner-border spinner-border-sm" role="status" />
@@ -522,7 +522,7 @@ const ImageModal: React.FC<PropsImageModal> = ({
                         type="button"
                         onClick={() => setShowEmojiPicker((v) => !v)}
                         className="btn btn-sm"
-                        style={{ background: "none", border: "none", color: "#EBCA9A" }}
+                        style={{ background: "none", border: "none", color: "var(--tlx-cafe-enlace)" }}
                         aria-label="Abrir selector de emojis"
                       >
                         <FiSmile size={18} />
@@ -531,7 +531,7 @@ const ImageModal: React.FC<PropsImageModal> = ({
                         onClick={handleEnviarComentario}
                         disabled={sendingComentario || !comentarioTexto.trim()}
                         className="btn btn-sm"
-                        style={{ background: "none", border: "none", color: "#EBCA9A" }}
+                        style={{ background: "none", border: "none", color: "var(--tlx-cafe-enlace)" }}
                       >
                         {sendingComentario ? (
                           <span className="spinner-border spinner-border-sm" role="status" />
