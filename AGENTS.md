@@ -214,6 +214,19 @@ Plan: `reports/plans/2026-11-30-plan-usuarios-fundadores-backend.md`. Contrato: 
   - El dibujo está dos veces: `SelloFundador` (SVG en línea) y `public/assets/insignias/insignia-fundador.svg`. Si cambia uno, cambiar el otro.
 - **Beneficios:** los que lista `ModalQueEsFundador` son una promesa pública. No cambiarlos sin aprobación humana.
 
+## Seguir y «A quién seguir»
+
+Plan: `reports/plans/2026-12-10-plan-feed-siguiendo.md`.
+
+- **`FollowContext` es la fuente de verdad durante la sesión:** `isFollowingMap` manda sobre el `isFollowing` que trajo cada endpoint, así que al seguir a alguien cambian todos sus botones a la vez.
+  - `toggleFollow` devuelve `true` solo si el backend guardó el cambio. Si falla, el propio provider muestra el aviso: no repetirlo en los componentes.
+  - El mapa se limpia al cambiar `user.uid`. No quitarlo: el provider vive en el layout raíz y sin eso otra cuenta en la misma pestaña heredaría a quién seguía la anterior.
+- **`FollowButton`:** la variante `compacto` («Seguir» / «Siguiendo») es para el feed y las sugerencias; pasarle `nombreUsuario` para el `aria-label`. Perfiles, modales y menús usan la normal.
+- **`PosteoCard`:** muestra «Seguir» si no se seguía al autor al cargar (tras tocarlo queda «Siguiendo») o si se dejó de seguir en esta sesión. Nunca en posteos propios ni sin sesión.
+- **`SugerenciasSeguir`:** va en `/inicio` después del tercer posteo (o al final si hay menos), con `GET /api/followers/sugerencias`.
+  - Es contenido secundario: si carga, falla o llega vacío, no muestra nada.
+  - Se pide una sola vez al montar, para que las tarjetas no cambien de lugar al seguir a alguien.
+
 ## Error Handling
 
 - **All API calls must go through `src/lib/apiClient.ts`** (`apiGet`, `apiPost`, `apiPut`, `apiPatch`, `apiDelete`). Raw `fetch` is only allowed inside `fetchWithAuth`.

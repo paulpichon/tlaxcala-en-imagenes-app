@@ -8,6 +8,20 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## 2026-12-10 · «Seguir» a la vista y «A quién seguir»
+
+Facilita descubrir cuentas, paso previo al feed «Siguiendo» (`ca3f604`). **Pendiente:** desplegar, siempre después del backend (`acaa7ae`), y probar en un iPhone. Plan: `reports/plans/2026-12-10-plan-feed-siguiendo.md`.
+
+### Añadido
+
+- **Botón «Seguir» en cada publicación** del feed y del detalle, si aún no sigues al autor. Antes solo estaba en el menú de opciones.
+- **Bloque «A quién seguir»** en `/inicio`, después del tercer posteo y en todos los tamaños de pantalla.
+
+### Corregido
+
+- **Error al seguir sin aviso:** si el cambio no se guardaba, la app no decía nada. Ahora muestra un mensaje.
+- **Cambio de cuenta sin recargar:** la cuenta nueva veía como seguidas a las personas que siguió la anterior.
+
 ## 2026-12-09 · Estándar de diseño y colores en iPhone
 
 Desplegado a producción en siete partes: `e940a81`, los botones de acceso (`db578b5`), los ajustes para iPhone (`90b77e6`), los azules restantes (`c55a3d5`), la limpieza interna (`2479364`), las pantallas de cuentas (`5e7f72f`, con `ad1d9bf`) y, el 2026-12-10, contacto y las páginas legales (`33ce61d`). Quedan decisiones menores de diseño; plan: `reports/plans/2026-12-09-plan-migracion-estandar-diseno.md`.
