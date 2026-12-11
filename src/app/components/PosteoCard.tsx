@@ -19,6 +19,8 @@ import ComentariosModal from "./ComentariosModal";
 import ComentariosSection from "./posteo/ComentariosSection";
 import TextoConEnlaces from "./TextoConEnlaces";
 import InsigniaFundadorUsuario from "./fundadores/InsigniaFundadorUsuario";
+import FollowButton from "./FollowButton";
+import { useFollow } from "@/context/FollowContext";
 
 
 
@@ -35,6 +37,16 @@ export default function PosteoCard({ post, isDetail = false, showUserUrl = false
   const [showComments, setShowComments] = useState(false);
 
   const isPublicView = !user;
+
+  // «Seguir» a la vista solo si no se seguía al autor al cargar (tras tocarlo queda
+  // «Siguiendo») o si se dejó de seguir en esta sesión. Para dejar de seguir a los
+  // demás está el menú de opciones.
+  const { isFollowingMap } = useFollow();
+  const autorId = posteoActual._idUsuario._id;
+  const mostrarSeguir =
+    !isPublicView &&
+    user.uid !== autorId &&
+    (!posteoActual.isFollowing || isFollowingMap[autorId] === false);
 
   const openLikesModal = async () => {
     if (!user) return;
@@ -113,6 +125,7 @@ export default function PosteoCard({ post, isDetail = false, showUserUrl = false
         {/* Header */}
         <div className="card-header bg-light d-flex align-items-center border-0">
           <Link 
+            className="flex-shrink-0"
             href={`/${posteoActual._idUsuario.url}`}
             aria-label={`Perfil de ${posteoActual._idUsuario.url}`}
             >
@@ -126,7 +139,7 @@ export default function PosteoCard({ post, isDetail = false, showUserUrl = false
             />
           </Link>
 
-          <div className="d-flex flex-column">
+          <div className="d-flex flex-column me-2" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
           <div className="d-flex align-items-center gap-1">
             <Link
               className="text-dark text-decoration-none fw-bold"
@@ -159,10 +172,20 @@ export default function PosteoCard({ post, isDetail = false, showUserUrl = false
         </div>
 
 
+          {mostrarSeguir && (
+            <FollowButton
+              userId={autorId}
+              initialFollowing={posteoActual.isFollowing ?? false}
+              nombreUsuario={posteoActual._idUsuario.url}
+              className="ms-auto"
+              compacto
+            />
+          )}
+
           <button
             type="button"
-            className="btn btn-sm ms-auto"
-            aria-label="Options"
+            className={`btn btn-sm flex-shrink-0 ${mostrarSeguir ? "" : "ms-auto"}`}
+            aria-label="Opciones de la publicación"
             onClick={openOptions}
           >
             <FiMoreHorizontal size={18} />

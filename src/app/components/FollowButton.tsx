@@ -11,6 +11,8 @@ const FollowButton: React.FC<FollowButtonProps> = ({
   initialFollowing,
   className = "",
   onToggle,   // ✅ ahora se recibe
+  compacto = false,
+  nombreUsuario,
 }) => {
   const { isFollowingMap, loadingMap, toggleFollow } = useFollow();
 
@@ -21,11 +23,26 @@ const FollowButton: React.FC<FollowButtonProps> = ({
   const handleClick = async () => {
     const newState = !isFollowing;
 
-    await toggleFollow(userId, isFollowing);    
+    const guardado = await toggleFollow(userId, isFollowing);
 
-    // ✅ notifica al padre si lo envió
-    if (onToggle) onToggle(newState);
+    // ✅ notifica al padre si lo envió (solo si el backend guardó el cambio)
+    if (guardado) onToggle?.(newState);
   };
+
+  if (compacto) {
+    const accion = isFollowing ? "Dejar de seguir" : "Seguir";
+    return (
+      <button
+        type="button"
+        disabled={loading}
+        className={`${perfil.btn_seguir_compacto} ${isFollowing ? perfil.btn_siguiendo_compacto : ""} ${className}`}
+        onClick={handleClick}
+        aria-label={nombreUsuario ? `${accion} a @${nombreUsuario}` : accion}
+      >
+        {loading ? <Spinner size="16px" /> : isFollowing ? "Siguiendo" : "Seguir"}
+      </button>
+    );
+  }
 
   // Combina clase base con color según isFollowing
   const buttonClass = `${className} ${

@@ -300,6 +300,18 @@ export interface FollowButtonProps {
   initialFollowing: boolean;
   className?: string; // solo estilos base, no color
   onToggle?: (newState: boolean) => void;
+  compacto?: boolean; // píldora pequeña («Seguir» / «Siguiendo») para el feed y las sugerencias
+  nombreUsuario?: string; // url del usuario, para el aria-label de la variante compacta
+}
+// Cuenta sugerida (GET /api/followers/sugerencias)
+export interface SugerenciaSeguir {
+  _id: string;
+  nombre_completo: { nombre: string; apellido: string };
+  imagen_perfil?: { public_id?: string };
+  url: string;
+  teSigue: boolean;
+  enComun: number; // cuántas cuentas que sigo siguen a esta
+  isFollowing: boolean;
 }
 // Interface para todo lo que tenga que ver con publicaciones de usuario props 
 export interface PublicacionesUsuarioProps {

@@ -1,0 +1,43 @@
+/* «A quién seguir» dentro del feed */
+
+.seccion {
+  border: 1px solid var(--tlx-beige);
+  border-radius: var(--tlx-radio-tarjeta);
+  background-color: var(--tlx-beige-suave);
+}
+
+.titulo {
+  font-size: var(--tlx-letra-md);
+  font-weight: 600;
+}
+
+.lista {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1rem;
+}
+
+.tarjeta {
+  flex: 0 0 160px;
+  min-width: 0; /* sin esto, un nombre largo ensancha la tarjeta en lugar de recortarse */
+  scroll-snap-align: start;
+  border: 1px solid var(--tlx-borde);
+  border-radius: var(--tlx-radio-tarjeta);
+  background-color: var(--tlx-fondo);
+}
+
+.nombre {
+  font-size: var(--tlx-letra-sm);
+  font-weight: 600;
+}
+
+/* Como máximo dos líneas: las tarjetas conservan la misma altura */
+.motivo {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: var(--tlx-letra-xs);
+  color: var(--tlx-texto-secundario);
+}

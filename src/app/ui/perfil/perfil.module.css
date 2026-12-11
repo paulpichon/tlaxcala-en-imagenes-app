@@ -20,6 +20,39 @@ button.btn_dejarSeguir_usuario {
     border: 1px solid red;
     /* transition: all 0.3s ease;    */
 }
+/* Variante compacta de FollowButton (feed y sugerencias) */
+.btn_seguir_compacto {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 92px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--tlx-beige);
+    border-radius: var(--tlx-radio-pildora);
+    background-color: var(--tlx-fondo);
+    color: var(--tlx-cafe-enlace);
+    font-size: var(--tlx-letra-sm);
+    font-weight: 600;
+    line-height: 1;
+}
+/* Área táctil de 44 px sin agrandar el botón */
+.btn_seguir_compacto::after {
+    content: "";
+    position: absolute;
+    inset: -7px 0;
+}
+.btn_siguiendo_compacto {
+    border-color: var(--tlx-borde);
+    color: var(--tlx-texto-secundario);
+}
+@media (hover: hover) {
+    .btn_seguir_compacto:hover {
+        background-color: var(--tlx-beige-suave);
+    }
+}
 /* button.btn_dejarSeguir_usuario:hover {
     background-color: red;
     color: white;   

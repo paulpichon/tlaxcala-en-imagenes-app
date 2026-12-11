@@ -1,13 +1,17 @@
 'use client';
 
-import { useState, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
 import { useInfinitePosts } from "@/app/hooks/useInfinitePosts";
 import { FiInbox } from "react-icons/fi";
 import Spinner from "../spinner";
 import PosteoCard from "../PosteoCard";
+import SugerenciasSeguir from "./SugerenciasSeguir";
 import ToastGlobal from "../ToastGlobal";
 import { Posteo } from "@/types/types";
 import { MENSAJE_REPORTE_EXITOSO } from "@/lib/validaciones";
+
+// «A quién seguir» va después de este número de posteos (o al final si hay menos)
+const POSTEOS_ANTES_DE_SUGERENCIAS = 3;
 
 export default function PublicacionUsuario() {
   const {
@@ -71,6 +75,8 @@ export default function PublicacionUsuario() {
     );
   }
 
+  const indiceSugerencias = Math.min(POSTEOS_ANTES_DE_SUGERENCIAS, posts.length) - 1;
+
   return (
     <>
       {error && (
@@ -85,14 +91,16 @@ export default function PublicacionUsuario() {
           </button>
         </div>
       )}
-      {posts.map((post) => (
-        <PosteoCard
-          key={post._id}
-          post={post}
-          onPostUpdated={handlePostUpdated}
-          onPostDeleted={handlePostDeleted}
-          onPostReported={handlePostReported}
-        />
+      {posts.map((post, indice) => (
+        <Fragment key={post._id}>
+          <PosteoCard
+            post={post}
+            onPostUpdated={handlePostUpdated}
+            onPostDeleted={handlePostDeleted}
+            onPostReported={handlePostReported}
+          />
+          {indice === indiceSugerencias && <SugerenciasSeguir />}
+        </Fragment>
       ))}
       <div ref={observerRef} />
       {loading && !finished && <div className="d-flex justify-content-center align-items-center mb-5 pb-5"><Spinner /></div>}
