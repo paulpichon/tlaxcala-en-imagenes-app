@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { useAuth } from '@/context/AuthContext';
 import { obtenerImagenPerfilUsuario } from '@/lib/cloudinary/obtenerImagenPerfilUsuario';
 import { Municipio, UsuarioLogueado, ApiResponse } from '@/types/types';
-import { apiGet, apiPut, getUserMessage, isApiError, getApiErrorMessage } from '@/lib/apiClient';
+import { apiGet, apiPut, getUserMessage, isApiError, getApiErrorMessage, ApiErrorCode } from '@/lib/apiClient';
 import { validarNombre, REGEX_NOMBRE } from '@/lib/validaciones';
 
 export const perfilSchema = z.object({
@@ -118,35 +118,17 @@ export function useEditarPerfil() {
     setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
-  // 💾 Guardar perfil con retry para conflictos de URL
-  const actualizarPerfilConRetry = async (
-    body: Record<string, unknown>,
-    intentosMax = 2
-  ): Promise<ApiResponse<{ usuario: UsuarioLogueado }>> => {
-    for (let i = 0; i <= intentosMax; i++) {
-      try {
-        return await apiPut<ApiResponse<{ usuario: UsuarioLogueado }>>(
-          fetchWithAuth,
-          '/api/usuarios/update',
-          body
-        );
-      } catch (err) {
-        if (
-          isApiError(err) &&
-          err.data?.code === 'CONFLICT' &&
-          err.data?.errors?.some(
-            (e: { field: string }) => e.field === 'url'
-          ) &&
-          i < intentosMax
-        ) {
-          await new Promise((r) => setTimeout(r, 300 * (i + 1)));
-          continue;
-        }
-        throw err;
-      }
-    }
-    throw new Error('CONFLICT no resuelto tras reintentos');
-  };
+  // 💾 Guardar perfil
+  // El backend nunca responde 409 en este endpoint: si la `url` regenerada
+  // colisiona, reintenta internamente 3 veces y termina en 500 `INTERNAL_ERROR`
+  // (`docs/api/usuarios.md` § PUT /api/usuarios/update). No hay nada que
+  // reintentar desde el cliente.
+  const actualizarPerfil = (body: Record<string, unknown>) =>
+    apiPut<ApiResponse<{ usuario: UsuarioLogueado }>>(
+      fetchWithAuth,
+      '/api/usuarios/update',
+      body
+    );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -170,7 +152,7 @@ export function useEditarPerfil() {
         fecha_nacimiento: formData.fecha_nacimiento || null,
       };
 
-      const data = await actualizarPerfilConRetry(body);
+      const data = await actualizarPerfil(body);
 
       const nuevaUrl = data.data.usuario.url;
       const urlAnterior = formData.url;
@@ -203,16 +185,11 @@ export function useEditarPerfil() {
         error.issues.forEach((err) => (fieldErrors[err.path[0] as string] = err.message));
         setErrors(fieldErrors);
         setToast({ message: 'Por favor corrige los campos en rojo', type: 'danger' });
-      } else if (isApiError(error) && error.data?.code === 'RATE_LIMIT_EXCEEDED') {
+      } else if (isApiError(error) && error.data?.code === ApiErrorCode.RATE_LIMIT_EXCEEDED) {
         const segundos = (error.data.retry_after as number) || 2592000;
         const dias = Math.ceil(segundos / 86400);
         setToast({
           message: `Solo puedes cambiar tu nombre cada 30 días. Vuelve a intentarlo en ${dias} día(s).`,
-          type: 'danger',
-        });
-      } else if (isApiError(error) && error.data?.code === 'CONFLICT') {
-        setToast({
-          message: 'Conflicto al actualizar. Intenta de nuevo en unos segundos.',
           type: 'danger',
         });
       } else {

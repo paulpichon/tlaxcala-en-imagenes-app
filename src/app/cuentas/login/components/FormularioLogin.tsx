@@ -68,10 +68,12 @@ export default function FormularioLogin() {
             setServerError(getUserMessage(error, 'registro'));
           } else if (code === ApiErrorCode.UNAUTHORIZED) {
             setServerError('Correo o contraseña incorrectos.');
-          } else if (code === ApiErrorCode.FORBIDDEN && error.data.detail === 'Cuenta no verificada') {
-            setServerError('La cuenta no ha sido verificada, revisa tu correo.');
-          } else if (code === ApiErrorCode.FORBIDDEN && error.data.detail === 'Cuenta no activada') {
-            setServerError('Esta cuenta no está disponible. Contacta a soporte para más información.');
+          } else if (code === ApiErrorCode.FORBIDDEN) {
+            // Los dos 403 del login («Cuenta no verificada» y «Cuenta no activada»)
+            // comparten el code `FORBIDDEN`; no se distinguen por `detail`.
+            setServerError(
+              'No puedes iniciar sesión con esta cuenta. Si acabas de registrarte, revisa tu correo para verificarla; si el problema continúa, contacta a soporte.'
+            );
           } else {
             setServerError(getUserMessage(error, 'registro'));
           }

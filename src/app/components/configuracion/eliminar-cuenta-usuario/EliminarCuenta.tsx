@@ -8,7 +8,6 @@ import {
   apiDelete,
   isApiError,
   isApiErrorCode,
-  isForbidden,
   isRateLimit,
   isValidationFailed,
   getValidationErrors,
@@ -71,8 +70,17 @@ export default function EliminarCuenta() {
             ? "Demasiados intentos con contraseña incorrecta. Espera unos minutos e intenta de nuevo."
             : getUserMessage(error, 'eliminar_cuenta')
         );
-      } else if (isForbidden(error)) {
-        setMensaje("Tu sesión ya no es válida. Inicia sesión de nuevo para eliminar tu cuenta.");
+      } else if (isApiErrorCode(error, ApiErrorCode.ACCOUNT_RESTRICTED)) {
+        // El único 403 «de sesión» aquí es la cuenta restringida (estatus 2 o 3);
+        // no significa que la sesión haya dejado de ser válida.
+        setMensaje(
+          "Tu cuenta está restringida y no puedes eliminarla por ahora. Contacta a soporte."
+        );
+      } else if (isApiErrorCode(error, ApiErrorCode.FORBIDDEN)) {
+        // 403 FORBIDDEN = cuenta no activada (verificar correo), no sesión inválida.
+        setMensaje(
+          "Tu cuenta no está activada. Verifica tu correo o contacta a soporte."
+        );
       } else {
         setMensaje(
           isApiError(error)

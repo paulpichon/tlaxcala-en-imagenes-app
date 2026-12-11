@@ -169,7 +169,7 @@ export const schemaAyudaSoporte = z.object({
   descripcion_problema_usuario: z
     .string()
     .trim()
-    .min(10, "La descripción debe tener al menos 10 caracteres.")
+    .min(15, "La descripción debe tener al menos 15 caracteres.")
     .max(1000, "La descripción no puede exceder 1000 caracteres.")
 });
 

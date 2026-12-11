@@ -163,14 +163,21 @@ export function isRateLimit(err: unknown): boolean {
 }
 
 /**
- * Código que el backend coloca en `errors[]` cuando MongoDB rechaza un
- * duplicado (E11000). **No** es un código de primer nivel: el `code` de la
- * respuesta es `CONFLICT` y el detalle del duplicado viaja anidado.
+ * Códigos que el backend coloca en `errors[]` cuando rechaza un duplicado.
+ * **No** son códigos de primer nivel: el `code` de la respuesta es `CONFLICT`
+ * y el detalle del duplicado viaja anidado.
+ *
+ * - `'DUPLICATE_KEY'`: handler global ante un `E11000` de Mongo (p. ej. `url`).
+ * - `'duplicate'`: chequeo previo de `POST /api/usuarios` para `correo`
+ *   (`helpers/validar-correo-usuario.js`, documentado en `usuarios.md`).
  */
-const CODIGO_DUPLICADO = 'DUPLICATE_KEY';
+const CODIGOS_DUPLICADO: ReadonlySet<string> = new Set([
+  'DUPLICATE_KEY',
+  'duplicate',
+]);
 
 /**
- * Detecta un duplicado real (`409 CONFLICT` + `errors[].code === 'DUPLICATE_KEY'`).
+ * Detecta un duplicado real (`409 CONFLICT` + `errors[].code` de duplicado).
  *
  * No basta con mirar `code === 'CONFLICT'`: el backend usa ese status para
  * otros conflictos, y asumir "correo duplicado" mostraría un mensaje falso.
@@ -183,7 +190,7 @@ export function isDuplicateKey(err: unknown, field?: string): boolean {
   if (!Array.isArray(errors)) return false;
   return errors.some(
     (e) =>
-      e?.code === CODIGO_DUPLICADO &&
+      CODIGOS_DUPLICADO.has(e?.code) &&
       (field === undefined || e.field === field)
   );
 }
