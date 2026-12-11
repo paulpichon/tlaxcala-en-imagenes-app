@@ -10,7 +10,7 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## 2026-12-09 · Estándar de diseño y colores en iPhone
 
-Desplegado a producción en seis partes: `e940a81`, los botones de acceso (`db578b5`), los ajustes para iPhone (`90b77e6`), los azules restantes (`c55a3d5`), la limpieza interna (`2479364`) y las pantallas de cuentas (`5e7f72f`, con `ad1d9bf`). Quedan decisiones menores de diseño; plan: `reports/plans/2026-12-09-plan-migracion-estandar-diseno.md`.
+Desplegado a producción en siete partes: `e940a81`, los botones de acceso (`db578b5`), los ajustes para iPhone (`90b77e6`), los azules restantes (`c55a3d5`), la limpieza interna (`2479364`), las pantallas de cuentas (`5e7f72f`, con `ad1d9bf`) y, el 2026-12-10, contacto y las páginas legales (`33ce61d`). Quedan decisiones menores de diseño; plan: `reports/plans/2026-12-09-plan-migracion-estandar-diseno.md`.
 
 ### Añadido
 
@@ -32,6 +32,7 @@ Desplegado a producción en seis partes: `e940a81`, los botones de acceso (`db57
 - **Limpieza interna** (`2479364`): se eliminan los estilos sin uso y los colores repetidos pasan a variables `--tlx-*`, sin cambio visual.
 - **Pantallas de cuentas** (`5e7f72f`): mismos colores y tamaños en iniciar sesión, crear cuenta, verificación y recuperar contraseña. Los títulos miden igual en todas, los enlaces van en café y los emojis pasan a iconos.
 - La flecha de «Volver» es un icono en las pantallas de cuentas, las legales, contacto y «¿Qué es TlaxApp?» (`5e7f72f`).
+- **Contacto y páginas legales** (`33ce61d`): contacto, privacidad, términos, preguntas frecuentes y «¿Qué es TlaxApp?» usan los colores y tamaños del estándar, con el texto a 16 px. Los emojis de los avisos de contacto y privacidad, y el del inicio sin publicaciones, pasan a iconos.
 - **League Gothic retirada** (`ad1d9bf`): ningún texto la usaba y la app la seguía cargando.
 
 ### Corregido
@@ -40,6 +41,7 @@ Desplegado a producción en seis partes: `e940a81`, los botones de acceso (`db57
 - **Bootstrap se cargaba dos veces** (`e940a81`) en el login y en las pantallas con sesión, y anulaba estilos propios de la app.
 - **Ajustes para iPhone** (`90b77e6`): campos de comentario a 16 px para que Safari no acerque la pantalla; el menú inferior ya no tapa el final de configuración, editar perfil y preguntas frecuentes; la ventana de editar publicación descuenta la barra de Safari.
 - **Letra de los campos en iPad** (`5e7f72f`): los de crear cuenta bajaban de 16 px en horizontal, lo que puede provocar el zoom de Safari.
+- **Subtítulos de términos y condiciones** (`33ce61d`): algunos se veían más grandes que el título de su sección.
 
 ## 2026-12-04 · Usuarios Fundadores: progreso e insignia
 
