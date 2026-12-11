@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useInfinitePosts } from "@/app/hooks/useInfinitePosts";
+import { FiInbox } from "react-icons/fi";
 import Spinner from "../spinner";
 import PosteoCard from "../PosteoCard";
 import ToastGlobal from "../ToastGlobal";
@@ -59,8 +60,10 @@ export default function PublicacionUsuario() {
   if (!loading && posts.length === 0 && finished) {
     return (
       <div className="text-center mt-5 p-4">
-        <div className="mb-3" style={{ fontSize: '4rem' }}>📭</div>
-        <h4 className="mb-2">No hay publicaciones para mostrar</h4>
+        <div className="mb-3" style={{ color: "var(--tlx-beige)" }}>
+          <FiInbox size={40} aria-hidden="true" />
+        </div>
+        <h4 className="mb-2" style={{ fontSize: "var(--tlx-letra-lg)", fontWeight: 600 }}>No hay publicaciones para mostrar</h4>
         <p className="text-muted">
           Las publicaciones aparecerán aquí cuando estén disponibles.
         </p>

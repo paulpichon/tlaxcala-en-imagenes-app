@@ -1,7 +1,7 @@
 /* Contenedor principal */
 .contenedor_formulario {
   background-color: var(--tlx-fondo);
-  border-radius: 16px;
+  border-radius: var(--tlx-radio-tarjeta);
   padding: 2.5rem 2.5rem;
   margin: 2rem 0;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
@@ -14,22 +14,22 @@
 }
 
 .titulo {
-  font-size: 1.8rem;
+  font-size: var(--tlx-letra-xl);
   font-weight: 700;
-  color: #111111;
+  color: var(--tlx-texto);
   margin-bottom: 0.5rem;
 }
 
 .fecha {
-  font-size: 0.9rem;
+  font-size: var(--tlx-letra-sm);
   color: var(--tlx-texto-secundario);
 }
 
 /* Contenido */
 .contenido {
-  font-size: 0.95rem;
+  font-size: var(--tlx-letra-base);
   line-height: 1.7;
-  color: #333333;
+  color: var(--tlx-texto);
 }
 
 /* Párrafos */
@@ -39,20 +39,19 @@
 
 /* Títulos de sección */
 .contenido h2 {
-  font-size: 1.2rem;
+  font-size: var(--tlx-letra-lg);
   font-weight: 700;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
-  color: #111111;
 }
 
 /* Subtítulos */
-.contenido h3 {
-  font-size: 1rem;
+.contenido h3,
+.contenido h4 {
+  font-size: var(--tlx-letra-base);
   font-weight: 600;
   margin-top: 1.2rem;
   margin-bottom: 0.5rem;
-  color: #222222;
 }
 
 /* Listas */
@@ -68,20 +67,11 @@
 /* Negritas */
 .contenido strong {
   font-weight: 600;
-  color: #000000;
 }
 
 /* Responsive */
 @media (max-width: 768px) {
   .contenedor_formulario {
     padding: 1.5rem 1.2rem;
-  }
-
-  .titulo {
-    font-size: 1.5rem;
-  }
-
-  .contenido {
-    font-size: 0.9rem;
   }
 }

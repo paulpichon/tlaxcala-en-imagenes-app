@@ -216,7 +216,7 @@ export default function FAQPublica() {
               <div className={condiciones.contenido}>
                 {faqs.map((faq, index) => (
                   <div key={index} className="mb-4">
-                    <h2 style={{ fontSize: "18px" }}>
+                    <h2>
                       {index + 1}. {faq.question}
                     </h2>
                     <p>{faq.answer}</p>

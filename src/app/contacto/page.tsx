@@ -10,7 +10,7 @@ import contacto from "@/app/ui/legal/PrivacidadTerminosCondiciones.module.css";
 import { HeaderPrincipalTei } from "@/app/components/HeaderPrincipalTei";
 import FooterMain from "@/app/components/FooterMain";
 import Link from "next/link";
-import { FiArrowLeft } from "react-icons/fi";
+import { FiAlertTriangle, FiArrowLeft, FiInfo } from "react-icons/fi";
 
 // ✅ Metadata optimizada para SEO
 // Esta página ES PÚBLICA y DEBE ser indexada
@@ -328,7 +328,8 @@ export default function Contacto() {
                   </li>
                 </ul>
                 <p className="alert alert-tlx" role="alert">
-                  💡 <strong>Tip:</strong> Para agilizar tu solicitud, incluye
+                  <FiInfo size={18} className="me-1" aria-hidden="true" />
+                  <strong>Tip:</strong> Para agilizar tu solicitud, incluye
                   todos los detalles relevantes en tu primer mensaje (capturas de
                   pantalla, descripción del problema, pasos para reproducirlo,
                   etc.).
@@ -390,7 +391,8 @@ export default function Contacto() {
                 {/* Sección: Información adicional */}
                 <h2>Información importante sobre tu solicitud</h2>
                 <div className="alert alert-warning" role="alert">
-                  <strong>⚠️ Protección de datos:</strong> Nunca te solicitaremos
+                  <FiAlertTriangle size={18} className="me-1" aria-hidden="true" />
+                  <strong>Protección de datos:</strong> Nunca te solicitaremos
                   tu contraseña por correo electrónico o cualquier otro medio. Si
                   recibes un mensaje sospechoso, repórtalo inmediatamente.
                 </div>

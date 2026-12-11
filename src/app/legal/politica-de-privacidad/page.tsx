@@ -10,7 +10,7 @@ import politica from "@/app/ui/legal/PrivacidadTerminosCondiciones.module.css";
 import { HeaderPrincipalTei } from "@/app/components/HeaderPrincipalTei";
 import FooterMain from "@/app/components/FooterMain";
 import Link from "next/link";
-import { FiArrowLeft } from "react-icons/fi";
+import { FiAlertTriangle, FiArrowLeft } from "react-icons/fi";
 
 // ✅ Metadata optimizada para SEO
 // Esta página ES PÚBLICA y DEBE ser indexada (requisito legal)
@@ -403,7 +403,8 @@ export default function PoliticaDePrivacidad() {
                   </li>
                 </ul>
                 <p className="alert alert-warning" role="alert">
-                  ⚠️ <strong>Importante:</strong> La eliminación de cuenta es
+                  <FiAlertTriangle size={18} className="me-1" aria-hidden="true" />
+                  <strong>Importante:</strong> La eliminación de cuenta es
                   irreversible. Una vez procesada, no podrás recuperar tu
                   información.
                 </p>
