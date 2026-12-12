@@ -176,3 +176,89 @@
     justify-content: center;
   }
 }
+/* Mensaje de cierre del acceso anticipado */
+
+/* Con el mensaje, el subtítulo no necesita el espacio pensado para el formulario. */
+.subtitleCierre {
+  margin-bottom: 1.25rem;
+}
+
+.cierreTitulo {
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: #2b2b2b;
+  margin-bottom: 1rem;
+}
+
+.cierreDestacado {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #2b2b2b;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.cierreTexto {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #4b4b4b;
+  margin-bottom: 0.75rem;
+}
+
+.cierreAcciones {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 1.75rem;
+}
+
+.cierreBoton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.cierreBoton:hover {
+  text-decoration: none;
+}
+
+/* Rojo más oscuro que `.button` (#ff4d4d): texto blanco con contraste 4.6:1 (WCAG AA). */
+.button.cierreBoton {
+  background: #d93636;
+  color: white;
+}
+
+.button.cierreBoton:hover {
+  background: #c62f2f;
+  color: white;
+}
+
+.cierreBotonSecundario {
+  background: transparent;
+  color: #2b2b2b;
+  border: 2px solid #2b2b2b;
+}
+
+.cierreBotonSecundario:hover {
+  background: rgba(43, 43, 43, 0.08);
+  color: #2b2b2b;
+}
+
+.cierreFirma {
+  font-size: 0.95rem;
+  color: #4b4b4b;
+  margin-top: 1.75rem;
+  margin-bottom: 0;
+}
+
+/* En móvil, con el mensaje de cierre, el logo se achica para que el texto y los botones suban. */
+@media (max-width: 767.98px) {
+  .iconoCierre {
+    width: 120px;
+    height: 120px;
+  }
+}

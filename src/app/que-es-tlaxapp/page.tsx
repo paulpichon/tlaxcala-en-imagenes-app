@@ -7,6 +7,10 @@ import contacto from "@/app/ui/legal/PrivacidadTerminosCondiciones.module.css";
 import { HeaderPrincipalTei } from "@/app/components/HeaderPrincipalTei";
 import FooterMain from "@/app/components/FooterMain";
 import Link from "next/link";
+import { accesoAnticipadoCerrado } from "@/lib/cierre-acceso-anticipado";
+
+// La sección «Acceso» cambia sola al cierre del acceso anticipado.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "¿Qué es TlaxApp?",
@@ -212,17 +216,28 @@ export default function QueEsTlaxApp() {
                 </p>
 
                 <h2>Acceso</h2>
-                <p>
-                  TlaxApp está creciendo. Actualmente funciona con{" "}
-                  <strong>acceso anticipado por invitación</strong>, con apertura
-                  progresiva al público. Únete a la lista para ser de los
-                  primeros.
-                </p>
-                <p>
-                  <Link href="/" className="text-primary">
-                    Registrarse para el acceso anticipado
-                  </Link>
-                </p>
+                {accesoAnticipadoCerrado() ? (
+                  <p>
+                    El <strong>acceso anticipado</strong> de TlaxApp ha cerrado.
+                    Gracias a todas las personas que se sumaron. Estamos
+                    preparando la apertura al público: muy pronto podrás crear
+                    tu cuenta.
+                  </p>
+                ) : (
+                  <>
+                    <p>
+                      TlaxApp está creciendo. Actualmente funciona con{" "}
+                      <strong>acceso anticipado por invitación</strong>, con apertura
+                      progresiva al público. Únete a la lista para ser de los
+                      primeros.
+                    </p>
+                    <p>
+                      <Link href="/" className="text-primary">
+                        Registrarse para el acceso anticipado
+                      </Link>
+                    </p>
+                  </>
+                )}
 
                 <h2>Únete a la comunidad</h2>
                 <p>

@@ -10,6 +10,7 @@ import condiciones from "@/app/ui/legal/PrivacidadTerminosCondiciones.module.css
 import { HeaderPrincipalTei } from "@/app/components/HeaderPrincipalTei";
 import FooterMain from "@/app/components/FooterMain";
 import Link from "next/link";
+import { accesoAnticipadoCerrado } from "@/lib/cierre-acceso-anticipado";
 
 // ===============================================
 // 🌍 Base URL
@@ -24,7 +25,10 @@ const pageUrl = `${baseUrl}/legal/preguntas-frecuentes`;
 // 📚 Lista de FAQ
 // ===============================================
 
-const faqs = [
+// Las respuestas sobre cómo crear cuenta cambian solas al cierre del acceso anticipado.
+export const dynamic = "force-dynamic";
+
+const obtenerFaqs = (cerrado: boolean) => [
   {
     question: "¿Qué es TlaxApp?",
     answer:
@@ -37,13 +41,15 @@ const faqs = [
   },
   {
     question: "¿Necesito crear una cuenta para usar TlaxApp?",
-    answer:
-      "Puedes explorar las secciones públicas. Para publicar contenido, comentar o seguir usuarios necesitas crear una cuenta, que está disponible solo por invitación durante el acceso anticipado.",
+    answer: cerrado
+      ? "Puedes explorar las secciones públicas. Para publicar contenido, comentar o seguir usuarios necesitas una cuenta. El acceso anticipado ya cerró y muy pronto TlaxApp abrirá al público."
+      : "Puedes explorar las secciones públicas. Para publicar contenido, comentar o seguir usuarios necesitas crear una cuenta, que está disponible solo por invitación durante el acceso anticipado.",
   },
   {
     question: "¿Cómo creo una cuenta?",
-    answer:
-      "Actualmente TlaxApp funciona con acceso anticipado por invitación. Regístrate en la lista de espera desde la página de inicio; cuando recibas tu invitación podrás crear tu cuenta con tu correo electrónico.",
+    answer: cerrado
+      ? "El acceso anticipado de TlaxApp ya cerró. Estamos preparando la apertura al público: muy pronto podrás crear tu cuenta con tu correo electrónico. Síguenos en Instagram para enterarte primero."
+      : "Actualmente TlaxApp funciona con acceso anticipado por invitación. Regístrate en la lista de espera desde la página de inicio; cuando recibas tu invitación podrás crear tu cuenta con tu correo electrónico.",
   },
   {
     question: "Olvidé mi contraseña, ¿qué hago?",
@@ -133,6 +139,8 @@ export const metadata: Metadata = {
 // ===============================================
 
 export default function FAQPublica() {
+  const faqs = obtenerFaqs(accesoAnticipadoCerrado());
+
   // =======================================================
   // 📊 FAQ Structured Data
   // =======================================================
