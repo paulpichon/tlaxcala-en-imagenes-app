@@ -13,20 +13,47 @@ export const ZONA_HORARIA_TLAXCALA = "America/Mexico_City";
 
 /** Estados de la UI del progreso (tabla de la spec del backend). */
 export type EstadoProgresoFundador =
-  | "oculto" // sin datos, o campaña cerrada sin cumplir la meta
+  | "oculto" // sin datos, o campaña cerrada (salvo la tarjeta temporal de fundador)
   | "en_progreso" // abierto && faltan > 0
   | "meta_cumplida" // abierto && faltan === 0 && !esFundador
-  | "entregando" // !abierto && faltan === 0 && !esFundador
-  | "fundador"; // esFundador
+  | "fundador"; // esFundador, durante DIAS_TARJETA_FUNDADOR desde el otorgamiento
 
+/**
+ * Días que se muestra la tarjeta «Eres Usuario Fundador» desde que se otorgó la
+ * insignia (decisión del 2026-12-14). Después se oculta para no ocupar espacio;
+ * la insignia sigue visible en el perfil y en los posteos.
+ */
+export const DIAS_TARJETA_FUNDADOR = 5;
+
+/**
+ * Estado de la tarjeta de la campaña. Con la campaña cerrada (2026-12-14) no se
+ * muestra ninguna tarjeta de progreso a nadie, ni siquiera «¡Cumpliste la meta!»
+ * a las cuentas excluidas del otorgamiento.
+ *
+ * @param insignias - `user.insignias` de `/me`: de ahí sale `otorgadaAt`.
+ * @param ahora - Momento de evaluación (inyectable para pruebas).
+ */
 export function estadoProgresoFundador(
-  fundador: ProgresoFundador | null | undefined
+  fundador: ProgresoFundador | null | undefined,
+  insignias?: Insignia[] | null,
+  ahora: Date = new Date()
 ): EstadoProgresoFundador {
   if (!fundador) return "oculto";
   // `esFundador` sale de la insignia, no de `posteos >= meta`.
-  if (fundador.esFundador) return "fundador";
+  if (fundador.esFundador) {
+    return tarjetaFundadorVigente(insignias, ahora) ? "fundador" : "oculto";
+  }
   if (fundador.abierto) return fundador.faltan > 0 ? "en_progreso" : "meta_cumplida";
-  return fundador.faltan === 0 ? "entregando" : "oculto";
+  return "oculto";
+}
+
+/** `true` mientras no pasen `DIAS_TARJETA_FUNDADOR` desde `otorgadaAt`. Sin fecha válida → `false`. */
+function tarjetaFundadorVigente(insignias: Insignia[] | null | undefined, ahora: Date): boolean {
+  const otorgadaAt = insigniaFundador(insignias)?.otorgadaAt;
+  if (!otorgadaAt) return false;
+  const desde = new Date(otorgadaAt).getTime();
+  if (Number.isNaN(desde)) return false;
+  return ahora.getTime() < desde + DIAS_TARJETA_FUNDADOR * 24 * 60 * 60 * 1000;
 }
 
 /** «13 de diciembre, 23:59» en hora de Tlaxcala. `null` si la fecha no es válida. */

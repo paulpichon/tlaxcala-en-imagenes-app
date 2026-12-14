@@ -61,7 +61,7 @@ export default function ProgresoFundador({
   const cerrarInfo = useCallback(() => setMostrarInfo(false), []);
 
   const fundador = user?.fundador;
-  const estado = estadoProgresoFundador(fundador);
+  const estado = estadoProgresoFundador(fundador, user?.insignias);
   const visible =
     !!fundador && estado !== "oculto" && (mostrarSiEsFundador || estado !== "fundador");
 
@@ -136,19 +136,6 @@ function ContenidoProgreso({ estado, fundador, onPublicar, onQueEs }: ContenidoP
           Publicaste tus {fundador.meta} fotos de Tlaxcala durante el acceso anticipado. Tu insignia
           permanente de <strong>Usuario Fundador</strong> aparecerá en tu perfil
           {entrega ? ` el ${entrega}` : " muy pronto"}.
-        </p>
-        <EnlaceQueEs onClick={onQueEs} />
-      </section>
-    );
-  }
-
-  if (estado === "entregando") {
-    return (
-      <section className={estilos.tarjeta} aria-label="Progreso para ser Usuario Fundador">
-        <p className={estilos.titulo}>¡Cumpliste la meta! 🎉</p>
-        <p className={estilos.texto}>
-          Estamos entregando las insignias de <strong>Usuario Fundador</strong>. Muy pronto
-          aparecerá la tuya en tu perfil.
         </p>
         <EnlaceQueEs onClick={onQueEs} />
       </section>
