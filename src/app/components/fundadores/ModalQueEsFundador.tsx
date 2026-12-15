@@ -96,7 +96,10 @@ export default function ModalQueEsFundador({ show, onClose, fundador }: Props) {
             <p className={estilos.texto}>
               {comoSeObtiene}{" "}
               Las fotos eliminadas u ocultas por moderación no cuentan.
-              {entrega && ` Las insignias se entregan el ${entrega}.`}
+              {entrega &&
+                (fundador?.abierto
+                  ? ` Las insignias se entregan el ${entrega}.`
+                  : ` Las insignias se entregaron el ${entrega}.`)}
             </p>
 
             <h3 className={estilos.titulo}>Beneficios</h3>
