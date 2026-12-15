@@ -195,24 +195,29 @@ Seguimiento del rediseño del backend: `reports/plans/2026-11-18-plan-notificaci
 - **Verificado en producción** (2026-11-24): likes agrupados de la Fase 3 con el backend desplegado.
 - **Pendiente:** chips opcionales de `nueva_publicacion` y `seguridad` (el backend desplegado ya los acepta). Fase 8 del backend (contrato final). Ver plan de seguimiento.
 
-## Usuarios Fundadores (campaña e insignia)
+## Usuarios Fundadores (insignia)
 
 Plan: `reports/plans/2026-11-30-plan-usuarios-fundadores-backend.md`. Contrato: `login-autenticacion/docs/specs/SPECS-FRONTEND-USUARIOS-FUNDADORES.md`.
 
-- **Regla:** 3 posteos o más hasta el 13 de diciembre de 2026, 23:59:59, hora de Tlaxcala. La insignia se otorga una vez (14 de diciembre) y es permanente. **El frontend no calcula la regla**: interpreta lo que manda el backend con los helpers de `src/lib/fundadores.ts`.
-- **Progreso** (`usuario.fundador`, solo en `GET /api/auth/me`; el login no lo trae):
-  - Puede ser `null` o faltar: la tarjeta se oculta sin mostrar error.
-  - `esFundador` sale de la insignia, **no** de `posteos >= meta`. `abierto` (reloj del servidor) decide si la campaña sigue abierta, no la fecha del dispositivo.
-  - No escribir a mano la meta ni las fechas de la campaña: usar `meta` y `cierre`, con `formatearCierreFundadores` / `formatearEntregaFundadores` (hora de Tlaxcala; en UTC el cierre ya es día 14).
-  - `ProgresoFundador` se muestra en el perfil propio y en `/inicio` (ahí con `mostrarSiEsFundador={false}`). Los estados salen de `estadoProgresoFundador`.
-  - Al crear un posteo se suma uno de forma optimista (`sumarPosteoFundador`) y se confirma con `refrescarUsuario()` (`AuthContext`); al eliminarlo solo se llama a `refrescarUsuario()`.
+- **Campaña cerrada.** La regla era tener 3 posteos o más al 13 de diciembre de 2026 a las 23:59:59, hora de Tlaxcala. Las insignias se otorgaron el 14 de diciembre desde el panel y son permanentes. Ya no se otorgan más.
+  - El backend retiró ese mismo día los envíos, el otorgamiento y la campaña del panel (backend `7e5d6fe`, panel `e6b9e93`). El contrato con este frontend no cambió.
+  - **El frontend no calcula la regla**: interpreta lo que manda el backend con los helpers de `src/lib/fundadores.ts`.
+- **Progreso** (`usuario.fundador`, que solo trae `GET /api/auth/me`; el login no lo trae):
+  - Ahora llega con `abierto: false`. Puede ser `null` o faltar, y el backend podría quitarlo en una limpieza posterior. En esos casos no se muestra nada ni se avisa de un error.
+  - `esFundador` sale de la insignia, **no** de `posteos >= meta`. Si la campaña sigue abierta lo decide `abierto`, que sigue el reloj del servidor.
+  - Tras el cierre, `estadoProgresoFundador` no muestra ninguna tarjeta de progreso. La tarjeta «Eres Usuario Fundador» solo aparece durante `DIAS_TARJETA_FUNDADOR` (5) días desde `otorgadaAt`, es decir, hasta el 2026-12-19.
+  - **Limpieza pendiente después del 2026-12-19:** quitar `ProgresoFundador` de `/inicio` y del perfil propio, `sumarPosteoFundador` en `useCrearPosteo` y el `refrescarUsuario()` que se llama después de borrar un posteo en `ModalOpcionesPublicacion`.
+  - No escribir a mano la meta ni las fechas: usar `meta` y `cierre`, con `formatearCierreFundadores` y `formatearEntregaFundadores` (hora de Tlaxcala; en UTC el cierre ya cae el día 14).
 - **Insignia** (`insignias: [{ tipo, otorgadaAt }]`):
-  - `tipo` es un enum extensible: ignorar los desconocidos y tratar `insignias` ausente como `[]`. Usar `insigniaFundador` / `tieneInsigniaFundador`.
-  - Solo se muestra en el **perfil y los posteos** (decisión del 2026-12-02), no en comentarios, likes, seguidores ni favoritos: esos endpoints no la traen.
-  - La grilla del perfil no trae autor: `ImageModal` la recibe por `insigniasAutor`, desde `GET /api/usuarios/:url`.
-  - Junto a un nombre se usa `InsigniaFundadorUsuario`, siempre **fuera** del `<Link>` (es un botón). No renderiza nada sin la insignia.
-  - El dibujo está dos veces: `SelloFundador` (SVG en línea) y `public/assets/insignias/insignia-fundador.svg`. Si cambia uno, cambiar el otro.
-- **Beneficios:** los que lista `ModalQueEsFundador` son una promesa pública. No cambiarlos sin aprobación humana.
+  - `tipo` es un enum que puede crecer: ignorar los tipos desconocidos y tratar `insignias` ausente como `[]`. Usar `insigniaFundador` y `tieneInsigniaFundador`.
+  - Solo se muestra en el **perfil y los posteos** (decisión del 2026-12-02). No va en comentarios, likes, seguidores ni favoritos, porque esos endpoints no la traen.
+  - La grilla del perfil no trae el autor: `ImageModal` recibe la insignia por `insigniasAutor`, que viene de `GET /api/usuarios/:url`.
+  - Junto a un nombre se usa `InsigniaFundadorUsuario`, siempre **fuera** del `<Link>` (es un botón). Sin la insignia no muestra nada.
+  - El dibujo existe dos veces: `SelloFundador` (SVG en línea) y `public/assets/insignias/insignia-fundador.svg`. Si cambia uno, cambiar el otro.
+- **`ModalQueEsFundador`:** si la campaña está cerrada, o si no hay sesión, explica en pasado cómo se obtenía la insignia.
+- **Beneficios:** los que lista `ModalQueEsFundador` son una promesa pública. No cambiarlos sin aprobación humana. «Probar primero» y el grupo directo todavía no existen en el producto (Fase 8 del backend, sin empezar):
+  - Una función en prueba se muestra solo si `tieneInsigniaFundador(user.insignias)`. El backend la protege con `requiereInsignia('fundador')`, que responde `403` con un `code` propio.
+  - El enlace del grupo nunca va en el código del frontend. Lo entrega un endpoint privado.
 
 ## Seguir y «A quién seguir»
 

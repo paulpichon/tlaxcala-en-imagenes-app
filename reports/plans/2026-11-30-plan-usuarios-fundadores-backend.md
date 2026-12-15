@@ -247,7 +247,7 @@ Commit `c2e0ad4` (2026-12-01): `enlace?: string` en `Notificacion` (`types.ts`);
 - ✅ `3056fe5`: sin tarjetas de progreso tras el cierre. Se quitó «¡Cumpliste la meta!», que seguían viendo las cuentas excluidas del otorgamiento. La tarjeta «Eres Usuario Fundador» se muestra solo 5 días desde `otorgadaAt` (hasta el 2026-12-19).
 - ✅ `ModalQueEsFundador`: con la campaña cerrada dice «Las insignias se entregaron el 14 de diciembre» (antes, «se entregan»).
 - ⏳ **Limpieza después del 2026-12-19**, cuando ya nadie vea la tarjeta: quitar `ProgresoFundador` de `/inicio` y del perfil, `sumarPosteoFundador` en `useCrearPosteo` y el `refrescarUsuario()` tras borrar un posteo en `ModalOpcionesPublicacion` (hoy pide `/me` sin necesidad). Conviene coordinarla con el backend, que puede retirar `fundador` de `/me` en una limpieza posterior; el frontend ya tolera `null` o ausente. `ModalQueEsFundador` lee `user.fundador` para «Cómo se obtiene»; sin él usa el texto general, que ya está en pasado.
-- ⏳ `AGENTS.md`, sección «Usuarios Fundadores»: reflejar el cierre (requiere aprobación humana).
+- ✅ `AGENTS.md`, sección «Usuarios Fundadores (insignia)»: refleja el cierre (aprobado el 2026-12-14).
 
 **Fuera del código:** anuncio de fundadores en Instagram (14–15 dic) y plataforma del grupo (ver «Decisiones abiertas»).
 
