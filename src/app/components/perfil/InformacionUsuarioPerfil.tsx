@@ -101,11 +101,12 @@ export default function InformacionUsuarioPerfil({ usuario, totalPosteos, onPost
     {/* INFO */}
     <div className="col-12 col-md-8">
 
-      {/* USERNAME + BOTON */}
+      {/* NOMBRE + BOTON */}
       <div className="d-flex align-items-center flex-wrap gap-3 mb-2">
         <div className="d-flex align-items-center gap-2">
-          <h2 className="mb-0 fw-semibold">
-            {usuario.url}
+          <h2 className="mb-0 fw-semibold text-break">
+            {usuario.nombre_completo.nombre}{" "}
+            {usuario.nombre_completo.apellido}
           </h2>
           {/* F2: `GET /api/usuarios/:url` trae `insignias` también en el perfil propio */}
           <InsigniaFundadorUsuario insignias={usuario.insignias} tamano={22} />
@@ -119,11 +120,10 @@ export default function InformacionUsuarioPerfil({ usuario, totalPosteos, onPost
         )}
       </div>
 
-      {/* NOMBRE Y UBICACION */}
+      {/* URL Y UBICACION */}
       <div className="mb-3">
-        <p className="mb-0 fw-bold">
-          {usuario.nombre_completo.nombre}{" "}
-          {usuario.nombre_completo.apellido}
+        <p className="mb-0 text-break" style={{ color: "var(--tlx-texto-secundario)" }}>
+          @{usuario.url}
         </p>
         <p className="text-muted small">
           {usuario.lugar_radicacion?.nombreMunicipio || ""}
