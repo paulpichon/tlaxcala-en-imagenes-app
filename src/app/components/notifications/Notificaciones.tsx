@@ -91,7 +91,7 @@ export default function ListaNotificaciones() {
   // z-index 1020 de `sticky-top`); `pb-5` evita que el menú inferior fijo tape el final
   // de la lista en móvil.
   return (
-    <div className="bg-light pb-5 pb-md-0">
+    <div className="bg-light flex-grow-1 pb-5 pb-md-0">
       <main>
         <header
           className="bg-white border-bottom shadow-sm"

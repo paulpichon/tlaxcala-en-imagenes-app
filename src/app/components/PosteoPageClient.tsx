@@ -46,7 +46,7 @@ export default function PosteoPageClient() {
           </div>
 
           <div
-            className="contenedor_contenido_principal"
+            className={`contenedor_contenido_principal ${isAuthenticated ? "px-md-3" : ""}`}
             style={
               isAuthenticated
                 ? {}

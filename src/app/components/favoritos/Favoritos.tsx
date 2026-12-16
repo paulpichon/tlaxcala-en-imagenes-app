@@ -60,7 +60,7 @@ export default function Favoritos() {
 
   if (loading && favoritos.length === 0)
     return (
-      <div className="d-flex justify-content-center align-items-center vh-100">
+      <div className="d-flex justify-content-center py-5">
         <Spinner />
       </div>
     );
@@ -69,14 +69,11 @@ export default function Favoritos() {
     return <p className="text-center mt-5">Aún no tienes favoritos guardados.</p>;
 
   return (
-    <div className="d-flex flex-column bg-light">
-      <main className="flex-grow-1 overflow-auto">
+    <div className="bg-light flex-grow-1 pb-5 pb-md-0">
+      <main>
         <header className="bg-white border-bottom shadow-sm">
           <div className="container">
-            <div className="d-flex align-items-center justify-content-center py-3">
-              <h1 className="h4 mb-0 fw-bold">Favoritos</h1>
-              <div style={{ width: '32px' }}></div>
-            </div>
+            <h1 className="h4 mb-0 fw-bold text-center py-3">Favoritos</h1>
           </div>
         </header>
 
@@ -143,7 +140,7 @@ export default function Favoritos() {
           </div>
         </div>
         {next && (
-        <div className="text-center mt-1 mb-5 pb-5">
+        <div className="text-center pb-4">
           <button
             onClick={cargarMas}
             disabled={loading}

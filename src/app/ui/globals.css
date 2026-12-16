@@ -17,6 +17,8 @@
   --tlx-texto: #212529;
   --tlx-texto-secundario: #6C757D;
   --tlx-borde: #DEE2E6;
+  /* Anillo de foco (--tlx-beige translúcido): box-shadow: 0 0 0 0.25rem var(--tlx-foco) */
+  --tlx-foco: rgba(235, 202, 154, 0.45);
   /* Estados */
   --tlx-peligro: #DC3545;
   --tlx-exito: #198754;
@@ -89,7 +91,18 @@ button {
 .form-select:focus,
 .form-check-input:focus {
   border-color: var(--tlx-beige);
-  box-shadow: 0 0 0 0.25rem rgba(235, 202, 154, 0.35);
+  box-shadow: 0 0 0 0.25rem var(--tlx-foco);
+}
+/* Botón de cerrar y enlaces del menú: mismo foco, sin el azul de Bootstrap */
+.btn-close {
+  --bs-btn-close-focus-shadow: 0 0 0 0.25rem var(--tlx-foco);
+}
+.nav-link:focus-visible {
+  box-shadow: 0 0 0 0.25rem var(--tlx-foco);
+}
+/* Contorno del navegador al moverse con teclado (Safari lo pinta de azul) */
+:focus-visible {
+  outline-color: var(--tlx-cafe-enlace);
 }
 /*
   HEADER PRINCIPAL
@@ -406,8 +419,8 @@ button.like-button svg:hover {
   div.contenedor_central_contenido {
     border: 2px solid rgb(127, 127, 127, 0.2);
     border-top: 0;
-    /* Dar un padding al contenedor central */
-    padding: 0 10px 10px 10px;
+    /* Sin padding: los encabezados y fondos llegan al borde. El margen lo pone cada pantalla. */
+    padding: 0;
 }
 
 
@@ -432,9 +445,12 @@ li.nav-item{
     font-size: 1.8rem;
 }
 /* Submenu */
+/* Centrado con su botón; a 768px, donde no cabe en la columna, se queda a 8px del borde */
 .dropdown-menu {
+  width: 10rem;
   bottom: 60px;
-  left: 50px;
+  left: max(8px, calc(50% - 5rem));
+  right: auto;
 }
 /*Fin Menu inferior*/
 

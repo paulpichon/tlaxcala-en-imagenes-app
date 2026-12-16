@@ -282,6 +282,7 @@ try {
 
   await enviar("Runtime.enable");
   await enviar("Page.enable");
+  await enviar("Emulation.setFocusEmulationEnabled", { enabled: true }); // sin esto, :focus no se aplica en headless
   await enviar("Fetch.enable", { patterns: [{ urlPattern: "*" }] });
 
   const evaluar = async (fn, ...params) => {

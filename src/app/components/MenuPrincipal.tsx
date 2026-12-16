@@ -23,13 +23,14 @@ export default function MenuPrincipal({ onPostCreated }: Props) {
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLLIElement>(null);
-  const [showModal, setShowModal] = useState(false);
   const [showCrearPost, setShowCrearPost] = useState(false);
 
   const perfilHref = `/${user?.url ?? "#"}`;
   const isPerfilActivo = pathname === perfilHref;
-  const isNotificacionesActivo = pathname === "/notificaciones";
   const isFavoritosActivo = pathname === "/favoritos";
+
+  /** Una sección sigue activa en sus subpáginas (p. ej. /configuracion/sesiones). */
+  const esActivo = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   const baseLinks = [
     { name: "Inicio", href: "/inicio", icon: FiHome },
@@ -52,10 +53,16 @@ export default function MenuPrincipal({ onPostCreated }: Props) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Bloquear scroll al abrir modales
+  // Bloquear el scroll con «Crear publicación» abierto. Al cerrar se restaura el valor
+  // previo, para no desbloquear el fondo de otro modal.
   useEffect(() => {
-    document.body.style.overflow = showModal || showCrearPost ? "hidden" : "auto";
-  }, [showModal, showCrearPost]);
+    if (!showCrearPost) return;
+    const overflowPrevio = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflowPrevio;
+    };
+  }, [showCrearPost]);
 
   return (
     <nav role="navigation">
@@ -76,7 +83,7 @@ export default function MenuPrincipal({ onPostCreated }: Props) {
             ) : (
               <Link
                 href={href!}
-                className={`nav-link opciones_menu ${pathname === href ? "link-activo" : ""}`}
+                className={`nav-link opciones_menu ${esActivo(href!) ? "link-activo" : ""}`}
                 aria-label={name}
               >
                 <div className="position-relative d-inline-block">
@@ -156,25 +163,6 @@ export default function MenuPrincipal({ onPostCreated }: Props) {
                   aria-label="Favoritos"
                 >
                   Favoritos
-                </Link>
-              </li>
-              <li>
-                <Link
-                  className={`dropdown-item ${isPerfilActivo ? "linkActivoDropdown fw-light" : ""}`}
-                  href={perfilHref}
-                  aria-label="Mi perfil"
-                >
-                  Mi perfil
-                </Link>
-              </li>
-
-              <li>
-                <Link
-                  className={`dropdown-item ${isNotificacionesActivo ? "linkActivoDropdown fw-light" : ""}`}
-                  href="/notificaciones"
-                  aria-label="Notificaciones"
-                >
-                  Notificaciones
                 </Link>
               </li>
             </ul>

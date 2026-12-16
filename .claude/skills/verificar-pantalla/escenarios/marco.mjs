@@ -1,0 +1,93 @@
+// Marco común de las pantallas con menú: columna central, menú principal y foco.
+import { posteo, posteosPaginados, usuario, usuarios } from "./datos.mjs";
+
+const yo = usuario(0);
+const notificacion = (i, cambios = {}) => ({
+  _id: `n${i}`,
+  tipo: "follow",
+  mensaje: "comenzó a seguirte",
+  createdAt: new Date(Date.now() - i * 3_600_000).toISOString(),
+  notificacion_leida: i % 2 === 1,
+  emisor: usuario(i + 1),
+  ...cambios,
+});
+const notificaciones = (n) => ({
+  datos: Array.from({ length: n }, (_, i) => notificacion(i)),
+  paginacion: { total: n, page: 1, totalPages: 1 },
+});
+const favoritos = (n, next = null) => ({
+  datos: Array.from({ length: n }, (_, i) => ({ _id: `f${i}`, usuarioId: "u0", posteoId: posteo(i), autorId: usuario(i + 1) })),
+  paginacion: { total: n, next },
+});
+
+/** La columna llega al final de la ventana, sin canaletas a los lados ni scroll sobrante. */
+async function comprobarMarco(p, { corta = false } = {}) {
+  const m = await p.evaluar(() => {
+    const col = document.querySelector(".contenedor_central_contenido");
+    const c = col.getBoundingClientRect();
+    const h = document.querySelector(".contenedor_contenido_principal").getBoundingClientRect();
+    return {
+      falta: innerHeight - c.bottom,
+      canaleta: h.left - c.left - parseFloat(getComputedStyle(col).borderLeftWidth),
+      scroll: document.documentElement.scrollHeight - innerHeight,
+    };
+  });
+  p.comprobar(m.falta <= 1, `la columna central termina ${Math.round(m.falta)}px antes del final`);
+  p.comprobar(Math.abs(m.canaleta) <= 1, `canaleta lateral de ${m.canaleta}px`);
+  if (corta) p.comprobar(m.scroll <= 1, `scroll de ${m.scroll}px con contenido corto`);
+}
+
+export default {
+  ruta: "/inicio",
+  sesion: yo,
+  api: {
+    "GET /api/posteos": posteosPaginados(4),
+    "GET /api/posteos/post/:id": { datos: { posteo: posteo(1, { _idUsuario: usuario(3) }), isFollowing: false, isFavorito: false } },
+    "GET /api/comentarios/:id/comentarios": { datos: [], paginacion: { total: 0 } },
+    "GET /api/followers/sugerencias": { datos: { sugerencias: usuarios(4).map((u) => ({ ...u, teSigue: false, enComun: 1 })) } },
+    "GET /api/usuarios/registrados/nuevos-usuarios-registrados": { datos: { nuevosUsuariosRegistrados: usuarios(3) } },
+    "GET /api/notificaciones": notificaciones(3),
+    "GET /api/favoritos": favoritos(3),
+  },
+  casos: {
+    inicio: {
+      async pasos(p) {
+        await comprobarMarco(p);
+        await p.clic("Postear");
+        const bloqueado = await p.evaluar(() => getComputedStyle(document.body).overflow);
+        p.comprobar(bloqueado === "hidden", "el fondo se desplaza con «Crear publicación» abierto");
+        await p.evaluar(() => document.querySelector(".btn-close").focus());
+        const sombra = await p.evaluar(() => getComputedStyle(document.querySelector(".btn-close")).boxShadow);
+        p.comprobar(sombra.includes("235, 202, 154"), `foco sin el beige de marca en .btn-close: ${sombra}`);
+        await p.espera(300);
+        await p.revisar("crear");
+        await p.evaluar(() => document.querySelector(".btn-close").click());
+        await p.espera(300);
+        const libre = await p.evaluar(() => document.body.style.overflow);
+        p.comprobar(libre !== "hidden", "el fondo sigue bloqueado al cerrar «Crear publicación»");
+      },
+    },
+    notificaciones: { ruta: "/notificaciones", pasos: (p) => comprobarMarco(p, { corta: !p.movil }) },
+    "notificaciones-vacia": { ruta: "/notificaciones", api: { "GET /api/notificaciones": notificaciones(0) }, pasos: (p) => comprobarMarco(p, { corta: true }) },
+    favoritos: { ruta: "/favoritos", pasos: (p) => comprobarMarco(p, { corta: !p.movil }) },
+    "favoritos-vacia": { ruta: "/favoritos", api: { "GET /api/favoritos": favoritos(0) }, pasos: (p) => comprobarMarco(p, { corta: true }) },
+    "favoritos-muchos": {
+      ruta: "/favoritos",
+      api: { "GET /api/favoritos": favoritos(14, "/api/favoritos?page=2") },
+      async pasos(p) {
+        await p.bajar();
+        await p.revisar("final");
+      },
+    },
+    detalle: { ruta: "/posteo/p1", pasos: (p) => comprobarMarco(p) },
+    configuracion: {
+      ruta: "/configuracion/cambiar-password",
+      async pasos(p) {
+        const activo = await p.evaluar(() => document.querySelector('a[aria-label="Configuraciones"]').classList.contains("link-activo"));
+        p.comprobar(activo, "«Configuraciones» no queda activo en sus subpáginas");
+        await p.clic("Más opciones");
+        await p.revisar("menu");
+      },
+    },
+  },
+};

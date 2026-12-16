@@ -36,6 +36,7 @@ Las variables viven en `:root` de `src/app/ui/globals.css`, que es la fuente de 
 | Fondo de pantalla / fondo gris | `--tlx-fondo` / `--tlx-fondo-gris` |
 | Texto normal / secundario | `--tlx-texto` / `--tlx-texto-secundario` |
 | Bordes y separadores neutros | `--tlx-borde` |
+| Anillo de foco (`0 0 0 0.25rem`) | `--tlx-foco` |
 | Eliminar, reportar, error | `--tlx-peligro` |
 | Confirmación | `--tlx-exito` |
 | Advertencia (siempre los tres juntos) | `--tlx-aviso-fondo`, `--tlx-aviso-borde`, `--tlx-aviso-texto` |

@@ -93,7 +93,10 @@ export default function Inicio() {
             <div className="contenedor_contenido_principal" role="main">
               {/* Usuario Fundador: destino de los avisos de arranque y recordatorio */}
               <ProgresoFundador mostrarSiEsFundador={false} className="px-3 pt-3" />
-              <PublicacionUsuario />
+              {/* El margen de las tarjetas va aquí: la columna central no tiene padding */}
+              <div className="px-2 px-md-3">
+                <PublicacionUsuario />
+              </div>
             </div>
           </div>
 

@@ -189,7 +189,7 @@ export default function FavoritoPage() {
           {/* Fin Contenedor menu */}
 
           {/* Contenedor Contenido Principal */}
-          <div className="col-md-10 col-lg-10 col-xl-6 contenedor_central_contenido">
+          <div className="col-md-10 col-lg-10 col-xl-6 contenedor_central_contenido min-vh-100 d-flex flex-column">
             
             {/* Contenedor menu superior */}
             <div className="contenedor_menu_superior sticky-top">
@@ -199,7 +199,7 @@ export default function FavoritoPage() {
             {/* Fin Contenedor menu principal */}
             
             {/* Contenedor del contenido principal - Publicaciones favoritas */}
-            <div className="contenedor_contenido_principal">
+            <div className="contenedor_contenido_principal flex-grow-1 d-flex flex-column">
               {/* 
                 Componente Favoritos
                 
