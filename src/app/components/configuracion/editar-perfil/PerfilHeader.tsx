@@ -15,8 +15,8 @@ interface PerfilHeaderProps {
 
 export default function PerfilHeader({ url, imagenPerfil, onCambiarFoto }: PerfilHeaderProps) {
   return (
-    <div className="d-flex flex-column align-items-center p-4">
-      <em className="fs-5 fw-bold mb-3">{`@${url}`}</em>
+    <div className="d-flex flex-column align-items-center pb-4">
+      <p className={`${editarPerfil.url} text-break text-center mb-3`}>{`@${url}`}</p>
       <div className="position-relative mb-3">
         <div className="rounded-circle overflow-hidden position-relative" style={{ width: '128px', height: '128px' }}>
           <Image 
@@ -25,19 +25,20 @@ export default function PerfilHeader({ url, imagenPerfil, onCambiarFoto }: Perfi
             loader={avatarPerfilLoader}
             alt="Foto de perfil" 
             fill 
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover rounded-circle" 
+            sizes="128px"
+            className="object-fit-cover rounded-circle" 
           />
         </div>
         <button
+          type="button"
           onClick={onCambiarFoto}
-          className={`${editarPerfil.iconoCambiarImgPerfil} rounded-circle position-absolute bottom-0 end-0`}
-          style={{ width: '40px', height: '40px', border: '2px solid white' }}
+          aria-label="Cambiar foto de perfil"
+          className={`${editarPerfil.iconoCambiarImgPerfil} d-flex align-items-center justify-content-center rounded-circle position-absolute bottom-0 end-0 p-0`}
         >
-          <FiCamera size={20} />
+          <FiCamera size={20} aria-hidden="true" />
         </button>
       </div>
-      <button onClick={onCambiarFoto} className={editarPerfil.btnGuardarCambiar}>
+      <button type="button" onClick={onCambiarFoto} className={editarPerfil.btnCambiarFoto}>
         Cambiar foto
       </button>
     </div>

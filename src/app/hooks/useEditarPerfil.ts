@@ -6,7 +6,13 @@ import { useAuth } from '@/context/AuthContext';
 import { obtenerImagenPerfilUsuario } from '@/lib/cloudinary/obtenerImagenPerfilUsuario';
 import { Municipio, UsuarioLogueado, ApiResponse } from '@/types/types';
 import { apiGet, apiPut, getUserMessage, isApiError, getApiErrorMessage, ApiErrorCode } from '@/lib/apiClient';
-import { validarNombre, REGEX_NOMBRE } from '@/lib/validaciones';
+import {
+  validarNombre,
+  REGEX_NOMBRE,
+  EDAD_MINIMA,
+  FECHA_NACIMIENTO_MIN,
+  fechaNacimientoMax,
+} from '@/lib/validaciones';
 
 export const perfilSchema = z.object({
     nombre: z
@@ -28,7 +34,10 @@ export const perfilSchema = z.object({
     fecha_nacimiento: z
       .string()
       .min(1, 'La fecha de nacimiento es obligatoria')
-      .refine((date) => !isNaN(Date.parse(date)), 'Debe ingresar una fecha válida'),
+      .refine((date) => !isNaN(Date.parse(date)), 'Debe ingresar una fecha válida')
+      // AAAA-MM-DD: el orden alfabético es el cronológico
+      .refine((date) => date >= FECHA_NACIMIENTO_MIN, 'Debe ingresar una fecha válida')
+      .refine((date) => date <= fechaNacimientoMax(), `Debes tener al menos ${EDAD_MINIMA} años`),
     claveMunicipio: z.string().min(1, 'Debe seleccionar un municipio'),
     genero: z.enum(['MASCULINO', 'FEMENINO', 'PREFIERO NO DECIR'], {
       error: () => ({ message: 'Debe seleccionar un género' }),
@@ -70,9 +79,16 @@ export function useEditarPerfil() {
           : { tipo: 'cooldown' as const, diasRestantes: Math.ceil((TREINTA_DIAS - diff) / (24 * 60 * 60 * 1000)), fechaLiberacion: new Date(Date.now() + TREINTA_DIAS - diff).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' }) };
       })();
 
+  // Sin espacios al inicio ni al final, igual que se envía
   const nombreCambio =
-    formData.nombre !== (user?.nombre_completo?.nombre || '') ||
-    formData.apellido !== (user?.nombre_completo?.apellido || '');
+    formData.nombre.trim() !== (user?.nombre_completo?.nombre || '') ||
+    formData.apellido.trim() !== (user?.nombre_completo?.apellido || '');
+
+  const hayCambios =
+    nombreCambio ||
+    formData.fecha_nacimiento !== (user?.fecha_nacimiento?.split('T')[0] || '') ||
+    formData.claveMunicipio !== String(user?.lugar_radicacion?.claveMunicipio || '') ||
+    formData.genero !== (user?.genero || '');
 
   const submitDeshabilitado = estadoCooldown.tipo === 'cooldown' && nombreCambio;
 
@@ -134,13 +150,13 @@ export function useEditarPerfil() {
     e.preventDefault();
 
     try {
-      perfilSchema.parse(formData);
+      const { nombre, apellido } = perfilSchema.parse(formData);
       setErrors({});
       setToast({ message: 'Guardando cambios...', type: 'creacion' });
       setLoading(true);
 
       const body = {
-        nombre_completo: { nombre: formData.nombre, apellido: formData.apellido },
+        nombre_completo: { nombre, apellido },
         lugar_radicacion: {
           claveEntidad: 29,
           nombreEntidad: 'Tlaxcala',
@@ -182,7 +198,8 @@ export function useEditarPerfil() {
     } catch (error) {
       if (error instanceof z.ZodError) {
         const fieldErrors: Record<string, string> = {};
-        error.issues.forEach((err) => (fieldErrors[err.path[0] as string] = err.message));
+        // El primer error de cada campo es el más preciso
+        error.issues.forEach((err) => (fieldErrors[err.path[0] as string] ??= err.message));
         setErrors(fieldErrors);
         setToast({ message: 'Por favor corrige los campos en rojo', type: 'danger' });
       } else if (isApiError(error) && error.data?.code === ApiErrorCode.RATE_LIMIT_EXCEEDED) {
@@ -219,5 +236,6 @@ export function useEditarPerfil() {
     estadoCooldown,
     submitDeshabilitado,
     nombreCambio,
+    hayCambios,
   };
 }

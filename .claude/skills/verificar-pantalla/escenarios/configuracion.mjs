@@ -62,7 +62,29 @@ async function comprobarArmazon(p, titulo) {
   await p.revisar("final");
 }
 
+/** Escribe en un campo controlado por React. */
+const escribir = (p, id, valor) =>
+  p.evaluar(
+    (i, v) => {
+      const campo = document.getElementById(i);
+      const proto = campo.tagName === "SELECT" ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, "value").set.call(campo, v);
+      campo.dispatchEvent(new Event(campo.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
+    },
+    id,
+    valor
+  );
+const guardar = (p) => p.evaluar(() => ({ bloqueado: document.querySelector("button[type=submit]").disabled }));
+const haceAnios = (anios, dias = 0) => {
+  const f = new Date();
+  f.setFullYear(f.getFullYear() - anios);
+  f.setDate(f.getDate() + dias);
+  return [f.getFullYear(), f.getMonth() + 1, f.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+};
+
 const hayModal = (p) => p.evaluar(() => Boolean(document.querySelector("[role=dialog]")));
+
+let enviado = null; // último cuerpo de PUT /api/usuarios/update
 
 export default {
   ruta: "/configuracion",
@@ -135,6 +157,74 @@ export default {
         await p.espera(800);
         p.comprobar((await p.evaluar(() => location.pathname)) === "/configuracion", "sin historial no fue a /configuracion");
         p.comprobar((await p.evaluar(() => history.length)) > antes, "sin historial usó back() en vez de push()");
+      },
+    },
+    "perfil-form": {
+      ruta: "/configuracion/editar-perfil",
+      anchos: [360, 1280],
+      api: {
+        "PUT /api/usuarios/update": ({ body }) => {
+          enviado = body;
+          return { datos: { usuario: { ...yo, ...body, url: yo.url, fecha_nacimiento: `${body.fecha_nacimiento}T00:00:00Z` } }, retraso: 300 };
+        },
+      },
+      async pasos(p) {
+        enviado = null;
+        const estado = await p.evaluar(() => ({
+          altos: [...new Set([...document.querySelectorAll("form input, form select")].map((c) => Math.round(c.getBoundingClientRect().height)))],
+          azulOVerde: document.querySelectorAll(".alert-info, .is-valid, .valid-feedback").length,
+          sinEtiqueta: [...document.querySelectorAll("form input, form select")].filter((c) => !c.labels.length).length,
+          anchos: [...document.querySelectorAll("form .form-control, form button[type=submit]")].map((c) => Math.round(c.getBoundingClientRect().width)),
+        }));
+        p.comprobar(estado.altos.length === 1, `campos de distinto alto: ${estado.altos}`);
+        p.comprobar(estado.azulOVerde === 0, "quedan alertas azules o campos verdes");
+        p.comprobar(estado.sinEtiqueta === 0, `${estado.sinEtiqueta} campos sin etiqueta`);
+        p.comprobar(new Set(estado.anchos).size === 1, `anchos distintos: ${estado.anchos}`);
+        p.comprobar((await guardar(p)).bloqueado, "«Guardar» activo sin cambios");
+        await escribir(p, "nombre", "Ana ");
+        p.comprobar((await guardar(p)).bloqueado, "un espacio al final cuenta como cambio");
+
+        for (const [fecha, mensaje] of [
+          [haceAnios(0), "Debes tener al menos 18 años"],
+          [haceAnios(18, 1), "Debes tener al menos 18 años"],
+          ["1899-12-31", "Debe ingresar una fecha válida"],
+          ["", "La fecha de nacimiento es obligatoria"],
+        ]) {
+          await escribir(p, "fecha_nacimiento", fecha);
+          await p.clic("Guardar cambios");
+          p.comprobar(await p.hayTexto(mensaje), `con «${fecha}» no dice «${mensaje}»`);
+          p.comprobar(enviado === null, `se envió la fecha «${fecha}»`);
+          if (fecha === haceAnios(0)) {
+            await p.evaluar(() => document.getElementById("fecha_nacimiento").scrollIntoView({ block: "center" }));
+            await p.revisar("menor");
+          }
+        }
+
+        await escribir(p, "fecha_nacimiento", haceAnios(18));
+        await p.clic("Guardar cambios");
+        p.comprobar(enviado?.fecha_nacimiento === haceAnios(18), "no guardó con 18 años cumplidos hoy");
+        p.comprobar(enviado?.nombre_completo.nombre === "Ana", "envió el nombre con espacios");
+        p.comprobar(await p.hayTexto("Perfil actualizado correctamente"), "no confirmó el guardado");
+        p.comprobar((await guardar(p)).bloqueado, "«Guardar» sigue activo tras guardar");
+      },
+    },
+    "perfil-espera": {
+      ruta: "/configuracion/editar-perfil",
+      anchos: [360, 1280],
+      sesion: { ...yo, url: "maria-guadalupe-de-los-angeles-hernandez-7a3f9", nombre_completo_changed_at: new Date(Date.now() - 5 * 864e5).toISOString() },
+      async pasos(p) {
+        await escribir(p, "genero", "MASCULINO");
+        p.comprobar(!(await guardar(p)).bloqueado, "en espera no deja guardar otros datos");
+        await escribir(p, "nombre", "Anahí");
+        p.comprobar((await guardar(p)).bloqueado, "en espera deja cambiar el nombre");
+        if (p.movil) {
+          await p.clic("Podrás cambiar en");
+          await escribir(p, "apellido", "Lópe");
+          p.comprobar(await p.hayTexto("Estás en periodo de espera"), "el aviso se cerró al escribir");
+        }
+        await p.evaluar(() => document.getElementById("apellido").scrollIntoView({ block: "start" }));
+        await p.evaluar(() => scrollBy(0, -160));
+        await p.revisar("avisos");
       },
     },
     ...Object.fromEntries(

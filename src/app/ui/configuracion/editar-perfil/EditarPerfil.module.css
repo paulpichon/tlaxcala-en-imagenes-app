@@ -1,41 +1,42 @@
-/* CSS para la pagina editar perrfil */
-/* icono para cambiar la imagen de perfil */
+/* Editar perfil */
+.url {
+  font-size: var(--tlx-letra-md);
+  color: var(--tlx-texto-secundario);
+}
+
+/* Botón de la cámara sobre la foto */
 .iconoCambiarImgPerfil {
-    background-color: var(--tlx-beige);
-    border: 2px solid white;
-    color: var(--tlx-cafe);
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--tlx-fondo);
+  background-color: var(--tlx-beige);
+  color: var(--tlx-cafe);
 }
-/* Boton para guardar cambios en el formulario de perfil */
-/* Boton para cambiar fotos */
-.btnGuardarCambiar {
-    background-color: transparent!important;
-    border: 1px solid var(--tlx-beige)!important;
-    color: var(--tlx-cafe-enlace);
-    font-weight: bold;
-    width: 100%;
-    padding: 10px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: all 0.3s ease;
+
+.btnCambiarFoto {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--tlx-beige);
+  border-radius: 5px;
+  background-color: transparent;
+  color: var(--tlx-cafe-enlace);
+  font-weight: 600;
+  transition: background-color 0.3s ease;
 }
-/* :hover- */
-.btnGuardarCambiar:hover {
-    background-color: var(--tlx-beige)!important;
-    color: var(--tlx-cafe);
+@media (hover: hover) {
+  .btnCambiarFoto:hover {
+    background-color: var(--tlx-beige-suave);
+  }
 }
-/* Boton para guardar la imagen en el Modal */
-.btnGuardarCambiarMedium {
-    background-color: var(--tlx-beige);
-    border: none;
-    color: var(--tlx-cafe);
-    font-weight: bold;
-    padding: 10px 20px;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: all 0.3s ease;
+
+.alerta {
+  font-size: var(--tlx-letra-sm);
 }
-/* :hover- */
-.btnGuardarCambiarMedium:hover {
-    background-color: var(--tlx-beige-hover);
+
+/* Datos que no se pueden modificar aquí (correo y entidad) */
+.campo_fijo,
+.campo_fijo:focus {
+  background-color: var(--tlx-fondo-gris);
+  color: var(--tlx-texto-secundario);
+  cursor: not-allowed;
 }

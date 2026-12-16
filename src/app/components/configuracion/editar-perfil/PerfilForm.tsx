@@ -5,7 +5,9 @@ import { FormDataEditarPerfil, Municipio } from '@/types/types';
 import { ChangeEvent, SubmitEvent, useState, ReactNode } from 'react';
 import { FiClock, FiInfo, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 // Estilos específicos de la página
-import editarPerfil from '@/app/ui/configuracion/editar-perfil/EditarPerfil.module.css';
+import estilos from '@/app/ui/configuracion/editar-perfil/EditarPerfil.module.css';
+import pantalla from '@/app/ui/configuracion/pantalla.module.css';
+import { FECHA_NACIMIENTO_MIN, fechaNacimientoMax } from '@/lib/validaciones';
 
 interface PerfilFormProps {
   formData: FormDataEditarPerfil;
@@ -17,6 +19,53 @@ interface PerfilFormProps {
   estadoCooldown: { tipo: 'libre' | 'disponible' | 'cooldown'; diasRestantes?: number; fechaLiberacion?: string };
   submitDeshabilitado: boolean;
   nombreCambio: boolean;
+  /** Hay datos distintos a los guardados. */
+  hayCambios: boolean;
+}
+
+/** En móvil muestra solo el resumen y se despliega al tocarlo; desde 768px se lee completo. */
+function CollapsibleAlert({
+  type,
+  icon,
+  summary,
+  children,
+  show = true,
+}: {
+  type: 'tlx' | 'warning' | 'success';
+  icon: ReactNode;
+  summary: string;
+  children: ReactNode;
+  show?: boolean;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  if (!show) return null;
+  return (
+    <>
+      <button
+        type="button"
+        className={`d-md-none alert alert-${type} d-flex align-items-center gap-2 py-2 mb-3 w-100 text-start border-0 ${estilos.alerta} ${pantalla.boton}`}
+        aria-expanded={expanded}
+        onClick={() => setExpanded(!expanded)}
+      >
+        <span className="flex-shrink-0">{icon}</span>
+        <span className="fw-medium text-truncate">{summary}</span>
+        <span className="ms-auto">
+          {expanded ? <FiChevronUp size={14} /> : <FiChevronDown size={14} />}
+        </span>
+      </button>
+      {expanded && (
+        <div className={`d-md-none alert alert-${type} py-2 mb-3 ${estilos.alerta}`}>
+          {children}
+        </div>
+      )}
+      <div
+        className={`d-none d-md-flex alert alert-${type} align-items-center gap-2 py-2 mb-3 ${estilos.alerta}`}
+      >
+        <span className="flex-shrink-0">{icon}</span>
+        <span>{children}</span>
+      </div>
+    </>
+  );
 }
 
 export default function PerfilForm({
@@ -29,6 +78,7 @@ export default function PerfilForm({
   estadoCooldown,
   submitDeshabilitado,
   nombreCambio,
+  hayCambios,
 }: PerfilFormProps) {
   const renderInput = (
     label: string,
@@ -37,83 +87,37 @@ export default function PerfilForm({
     extraProps: Record<string, unknown> = {}
   ) => {
     const hasError = !!errors[name];
-    const hasValue = (formData[name] as string)?.trim?.()?.length > 0;
-    const isValid = !hasError && hasValue;
     return (
-    <div className="mb-3">
-      <label className="form-label fw-medium" htmlFor={name}>
-        {label}
-      </label>
-      <input
-        id={name}
-        type={type}
-        name={name}
-        value={formData[name] as string}
-        onChange={handleChange}
-        className={`form-control form-control-lg ${hasError ? 'is-invalid' : ''} ${isValid ? 'is-valid' : ''}`}
-        {...extraProps}
-      />
-      {hasError && <div className="invalid-feedback">{errors[name]}</div>}
-      {isValid && (name === 'nombre' || name === 'apellido') && (
-        <div className="valid-feedback">Válido</div>
-      )}
-    </div>);}
+      <div className="mb-3">
+        <label className="form-label fw-medium" htmlFor={name}>
+          {label}
+        </label>
+        <input
+          id={name}
+          type={type}
+          name={name}
+          value={formData[name] as string}
+          onChange={handleChange}
+          className={`form-control ${pantalla.campo} ${hasError ? 'is-invalid' : ''}`}
+          aria-invalid={hasError}
+          aria-describedby={hasError ? `${name}-error` : undefined}
+          {...extraProps}
+        />
+        {hasError && <div id={`${name}-error`} className="invalid-feedback">{errors[name]}</div>}
+      </div>
+    );
+  };
 
   const tieneSufijoHex = /-[0-9a-f]{5}$/.test(formData.url);
   const sufijoHex = tieneSufijoHex ? formData.url.match(/-[0-9a-f]{5}$/)?.[0] ?? '' : '';
 
-  function CollapsibleAlert({
-    type,
-    icon,
-    summary,
-    children,
-    show = true,
-  }: {
-    type: 'info' | 'warning' | 'success';
-    icon: ReactNode;
-    summary: string;
-    children: ReactNode;
-    show?: boolean;
-  }) {
-    const [expanded, setExpanded] = useState(false);
-    if (!show) return null;
-    return (
-      <>
-        <button
-          type="button"
-          className={`d-md-none alert alert-${type} d-flex align-items-center gap-2 py-2 mb-2 w-100 text-start border-0`}
-          style={{ fontSize: '0.85rem', cursor: 'pointer' }}
-          aria-expanded={expanded}
-          onClick={() => setExpanded(!expanded)}
-        >
-          <span className="flex-shrink-0">{icon}</span>
-          <span className="fw-medium">{summary}</span>
-          <span className="ms-auto">
-            {expanded ? <FiChevronUp size={14} /> : <FiChevronDown size={14} />}
-          </span>
-        </button>
-        {expanded && (
-          <div className={`d-md-none alert alert-${type} py-2 mb-2`} style={{ fontSize: '0.85rem' }}>
-            {children}
-          </div>
-        )}
-        <div
-          className={`d-none d-md-flex alert alert-${type} align-items-center gap-2 py-2 mb-2`}
-          style={{ fontSize: '0.85rem' }}
-        >
-          <span className="flex-shrink-0">{icon}</span>
-          <span>{children}</span>
-        </div>
-      </>
-    );
-  }
-
   return (
-    <form onSubmit={handleSubmit}>
+    // noValidate: los errores se muestran en el formulario, no en el globo del navegador
+    <form onSubmit={handleSubmit} noValidate className="text-start">
       {renderInput('Nombre', 'nombre', 'text', { maxLength: 60 })}
       {renderInput('Apellido', 'apellido', 'text', { maxLength: 60 })}
 
-      <CollapsibleAlert type="info" icon={<FiInfo size={18} />} summary={`@${formData.url}`}>
+      <CollapsibleAlert type="tlx" icon={<FiInfo size={18} />} summary={`@${formData.url}`}>
         Tu URL de perfil es <strong>@{formData.url}</strong>. Se regenera automáticamente cuando cambias tu nombre. Si tu nombre completo coincide con el de otra persona, se añadirá un sufijo aleatorio (ej. <strong>-7a3f9</strong>) para evitar duplicados.
       </CollapsibleAlert>
 
@@ -136,7 +140,7 @@ export default function PerfilForm({
       </CollapsibleAlert>
 
       <CollapsibleAlert
-        type="info"
+        type="tlx"
         icon={<FiInfo size={18} />}
         summary="URL con sufijo único"
         show={tieneSufijoHex}
@@ -144,40 +148,44 @@ export default function PerfilForm({
         Tu URL incluye un sufijo aleatorio (<strong>{sufijoHex}</strong>) porque otra persona tiene tu mismo nombre. Esto es normal y no afecta el funcionamiento de tu perfil.
       </CollapsibleAlert>
 
-      {renderInput('Fecha de nacimiento', 'fecha_nacimiento', 'date')}
+      {renderInput('Fecha de nacimiento', 'fecha_nacimiento', 'date', {
+        min: FECHA_NACIMIENTO_MIN,
+        max: fechaNacimientoMax(),
+      })}
 
       {/* Correo electronico solo para mostralo en el input, no se modifica!!!*/}
       <div className="mb-3">
-        <label className="form-label fw-medium">Correo electrónico</label>
+        <label className="form-label fw-medium" htmlFor="correo">Correo electrónico</label>
         <input
-          type="text"
+          id="correo"
+          type="email"
           value={formData.correo}
           readOnly
-          className="form-control"
-          style={{ backgroundColor: '#e9ecef', cursor: 'not-allowed' }}
+          className={`form-control ${pantalla.campo} ${estilos.campo_fijo}`}
         />
       </div>
 
       {/* Entidad */}
       <div className="mb-3">
-        <label className="form-label fw-medium">Entidad</label>
+        <label className="form-label fw-medium" htmlFor="nombreEntidad">Entidad</label>
         <input
+          id="nombreEntidad"
           type="text"
           value={formData.nombreEntidad}
           readOnly
-          className="form-control"
-          style={{ backgroundColor: '#e9ecef', cursor: 'not-allowed' }}
+          className={`form-control ${pantalla.campo} ${estilos.campo_fijo}`}
         />
       </div>
 
       {/* Municipio */}
       <div className="mb-3">
-        <label className="form-label fw-medium">Municipio</label>
+        <label className="form-label fw-medium" htmlFor="claveMunicipio">Municipio</label>
         <select
+          id="claveMunicipio"
           name="claveMunicipio"
           value={formData.claveMunicipio}
           onChange={handleChange}
-          className={`form-select form-select-lg ${errors.claveMunicipio ? 'is-invalid' : ''}`}
+          className={`form-select ${pantalla.campo} ${errors.claveMunicipio ? 'is-invalid' : ''}`}
         >
           <option value="">Seleccionar municipio...</option>
           {municipios.map((m) => (
@@ -191,12 +199,13 @@ export default function PerfilForm({
 
       {/* Género */}
       <div className="mb-3">
-        <label className="form-label fw-medium">Género</label>
+        <label className="form-label fw-medium" htmlFor="genero">Género</label>
         <select
+          id="genero"
           name="genero"
           value={formData.genero}
           onChange={handleChange}
-          className={`form-select ${errors.genero ? 'is-invalid' : ''}`}
+          className={`form-select ${pantalla.campo} ${errors.genero ? 'is-invalid' : ''}`}
         >
           <option value="">Seleccionar...</option>
           <option value="MASCULINO">Masculino</option>
@@ -206,11 +215,11 @@ export default function PerfilForm({
         {errors.genero && <div className="invalid-feedback">{errors.genero}</div>}
       </div>
 
-      <div className="border-top p-4">
+      <div className="border-top pt-3 mt-4">
         <button
           type="submit"
-          className={`${editarPerfil.btnGuardarCambiarMedium} w-100`}
-          disabled={loading || submitDeshabilitado}
+          className="btn btn-tlx w-100"
+          disabled={loading || submitDeshabilitado || !hayCambios}
           title={submitDeshabilitado ? `No puedes cambiar tu nombre aún. Faltan ${estadoCooldown.diasRestantes} días.` : undefined}
         >
           {loading ? 'Guardando...' : submitDeshabilitado ? 'Guardar cambios (bloqueado)' : 'Guardar cambios'}

@@ -26,6 +26,7 @@ export default function EditarPerfil() {
     estadoCooldown,
     submitDeshabilitado,
     nombreCambio,
+    hayCambios,
   } = useEditarPerfil();
 
   return (
@@ -35,20 +36,19 @@ export default function EditarPerfil() {
       )}
 
       <PantallaConfiguracion titulo="Editar perfil">
-        <div className="text-center">
-          <PerfilHeader url={formData.url} imagenPerfil={imagenPerfil} onCambiarFoto={() => setShowModal(true)} />
-          <PerfilForm
-            formData={formData}
-            errors={errors}
-            municipios={municipios}
-            loading={loading}
-            handleChange={handleChange}
-            handleSubmit={handleSubmit}
-            estadoCooldown={estadoCooldown}
-            submitDeshabilitado={submitDeshabilitado}
-            nombreCambio={nombreCambio}
-          />
-        </div>
+        <PerfilHeader url={formData.url} imagenPerfil={imagenPerfil} onCambiarFoto={() => setShowModal(true)} />
+        <PerfilForm
+          formData={formData}
+          errors={errors}
+          municipios={municipios}
+          loading={loading}
+          handleChange={handleChange}
+          handleSubmit={handleSubmit}
+          estadoCooldown={estadoCooldown}
+          submitDeshabilitado={submitDeshabilitado}
+          nombreCambio={nombreCambio}
+          hayCambios={hayCambios}
+        />
       </PantallaConfiguracion>
 
       {user && (

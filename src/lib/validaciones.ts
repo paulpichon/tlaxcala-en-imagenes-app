@@ -294,3 +294,19 @@ export const reporteSchema = z
   });
 
 export type ReporteFormData = z.infer<typeof reporteSchema>;
+
+// ======================================
+// Fecha de nacimiento (editar perfil)
+// ======================================
+/** Edad mínima según los Términos y Condiciones §3.1. El backend no la valida. */
+export const EDAD_MINIMA = 18;
+export const FECHA_NACIMIENTO_MIN = "1900-01-01";
+
+/** Última fecha de nacimiento (AAAA-MM-DD, hora local) con la que ya se cumple `EDAD_MINIMA`. */
+export function fechaNacimientoMax(hoy = new Date()): string {
+  const fecha = new Date(hoy.getFullYear() - EDAD_MINIMA, hoy.getMonth(), hoy.getDate());
+  // 29 de febrero en un año no bisiesto: cae en marzo y se regresa al 28
+  if (fecha.getMonth() !== hoy.getMonth()) fecha.setDate(0);
+  const dos = (n: number) => String(n).padStart(2, "0");
+  return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}`;
+}

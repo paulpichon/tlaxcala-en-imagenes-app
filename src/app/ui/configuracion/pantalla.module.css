@@ -35,6 +35,11 @@
 }
 
 /* Área táctil mínima en iOS */
-.boton {
+.boton,
+.campo {
   min-height: 44px;
+}
+/* Safari en iOS centra el valor de los campos de fecha */
+.campo::-webkit-date-and-time-value {
+  text-align: left;
 }

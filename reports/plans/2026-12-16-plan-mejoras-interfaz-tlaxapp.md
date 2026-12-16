@@ -288,14 +288,14 @@ Plan elaborado a partir de las 14 capturas de escritorio en `imagenes_interfaz_t
   - `src/app/hooks/useEditarPerfil.ts`
   - `src/app/ui/configuracion/editar-perfil/EditarPerfil.module.css`
 - **Cambios detallados:**
-  - [ ] **Sin azul (`PerfilForm.tsx:65-145`):** cambiar `type="info"` (`alert-info`) en `CollapsibleAlert` por `alert-tlx` (y `alert-warning` / `alert-success` alineados a variables de aviso/éxito).
-  - [ ] **Quitar verde permanente (`PerfilForm.tsx:41-60`):** eliminar `is-valid` y `<div className="valid-feedback">Válido</div>` en campos no modificados; mostrar estado de error (`is-invalid`) solo cuando exista `errors[name]`.
-  - [ ] **Unificar campos y alineación:**
+  - [x] **Sin azul (`PerfilForm.tsx:65-145`):** cambiar `type="info"` (`alert-info`) en `CollapsibleAlert` por `alert-tlx` (y `alert-warning` / `alert-success` alineados a variables de aviso/éxito).
+  - [x] **Quitar verde permanente (`PerfilForm.tsx:41-60`):** eliminar `is-valid` y `<div className="valid-feedback">Válido</div>` en campos no modificados; mostrar estado de error (`is-invalid`) solo cuando exista `errors[name]`.
+  - [x] **Unificar campos y alineación:**
     - Alinear `<label>` y mensajes de error a la izquierda (`text-start`) en lugar de heredar `text-center`.
     - Usar `form-control` y `form-select` estándar (`1rem` = 16 px, seguro en Safari iOS) en **todos** los campos del formulario, eliminando la mezcla con `form-control-lg` / `form-select-lg`, y agregar `htmlFor` / `id` en *Correo*, *Entidad*, *Municipio* y *Género*.
-  - [ ] **Validación de `fecha_nacimiento` (`useEditarPerfil.ts:28-31` y `PerfilForm.tsx:147`):** añadir atributo `max` (y `min`, ej. `1900-01-01`) en el `<input type="date">` y validación en `perfilSchema` para impedir fechas futuras o menores a la edad mínima permitida: **18 años**, según los Términos §3.1 (decisión del 2026-12-16) (evitando casos como `15/12/2026`).
-  - [ ] **Encabezado del formulario (`PerfilHeader.tsx`):** quitar la cursiva `<em>` en `@usuario` (usar texto normal en `--tlx-texto-secundario`), corregir `object-cover` → `object-fit-cover`, y añadir `type="button"` y `aria-label="Cambiar foto de perfil"` al botón circular `FiCamera` (44×44 px).
-  - [ ] **Botón `"Guardar cambios"` (`PerfilForm.tsx:209-218`):** quitar el padding horizontal extra `p-4` que lo hace más angosto que los inputs (usar `pt-3 mt-4 border-top`), reemplazar `.btnGuardarCambiarMedium` por `btn btn-tlx w-100`, y deshabilitarlo también cuando el usuario no haya hecho ningún cambio respecto a los datos iniciales (`!hayCambios`).
+  - [x] **Validación de `fecha_nacimiento` (`useEditarPerfil.ts:28-31` y `PerfilForm.tsx:147`):** añadir atributo `max` (y `min`, ej. `1900-01-01`) en el `<input type="date">` y validación en `perfilSchema` para impedir fechas futuras o menores a la edad mínima permitida: **18 años**, según los Términos §3.1 (decisión del 2026-12-16) (evitando casos como `15/12/2026`).
+  - [x] **Encabezado del formulario (`PerfilHeader.tsx`):** quitar la cursiva `<em>` en `@usuario` (usar texto normal en `--tlx-texto-secundario`), corregir `object-cover` → `object-fit-cover`, y añadir `type="button"` y `aria-label="Cambiar foto de perfil"` al botón circular `FiCamera` (44×44 px).
+  - [x] **Botón `"Guardar cambios"` (`PerfilForm.tsx:209-218`):** quitar el padding horizontal extra `p-4` que lo hace más angosto que los inputs (usar `pt-3 mt-4 border-top`), reemplazar `.btnGuardarCambiarMedium` por `btn btn-tlx w-100`, y deshabilitarlo también cuando el usuario no haya hecho ningún cambio respecto a los datos iniciales (`!hayCambios`).
 - **Criterio de aceptación:** `Editar perfil` cumple 100 % el estándar sin azul ni verde innecesario, todos sus campos miden lo mismo con labels a la izquierda, rechaza fechas futuras y el botón *Guardar cambios* ocupa todo el ancho de la tarjeta.
 
 ---
