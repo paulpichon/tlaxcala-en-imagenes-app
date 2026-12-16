@@ -14,9 +14,11 @@ Objetivo: que lo nuevo parezca hecho por la misma persona que hizo el resto de l
    - Avisos flotantes: `ToastGlobal`. Carga: `Spinner`. Encabezado: `HeaderSuperior`.
    - Seguir: `FollowButton`. Favorito: `FavoritoButton`. Emojis: `EmojiPicker`.
    - Texto de usuarios: `TextoConEnlaces`. Insignia: `InsigniaFundadorUsuario`.
+   - Lista de usuarios en un modal: `ModalListaUsuarios`.
 3. Usa clases de Bootstrap 5.3 para layout y espaciado. Lo que falte va en el CSS Module del componente, bajo `src/app/ui/`.
 4. No agregues librerías de UI, iconos, fuentes ni CSS.
 5. No importes el CSS de Bootstrap: ya está en `layout.tsx`. Un segundo import se carga después de `globals.css` y anula sus estilos (dejó `btn-tlx` sin fondo y quitó Open Sans).
+6. Antes de cambiar un componente o una clase compartida, busca con `grep` dónde más se usa. Si el cambio es solo para tu pantalla, añade una clase propia en lugar de modificar la común: `FollowButton`, por ejemplo, se ve distinto a propósito en el perfil y en el menú de opciones.
 
 Parte del código antiguo no cumple este estándar (colores hex sueltos, tamaños fuera de la escala). **Si el código vecino contradice esta guía, manda la guía.** No migres código ajeno a la tarea: está listado en `reports/plans/2026-12-09-plan-migracion-estandar-diseno.md`.
 
@@ -72,6 +74,13 @@ Pesos: 400 para texto, 600 para botones y títulos, 700 para énfasis puntual.
 
 Las opciones de una misma lista o menú comparten color, tamaño y separador, sean `<button>` o `<Link>`. Solo cambia de color la destructiva y el estado de «Seguir / Dejar de seguir».
 
+**Tamaño:** un botón secundario junto a un nombre o un título se ve grande a 44 px. Déjalo en unos 34 px visibles y amplía solo la zona táctil con `::after` (ejemplo: `.btn_accion_perfil` en `perfil.module.css`):
+
+```css
+.boton { position: relative; min-height: 34px; }
+.boton::after { content: ""; position: absolute; inset: -6px 0; }
+```
+
 ## Iconos
 
 - Solo Feather: `react-icons/fi`. No uses otras familias, Bootstrap Icons ni emojis o caracteres (`✕`, `▼`) como iconos de interfaz: usa `FiX`, `FiChevronDown`.
@@ -84,6 +93,29 @@ Las opciones de una misma lista o menú comparten color, tamaño y separador, se
 - Espacios con las utilidades de Bootstrap (`p-3`, `mb-2`, `gap-2`), no con píxeles sueltos.
 - Sombras: `shadow-sm` en tarjetas y `shadow-lg` en elementos flotantes.
 - Diseña primero para 360–430 px y amplía con los cortes de Bootstrap (`min-width: 576/768/992/1200/1400px`).
+
+## Patrones
+
+**Modales.** Modelo: `ModalListaUsuarios` y `CambiarImagenModal`.
+
+- Encabezado con título y botón `FiX` de 44×44 px (`modal_encabezado`, `modal_titulo` y `modal_cerrar` de `perfil.module.css`). Queda fijo: solo se desplaza el cuerpo.
+- Se cierra con la X, tocando el fondo y con `Escape`. Mientras guarda o sube algo, las tres formas y los botones quedan bloqueados.
+- `role="dialog"`, `aria-modal="true"` y `aria-labelledby`. Al abrir, el foco va a «Cerrar» y el fondo no se desplaza; al cerrar, ambos vuelven a como estaban.
+- Ancho `min(420px, 92vw)`, nunca un ancho fijo.
+
+**Filas de usuario.** Avatar, **nombre arriba** y **`@url` abajo** en texto secundario, y `FollowButton` con `compacto` y `nombreUsuario`. El enlace lleva `min-width: 0` y los textos `text-truncate`, para que un nombre largo no empuje el botón. Navega con `<Link>`, no con `<a>`.
+
+**Cuadrículas de fotos.** `sizes` con el ancho real de la celda y `priority` solo en las primeras visibles. Con `aspect-ratio` y `object-fit: cover`, sin `image-rendering`. La columna central mide como máximo 620 px.
+
+**Estados.**
+
+- Un error nunca se muestra como una lista vacía: mensaje y «Reintentar».
+- Vacío: icono de 40 px y una frase.
+- Si tocar algo espera al servidor, se nota en lo que se tocó y no admite un segundo toque.
+- Un dato opcional ausente no deja su hueco: no renderices la etiqueta vacía.
+- Los totales salen del backend, no de los elementos ya cargados.
+
+**Elementos clicables.** Siempre `<button type="button">` o `<Link>`, nunca un `<div>` con `onClick`: así funcionan con teclado y lectores de pantalla. Las clases son de Bootstrap (`object-fit-cover`), no de Tailwind (`object-cover`, `cursor-pointer`).
 
 ## iPhone y iPad
 
@@ -109,7 +141,7 @@ git diff -U0 -- src | grep -E '^\+' | grep -nEi '#[0-9a-f]{3,8}\b|rgba?\(|btn-(o
 
 Las excepciones normales son las propias variables de `globals.css` y el fondo oscuro de los modales (`rgba(0, 0, 0, 0.5)`).
 
-Después comprueba:
+Después ejecuta la skill `verificar-pantalla`, que abre la pantalla en Chrome a varios anchos con datos simulados, y comprueba:
 
 - [ ] Se ve bien a 360, 390 y 768 px, sin desplazamiento horizontal.
 - [ ] Todos los elementos de una misma lista se ven iguales.
