@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import perfil from "../../ui/perfil/perfil.module.css";
 import { UsuarioPerfil } from "@/types/types";
 import FollowButton from "../FollowButton";
@@ -10,7 +11,7 @@ import { obtenerImagenPerfilUsuario } from "@/lib/cloudinary/obtenerImagenPerfil
 import { avatarPerfilLoader } from "@/lib/cloudinary/cloudinaryLoader";
 import CambiarImagenModal from "../CambiarImagenModal";
 import FollowersModal from "./FollowersModal";
-import { FiCamera } from "react-icons/fi";
+import { FiCamera, FiEdit2, FiMapPin } from "react-icons/fi";
 import FollowingModal from "./FollowingModal";
 import ProgresoFundador from "../fundadores/ProgresoFundador";
 import InsigniaFundadorUsuario from "../fundadores/InsigniaFundadorUsuario";
@@ -31,7 +32,6 @@ export default function InformacionUsuarioPerfil({ usuario, totalPosteos, onPost
   );
   const [showModal, setShowModal] = useState(false);
   const [showFollowersModal, setShowFollowersModal] = useState(false);
-  const [hover, setHover] = useState(false);
   const [totalPublicaciones, setTotalPublicaciones] = useState(usuario.totalPosteos);
   const [showFollowingModal, setShowFollowingModal] = useState(false);
 
@@ -41,6 +41,21 @@ export default function InformacionUsuarioPerfil({ usuario, totalPosteos, onPost
       setTotalPublicaciones(totalPosteos);
     }
   }, [totalPosteos]);
+
+  const municipio = usuario.lugar_radicacion?.nombreMunicipio;
+
+  const avatar = (
+    <Image
+      priority
+      key={imagenPerfil} // Asegura que se recargue la imagen al cambiar
+      src={imagenPerfil}
+      loader={avatarPerfilLoader}
+      width={100}
+      height={100}
+      className={`rounded-circle object-fit-cover ${perfil.avatar_perfil}`}
+      alt={`Imagen de perfil de @${usuario.url}`}
+    />
+  );
 
   return (
     <div className={perfil.contenedor_info_usuario}>
@@ -68,99 +83,102 @@ export default function InformacionUsuarioPerfil({ usuario, totalPosteos, onPost
         onClose={() => setShowFollowingModal(false)}
       />
 
-
       <div className="container mt-4">
-  <div className="row align-items-start">
-    
-    {/* FOTO */}
-    <div className="col-12 col-md-4 text-center mb-3 mb-md-0">
-      <div
-        className="position-relative d-inline-block"
-        style={{
-          width: "100px",
-          height: "100px",
-          cursor: isOwnProfile ? "pointer" : "default",
-        }}
-        onClick={() => isOwnProfile && setShowModal(true)}
-        onMouseEnter={() => setHover(true)}
-        onMouseLeave={() => setHover(false)}
-      >
-        <Image
-          priority
-          key={imagenPerfil} // Asegura que se recargue la imagen al cambiar
-          src={imagenPerfil}
-          loader={avatarPerfilLoader}
-          width={100}
-          height={100}
-          className="rounded-circle object-cover"
-          alt={`Imagen de perfil de @${usuario.url}`}
-        />
-      </div>
-    </div>
+        <div className="row align-items-start">
+          {/* FOTO */}
+          <div className="col-12 col-md-4 text-center mb-3 mb-md-0">
+            {isOwnProfile ? (
+              <button
+                type="button"
+                className={perfil.btn_avatar}
+                onClick={() => setShowModal(true)}
+                aria-label="Cambiar foto de perfil"
+                aria-haspopup="dialog"
+              >
+                {avatar}
+                <span className={perfil.insignia_camara} aria-hidden="true">
+                  <FiCamera size={16} />
+                </span>
+              </button>
+            ) : (
+              avatar
+            )}
+          </div>
 
-    {/* INFO */}
-    <div className="col-12 col-md-8">
+          {/* INFO: centrada en móvil, a la izquierda desde 768px */}
+          <div className="col-12 col-md-8 text-center text-md-start">
+            {/* IDENTIDAD + BOTON: en PC el botón va al lado si cabe; si no, debajo */}
+            <div className="d-flex flex-column flex-md-row flex-md-wrap align-items-center align-items-md-start gap-3 mb-3">
+              <div>
+                {/* En línea, para que el sello quede tras la última palabra aunque el nombre ocupe varias líneas */}
+                <div className="mb-1">
+                  <h2 className="d-inline fw-semibold text-break">
+                    {usuario.nombre_completo.nombre}{" "}
+                    {usuario.nombre_completo.apellido}
+                  </h2>
+                  {"\u00A0"}
+                  {/* F2: `GET /api/usuarios/:url` trae `insignias` también en el perfil propio */}
+                  <InsigniaFundadorUsuario insignias={usuario.insignias} tamano={26} etiquetaAlPasar />
+                </div>
 
-      {/* NOMBRE + BOTON */}
-      <div className="d-flex align-items-center flex-wrap gap-3 mb-2">
-        <div className="d-flex align-items-center gap-2">
-          <h2 className="mb-0 fw-semibold text-break">
-            {usuario.nombre_completo.nombre}{" "}
-            {usuario.nombre_completo.apellido}
-          </h2>
-          {/* F2: `GET /api/usuarios/:url` trae `insignias` también en el perfil propio */}
-          <InsigniaFundadorUsuario insignias={usuario.insignias} tamano={22} />
+                {/* URL Y UBICACION */}
+                <div style={{ color: "var(--tlx-texto-secundario)" }}>
+                  <p className="mb-0 text-break">@{usuario.url}</p>
+                  {municipio && (
+                    <p className="mb-0 mt-1 small d-flex align-items-center justify-content-center justify-content-md-start gap-1">
+                      <FiMapPin size={14} className="flex-shrink-0" aria-hidden="true" />
+                      {municipio}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {isOwnProfile ? (
+                <Link href="/configuracion/editar-perfil" className={perfil.btn_accion_perfil}>
+                  <FiEdit2 size={14} aria-hidden="true" /> Editar perfil
+                </Link>
+              ) : (
+                <FollowButton
+                  userId={usuario._id}
+                  initialFollowing={usuario.isFollowing}
+                  className={perfil.btn_accion_perfil}
+                />
+              )}
+            </div>
+
+            {/* ESTADISTICAS */}
+            <div className="d-flex justify-content-center justify-content-md-start gap-4 border-top pt-2">
+              <div className={perfil.estadistica}>
+                <strong>{totalPublicaciones}</strong>
+                <span className={perfil.estadistica_etiqueta}>Publicaciones</span>
+              </div>
+
+              <button
+                type="button"
+                className={`${perfil.estadistica} ${perfil.btn_estadistica}`}
+                onClick={() => setShowFollowersModal(true)}
+                aria-haspopup="dialog"
+              >
+                <strong>{usuario.totalSeguidores}</strong>
+                <span className={perfil.estadistica_etiqueta}>Seguidores</span>
+              </button>
+
+              <button
+                type="button"
+                className={`${perfil.estadistica} ${perfil.btn_estadistica}`}
+                onClick={() => setShowFollowingModal(true)}
+                aria-haspopup="dialog"
+              >
+                <strong>{usuario.totalSeguidos}</strong>
+                <span className={perfil.estadistica_etiqueta}>Siguiendo</span>
+              </button>
+            </div>
+
+            {/* Usuario Fundador (F1): solo en el perfil propio */}
+            {isOwnProfile && <ProgresoFundador onPostCreated={onPostCreated} className="mt-3 text-start" />}
+          </div>
         </div>
-
-        {!isOwnProfile && (
-          <FollowButton
-            userId={usuario._id}
-            initialFollowing={usuario.isFollowing}
-          />
-        )}
       </div>
-
-      {/* URL Y UBICACION */}
-      <div className="mb-3">
-        <p className="mb-0 text-break" style={{ color: "var(--tlx-texto-secundario)" }}>
-          @{usuario.url}
-        </p>
-        <p className="text-muted small">
-          {usuario.lugar_radicacion?.nombreMunicipio || ""}
-        </p>
-      </div>
-
-      {/* ESTADISTICAS */}
-      <div className="d-flex gap-4 border-top pt-3">
-        <div className="stat-item">
-          <strong>{totalPublicaciones}</strong>
-          <div className="text-muted small">Publicaciones</div>
-        </div>
-
-        <div
-          className="stat-item cursor-pointer"
-          onClick={() => setShowFollowersModal(true)}
-        >
-          <strong>{usuario.totalSeguidores}</strong>
-          <div className="text-muted small">Seguidores</div>
-        </div>
-
-        <div
-          className="stat-item cursor-pointer"
-          onClick={() => setShowFollowingModal(true)}
-        >
-          <strong>{usuario.totalSeguidos}</strong>
-          <div className="text-muted small">Siguiendo</div>
-        </div>
-      </div>
-
-      {/* Usuario Fundador (F1): solo en el perfil propio */}
-      {isOwnProfile && <ProgresoFundador onPostCreated={onPostCreated} className="mt-3" />}
-
-    </div>
-  </div>
-</div>
-
     </div>
   );
 }

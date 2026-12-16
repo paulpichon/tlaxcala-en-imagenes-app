@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import type { Insignia } from "@/types/types";
 import { useAuth } from "@/context/AuthContext";
 import { anioInsignia, insigniaFundador } from "@/lib/fundadores";
-import InsigniaFundador, { ETIQUETA_INSIGNIA_FUNDADOR } from "./InsigniaFundador";
+import InsigniaFundador, { ETIQUETA_INSIGNIA_FUNDADOR, SelloFundador } from "./InsigniaFundador";
 import ModalQueEsFundador from "./ModalQueEsFundador";
 import estilos from "@/app/ui/fundadores/fundadores.module.css";
 
@@ -14,6 +14,8 @@ interface Props {
   insignias: Insignia[] | null | undefined;
   /** Solo el sello (posteos y modales) o sello + «Fundador» (perfil). */
   compacta?: boolean;
+  /** Solo el sello; al pasar el cursor, «Fundador» sale de detrás y forma la pastilla (encabezado del perfil). */
+  etiquetaAlPasar?: boolean;
   tamano?: number;
   className?: string;
 }
@@ -27,7 +29,7 @@ interface Props {
  * HTML válido. El modal se monta en un portal para salir de tarjetas y modales
  * con `overflow: hidden`.
  */
-export default function InsigniaFundadorUsuario({ insignias, compacta = false, tamano, className = "" }: Props) {
+export default function InsigniaFundadorUsuario({ insignias, compacta = false, etiquetaAlPasar = false, tamano, className = "" }: Props) {
   const { user } = useAuth();
   const [abierto, setAbierto] = useState(false);
 
@@ -48,16 +50,26 @@ export default function InsigniaFundadorUsuario({ insignias, compacta = false, t
     <>
       <button
         type="button"
-        className={`${estilos.insignia_boton} ${className}`.trim()}
+        className={`${estilos.insignia_boton} ${etiquetaAlPasar ? estilos.insignia_con_etiqueta : ""} ${className}`.trim()}
         onClick={abrir}
-        title={etiqueta}
+        // Con la pastilla desplegable, el `title` nativo repetiría lo mismo.
+        title={etiquetaAlPasar ? undefined : etiqueta}
         aria-label={`${etiqueta}. Ver qué es`}
         aria-haspopup="dialog"
       >
         {/* La etiqueta accesible la lleva el botón: el interior no se anuncia dos veces. */}
         <span aria-hidden="true" className="d-inline-flex">
-          <InsigniaFundador compacta={compacta} tamano={tamano} etiqueta={etiqueta} />
+          {etiquetaAlPasar ? (
+            <SelloFundador tamano={tamano} />
+          ) : (
+            <InsigniaFundador compacta={compacta} tamano={tamano} etiqueta={etiqueta} />
+          )}
         </span>
+        {etiquetaAlPasar && (
+          <span aria-hidden="true" className={`${estilos.insignia} ${estilos.pastilla_desplegable}`}>
+            <span>Fundador</span>
+          </span>
+        )}
       </button>
 
       {abierto &&

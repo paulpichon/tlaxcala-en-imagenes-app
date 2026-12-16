@@ -97,6 +97,80 @@
   outline-offset: 1px;
 }
 
+/* Sello del perfil: área táctil de 44 px (sello de 26 px + 3 px de padding) sin mover el layout */
+.insignia_con_etiqueta {
+  position: relative;
+  margin-left: 2px; /* separa la pastilla abierta de la última letra */
+  top: -4px; /* centra el sello con las letras del nombre, que son más grandes */
+  vertical-align: middle;
+}
+
+.insignia_con_etiqueta::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.insignia_con_etiqueta .sello {
+  position: relative;
+  z-index: 2;
+}
+
+/*
+  Pastilla detrás del sello: recogida mide lo mismo que él y, al pasar el cursor, se abre a la
+  derecha. En táctil no existe: ahí el toque abre el modal, que ya dice qué es.
+*/
+.pastilla_desplegable {
+  display: none;
+}
+
+@media (hover: hover) {
+  .pastilla_desplegable {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    display: flex;
+    max-width: 32px;
+    padding: 0 10px 0 32px;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-width 0.3s ease, opacity 0.15s ease 0.15s;
+  }
+
+  .pastilla_desplegable > span {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+
+  .insignia_con_etiqueta:hover .pastilla_desplegable,
+  .insignia_con_etiqueta:focus-visible .pastilla_desplegable {
+    max-width: 104px;
+    opacity: 1;
+    transition: max-width 0.3s ease, opacity 0.1s ease;
+  }
+
+  .insignia_con_etiqueta:hover .pastilla_desplegable > span,
+  .insignia_con_etiqueta:focus-visible .pastilla_desplegable > span {
+    transform: none;
+  }
+}
+
+/* Lugar reservado para la pastilla abierta: así no tapa el botón de al lado ni mueve nada */
+@media (hover: hover) and (min-width: 768px) {
+  .insignia_con_etiqueta {
+    margin-right: 69px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pastilla_desplegable,
+  .pastilla_desplegable > span {
+    transition: none !important;
+  }
+}
+
 /* Enlace «¿Qué es un Usuario Fundador?» dentro de la tarjeta */
 .enlace_que_es {
   font-size: 0.8125rem;

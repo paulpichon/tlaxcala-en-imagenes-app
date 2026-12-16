@@ -8,6 +8,106 @@ div.contenedor_info_usuario {
     padding: 10px 0;
     border-bottom: solid 1px var(--tlx-beige);
 }
+/* Encabezado del perfil */
+/* Foto del perfil propio: botón para cambiarla */
+.avatar_perfil {
+    border: 1px solid var(--tlx-borde);
+}
+.btn_avatar {
+    position: relative;
+    display: inline-block;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: transparent;
+}
+.insignia_camara {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--tlx-fondo);
+    border-radius: 50%;
+    background-color: var(--tlx-beige);
+    color: var(--tlx-cafe);
+}
+/* Contadores */
+.estadistica {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+}
+.btn_estadistica {
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    text-align: inherit;
+}
+.estadistica_etiqueta {
+    color: var(--tlx-texto-secundario);
+    font-size: var(--tlx-letra-sm);
+}
+/*
+  «Editar perfil» y «Seguir / Dejar de seguir» del encabezado.
+  Las combinaciones con las clases de FollowButton limitan el cambio a esta pantalla:
+  el menú de opciones de una publicación usa esas mismas clases con otro aspecto.
+*/
+.btn_accion_perfil {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    gap: 6px;
+    min-height: 34px;
+    padding: 4px 14px;
+    border: 1px solid var(--tlx-borde);
+    border-radius: var(--tlx-radio-pildora);
+    background-color: var(--tlx-fondo);
+    color: var(--tlx-texto);
+    font-size: var(--tlx-letra-sm);
+    font-weight: 600;
+    text-decoration: none;
+}
+/* Área táctil de 44 px sin agrandar el botón */
+.btn_accion_perfil::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+}
+button.btn_accion_perfil.btn_seguir_usuario {
+    border-color: var(--tlx-beige);
+    background-color: var(--tlx-beige);
+    color: var(--tlx-cafe);
+}
+button.btn_accion_perfil.btn_dejarSeguir_usuario {
+    border-color: var(--tlx-borde);
+    color: var(--tlx-texto-secundario);
+}
+@media (hover: hover) {
+    .btn_estadistica:hover .estadistica_etiqueta {
+        color: var(--tlx-cafe-enlace);
+        text-decoration: underline;
+    }
+    a.btn_accion_perfil:hover {
+        border-color: var(--tlx-beige);
+        background-color: var(--tlx-beige-suave);
+        color: var(--tlx-texto);
+    }
+    button.btn_accion_perfil.btn_seguir_usuario:hover {
+        border-color: var(--tlx-beige-hover);
+        background-color: var(--tlx-beige-hover);
+    }
+    button.btn_accion_perfil.btn_dejarSeguir_usuario:hover {
+        border-color: var(--tlx-peligro);
+        color: var(--tlx-peligro);
+    }
+}
 /* boton seguir usuario */
 button.btn_seguir_usuario {
     color: var(--tlx-cafe-enlace);
