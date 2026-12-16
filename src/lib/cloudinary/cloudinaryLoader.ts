@@ -83,7 +83,7 @@ export const detalleLoader = createCloudinaryLoader("detalle", {
 
 export const gridLoader = createCloudinaryLoader("grid", {
   square: true,
-  cap: 400,
+  cap: 600,
 });
 
 export const imageModalLoader = createCloudinaryLoader("custom", {

@@ -53,7 +53,12 @@ export default function PerfilUsuarioContainer({ url }: UrlProps) {
     setRefreshPosteos((prev) => prev + 1);
   };
 
-  if (loading) return <div className="d-flex justify-content-center align-items-center vh-100"><Spinner /></div>;
+  // Resta sobre el total real: el grid solo conoce las páginas ya cargadas
+  const handlePostRemoved = () => {
+    setTotalPosteos((prev) => (prev === undefined ? prev : Math.max(0, prev - 1)));
+  };
+
+  if (loading) return <div className="d-flex justify-content-center align-items-center min-vh-100"><Spinner /></div>;
 
   if (isNotFoundError) return notFound();
   if (error) return <p className="text-center mt-5 text-danger">{error}</p>;
@@ -76,7 +81,7 @@ export default function PerfilUsuarioContainer({ url }: UrlProps) {
         </div>
 
         {/* Contenido principal */}
-        <div className="col-md-10 col-lg-10 col-xl-6 contenedor_central_contenido" style={{ height:"100dvh"}}>
+        <div className="col-md-10 col-lg-10 col-xl-6 contenedor_central_contenido min-vh-100">
           <div className="contenedor_menu_superior sticky-top">
             <HeaderSuperior />
           </div>
@@ -92,26 +97,16 @@ export default function PerfilUsuarioContainer({ url }: UrlProps) {
           </div>
 
           {/* Publicaciones */}
-          <div className="publicaciones_usuario bg-light">
-            <div className="container-fluid">
-              <div className="row">
-                <div className="col-12 ">
-                  <div className="contenedor_publicacion_usuario mb-5">
-                    <div className="mt-3">
-                      <div className="titulo_contenedor text-center">
-                      </div>
-                        {/* ✅ Sincronizamos el total al eliminar/cargar posteos */}
-                        <PublicacionesUsuarioGrid
-                          usuarioId={usuario._id}
-                          refreshTrigger={refreshPosteos}
-                          onPostCountChange={setTotalPosteos}
-                          insigniasAutor={usuario.insignias}
-                        />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+          {/* Espacio inferior en móvil: el menú es fixed-bottom y taparía la última fila */}
+          <div className="publicaciones_usuario pb-5 mb-4 mb-md-0">
+            {/* ✅ Sincronizamos el total al eliminar/cargar posteos */}
+            <PublicacionesUsuarioGrid
+              usuarioId={usuario._id}
+              refreshTrigger={refreshPosteos}
+              onPostCountChange={setTotalPosteos}
+              onPostRemoved={handlePostRemoved}
+              insigniasAutor={usuario.insignias}
+            />
           </div>
         </div>
 

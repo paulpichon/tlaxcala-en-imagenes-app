@@ -16,7 +16,7 @@ import { gridLoader } from "@/lib/cloudinary/cloudinaryLoader";
 import ToastGlobal from "../ToastGlobal";
 import { apiGet, isNotFound, getUserMessage } from "@/lib/apiClient";
 import { MENSAJE_REPORTE_EXITOSO } from "@/lib/validaciones";
-import { FiEyeOff } from "react-icons/fi";
+import { FiCamera, FiEyeOff } from "react-icons/fi";
 
 type NextResponse = string | { url?: string } | null | undefined;
 
@@ -24,6 +24,7 @@ export default function PublicacionesUsuarioGrid({
   usuarioId,
   refreshTrigger,
   onPostCountChange,
+  onPostRemoved,
   insigniasAutor
 }: PublicacionesUsuarioProps) {
   const { fetchWithAuth } = useAuth();
@@ -38,6 +39,10 @@ export default function PublicacionesUsuarioGrid({
 
   const [selectedImage, setSelectedImage] = useState<Posteo | null>(null);
   const [isFirstModalOpen, setIsFirstModalOpen] = useState(false);
+  // Miniatura cuyo detalle se está pidiendo (muestra el velo y bloquea otros toques)
+  const [openingPostId, setOpeningPostId] = useState<string | null>(null);
+  // true si ya se cargó una segunda página. fetchedPages no sirve: no registra la última.
+  const [haPaginado, setHaPaginado] = useState(false);
 
   // 🧁 Toast Global
   const [toast, setToast] = useState<{ message: string; type?: "success" | "danger" | "creacion" } | null>(null);
@@ -76,6 +81,7 @@ export default function PublicacionesUsuarioGrid({
           endpoint
         );
         const nuevosPosteos = data.data || [];
+        if (url) setHaPaginado(true);
 
         if (nuevosPosteos.length === 0) {
           setNextUrl(null);
@@ -127,6 +133,7 @@ export default function PublicacionesUsuarioGrid({
     fetchedPages.current.clear();
     setPosteos([]);
     setNextUrl(null);
+    setHaPaginado(false);
     isFirstLoad.current = true;
     fetchPosteos();
   }, [usuarioId, refreshTrigger, fetchPosteos]);
@@ -158,6 +165,8 @@ export default function PublicacionesUsuarioGrid({
 
   // 🖼 Modal abrir detalle
   const openFirstModal = async (posteo: Posteo) => {
+    if (openingPostId) return;
+    setOpeningPostId(posteo._id);
     try {
       const data = await apiGet<ApiResponse<{ posteo: Posteo; isFollowing: boolean; isFavorito: boolean }>>(
         fetchWithAuth,
@@ -177,13 +186,15 @@ export default function PublicacionesUsuarioGrid({
       } else {
         setToast({ message: msg, type: "danger" });
       }
+    } finally {
+      setOpeningPostId(null);
     }
   };
 
   // 🗑️🚩 Remover post del grid (eliminación o reporte) con su mensaje de confirmación
   const removerPosteoDelGrid = (postId: string, mensaje: string) => {
     setPosteos((prev) => prev.filter((p) => p._id !== postId));
-    onPostCountChange?.(posteos.length - 1);
+    onPostRemoved?.();
     setIsFirstModalOpen(false);
     setSelectedImage(null);
     setToast({ message: mensaje, type: "success" });
@@ -211,10 +222,6 @@ export default function PublicacionesUsuarioGrid({
     return <p className="text-center mt-3">Cargando publicaciones...</p>;
   }
 
-  if (!loading && posteos.length === 0) {
-    return <p className="text-center mt-3">Este usuario no tiene publicaciones</p>;
-  }
-
   return (
     <>
       {refreshing && (
@@ -224,35 +231,56 @@ export default function PublicacionesUsuarioGrid({
         </div>
       )}
 
+      {/* Sin publicaciones (aquí, y no en un return aparte, para que el toast sí se vea) */}
+      {posteos.length === 0 && !nextUrl && (
+        <div className="text-center py-5" style={{ color: "var(--tlx-texto-secundario)" }}>
+          <FiCamera size={40} aria-hidden="true" />
+          <p className="mt-3 mb-0">Este usuario aún no tiene publicaciones</p>
+        </div>
+      )}
+
       {/* 🧩 Grid de publicaciones */}
       <div
-        className="row g-0"
+        className={perfil.grid_publicaciones}
         style={{ opacity: refreshing ? 0.6 : 1, transition: "opacity 0.3s" }}
       >
-        {posteos.map((posteo) => (
-          <div key={posteo._id} className="col-6 col-sm-6 col-md-4 col-lg-4">
-            <div className="card position-relative">
-              <Image
-                src={posteo.public_id}
-                loader={gridLoader}
-                alt={`Publicación de usuario: ${posteo._id}`}
-                width={200}
-                height={200}
-                className={`${perfil.imagen_grid_perfil_usuario} gallery-image`}
-                style={{ cursor: "pointer" }}
-                onClick={() => openFirstModal(posteo)}
-                priority
-              />
-              {posteo.ocultoPorModeracion && (
+        {posteos.map((posteo, index) => (
+          <button
+            key={posteo._id}
+            type="button"
+            className={perfil.celda_publicacion}
+            onClick={() => openFirstModal(posteo)}
+            aria-busy={openingPostId === posteo._id}
+          >
+            <Image
+              src={posteo.public_id}
+              loader={gridLoader}
+              alt={posteo.texto ? `Ver publicación: ${posteo.texto}` : "Ver publicación"}
+              width={200}
+              height={200}
+              sizes="(max-width: 767px) 33vw, 200px"
+              className={perfil.imagen_grid_perfil_usuario}
+              priority={index < 6}
+            />
+            {posteo.ocultoPorModeracion && (
+              <span
+                className={perfil.badge_en_revision}
+                aria-label="Publicación en revisión"
+              >
+                <FiEyeOff size={12} /> En revisión
+              </span>
+            )}
+            {openingPostId === posteo._id && (
+              <span className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-body bg-opacity-75">
                 <span
-                  className={perfil.badge_en_revision}
-                  aria-label="Publicación en revisión"
-                >
-                  <FiEyeOff size={12} /> En revisión
-                </span>
-              )}
-            </div>
-          </div>
+                  className="spinner-border spinner-border-sm"
+                  style={{ color: "var(--tlx-cafe-enlace)" }}
+                  role="status"
+                  aria-label="Abriendo publicación"
+                />
+              </span>
+            )}
+          </button>
         ))}
       </div>
 
@@ -267,7 +295,7 @@ export default function PublicacionesUsuarioGrid({
           )}
         </div>
       ) : (
-        posteos.length > 0 && (
+        haPaginado && posteos.length > 0 && (
           <p className="text-center text-muted mt-3">
             No hay más publicaciones para mostrar.
           </p>

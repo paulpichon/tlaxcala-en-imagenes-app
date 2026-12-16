@@ -318,6 +318,8 @@ export interface PublicacionesUsuarioProps {
   usuarioId?: string;
   refreshTrigger?: number;
   onPostCountChange?: (count: number) => void; // ✅ nuevo
+  /** Se quitó un posteo del grid (eliminado o reportado): restar 1 al total. */
+  onPostRemoved?: () => void;
   /**
    * Insignias del dueño del perfil (`GET /api/usuarios/:url`). La grilla no
    * trae `insignias` del autor, así que `ImageModal` las toma de aquí (F2).
