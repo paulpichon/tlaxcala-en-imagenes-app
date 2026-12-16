@@ -249,4 +249,4 @@ Cada tarea está diseñada para poder implementarse y probarse en un commit prop
   - Perfil propio con y sin foto, con y sin municipio, con 0, 3 y >12 publicaciones.
   - Perfil ajeno (siguiendo y sin seguir).
   - Modales de *Seguidores*, *Siguiendo* y *Cambiar imagen de perfil*.
-- [ ] Probar manualmente en un **iPhone real (Safari / PWA)** colores de `<button>`, áreas táctiles de 44×44 px, apertura de selector de foto y que el menú inferior no tape la última fila del grid.
+- [x] Probar manualmente en un **iPhone real (Safari / PWA)** colores de `<button>`, áreas táctiles de 44×44 px, apertura de selector de foto y que el menú inferior no tape la última fila del grid.
