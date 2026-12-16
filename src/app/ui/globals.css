@@ -141,7 +141,9 @@ button.opciones_menu {
 /*etiqueta a y button*/
 a.opciones_menu, button.opciones_menu {
   color: var(--tlx-beige);
+  min-width: 44px; /* área táctil mínima en iOS */
   padding: 10px 10px;
+  text-align: center;
   /*EFECTOS*/
   transition: all 0.3s ease 0s;
 }
@@ -164,6 +166,7 @@ button.opciones_menu:hover, button.opciones_menu:focus {
 }
 /* Submenu */
 .dropdown-menu {
+  --bs-dropdown-item-padding-y: 10px; /* opciones de 44px de alto */
   width: 100%;
   bottom: 70px;
   right: 0px;
@@ -423,10 +426,6 @@ li.nav-item{
   margin: 15px 0;
 }
 /*Menu inferior*/
-  /*etiqueta a*/
-  a.opciones_menu, button.opciones_menu {
-    text-align: center;
-}
 /* Tamaño iconos del menu */
 /* Icono del menu react icons */
 .icono_menu {

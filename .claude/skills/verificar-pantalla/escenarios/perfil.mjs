@@ -35,6 +35,15 @@ export default {
         await p.revisar("final");
       },
     },
+    menu: {
+      anchos: [360, 390, 600, 768, 1280], // 600: el menú cambia de medidas desde 576
+      api: { "GET /api/notificaciones/nuevas-notificaciones": { datos: { totalNoLeidas: 12 } } },
+      async pasos(p) {
+        await p.clic("Más opciones");
+        p.comprobar(await p.hayTexto("Favoritos"), "no se abrió el menú de cuenta");
+        await p.revisar("abierto");
+      },
+    },
     "sin-fotos": {
       api: { "GET /api/usuarios/:url": perfil(0), "GET /api/posteos/usuario/:id": posteosPaginados(0) },
     },

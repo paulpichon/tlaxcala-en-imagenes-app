@@ -97,7 +97,7 @@ const FOTO = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><
 function medir(ancho) {
   const doc = document.documentElement;
   const accesible = (e) =>
-    (e.getAttribute("aria-label") || e.innerText || e.querySelector("img[alt]")?.alt || e.getAttribute("title") || e.getAttribute("placeholder") || "").replace(/\s+/g, " ").trim();
+    (e.getAttribute("aria-label") || e.innerText || e.querySelector("img[alt]")?.alt || e.querySelector("svg > title")?.textContent || e.getAttribute("title") || e.getAttribute("placeholder") || "").replace(/\s+/g, " ").trim();
   const nombre = (e) => (accesible(e) || `<${e.tagName.toLowerCase()} class="${e.getAttribute("class") ?? ""}">`).slice(0, 60);
   const visible = (e) => {
     const r = e.getBoundingClientRect();

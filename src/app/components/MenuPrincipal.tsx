@@ -65,6 +65,7 @@ export default function MenuPrincipal({ onPostCreated }: Props) {
           <li className="nav-item position-relative" key={name} title={name}>
             {action ? (
               <button
+                type="button"
                 onClick={action}
                 className="nav-link opciones_menu bg-transparent border-0"
                 aria-label={name}
@@ -135,8 +136,11 @@ export default function MenuPrincipal({ onPostCreated }: Props) {
         {/* Dropdown menú de cuenta */}
         <li className="nav-item dropdown" ref={dropdownRef}>
           <button
+            type="button"
             className="nav-link opciones_menu bg-transparent border-0"
             onClick={() => setDropdownOpen(!dropdownOpen)}
+            aria-label="Más opciones"
+            aria-expanded={dropdownOpen}
           >
             <FiAlignJustify className="icono_menu" title="Más opciones" />
             <span className="nombre_opciones_menu">Cuenta</span>
