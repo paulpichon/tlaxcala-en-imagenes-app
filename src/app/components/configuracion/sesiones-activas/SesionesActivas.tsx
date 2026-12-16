@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import {
-  FiArrowLeft,
   FiCheckCircle,
   FiEye,
   FiEyeOff,
@@ -30,6 +28,7 @@ import {
 } from "@/lib/validaciones";
 import { useSesionesActivas } from "@/app/hooks/useSesionesActivas";
 import type { SesionActiva } from "@/types/types";
+import PantallaConfiguracion from "../PantallaConfiguracion";
 
 const MOVIL = /android|ios|iphone|ipad/i;
 
@@ -42,7 +41,6 @@ function ultimaActividad(sesion: SesionActiva): string {
 }
 
 export default function SesionesActivas() {
-  const router = useRouter();
   const { sesiones, loading, error, clearError, recargar, cerrarSesion, cerrarOtras } =
     useSesionesActivas();
 
@@ -188,162 +186,140 @@ export default function SesionesActivas() {
   };
 
   return (
-    <div className="d-flex flex-column bg-light min-vh-100">
-      <div className="bg-white border-bottom p-3">
-        <div className="d-flex align-items-center justify-content-between">
-          <button
-            onClick={() => router.back()}
-            className="btn btn-link text-dark p-2"
-            style={{ fontSize: "24px" }}
-            aria-label="Volver"
-          >
-            <FiArrowLeft />
-          </button>
-          <h2 className="h5 mb-0 fw-bold flex-grow-1 text-center pe-5">
-            Sesiones activas
-          </h2>
+    <PantallaConfiguracion titulo="Sesiones activas">
+      <p className="text-secondary small text-start">
+        Estos son los dispositivos donde tu cuenta tiene una sesión abierta. Si no
+        reconoces alguno, ciérralo y cambia tu contraseña.
+      </p>
+
+      {aviso && (
+        <div className="alert alert-success d-flex align-items-start gap-2" role="status">
+          <FiCheckCircle size={20} className="flex-shrink-0 mt-1" />
+          <div>{aviso}</div>
         </div>
-      </div>
+      )}
 
-      <div className="flex-grow-1 p-4">
-        <div className="container mt-4" style={{ maxWidth: "500px" }}>
-          <div className="bg-white shadow-sm rounded-4 p-4 border">
-            <p className="text-secondary small text-start">
-              Estos son los dispositivos donde tu cuenta tiene una sesión abierta. Si no
-              reconoces alguno, ciérralo y cambia tu contraseña.
-            </p>
-
-            {aviso && (
-              <div className="alert alert-success d-flex align-items-start gap-2" role="status">
-                <FiCheckCircle size={20} className="flex-shrink-0 mt-1" />
-                <div>{aviso}</div>
-              </div>
-            )}
-
-            {loading ? (
-              <div className="text-center py-4">
-                <div className="spinner-border text-secondary" role="status">
-                  <span className="visually-hidden">Cargando sesiones...</span>
-                </div>
-              </div>
-            ) : error && sesiones.length === 0 ? (
-              <div className="text-center py-3">
-                <p className="text-danger fw-semibold">{error}</p>
-                <button type="button" className="btn btn-outline-secondary" onClick={recargar}>
-                  Reintentar
-                </button>
-              </div>
-            ) : (
-              <>
-                {error && (
-                  <p className="text-danger fw-semibold text-center" role="alert">
-                    {error}
-                  </p>
-                )}
-                {sesiones.length === 0 ? (
-                  <div className="text-center py-3">
-                    <p className="text-secondary">No hay sesiones activas para mostrar.</p>
-                    <button type="button" className="btn btn-outline-secondary" onClick={recargar}>
-                      Reintentar
-                    </button>
-                  </div>
-                ) : (
-                  <ul className="list-group mb-3">{sesiones.map(renderSesion)}</ul>
-                )}
-
-                {hayOtras && !mostrarFormOtras && (
-                  <button
-                    type="button"
-                    className="btn btn-outline-danger w-100 py-2 fw-bold"
-                    disabled={cerrandoId !== null}
-                    onClick={() => {
-                      setAviso(null);
-                      setConfirmandoId(null);
-                      setMostrarFormOtras(true);
-                    }}
-                  >
-                    Cerrar todas las demás sesiones
-                  </button>
-                )}
-
-                {mostrarFormOtras && (
-                  <form onSubmit={handleSubmit(onCerrarOtras)} noValidate className="border rounded-3 p-3">
-                    <p className="small text-start mb-2">
-                      Por seguridad, confirma tu contraseña actual. Esta sesión seguirá
-                      abierta.
-                    </p>
-                    <div className="mb-3 text-start">
-                      <label className="form-label fw-medium" htmlFor="passwordActual">
-                        Contraseña actual
-                      </label>
-                      <div style={{ position: "relative" }}>
-                        <input
-                          id="passwordActual"
-                          type={passwordVisible ? "text" : "password"}
-                          autoComplete="current-password"
-                          maxLength={MAX_PASSWORD}
-                          disabled={enviandoOtras}
-                          className={`form-control ${errors.passwordActual ? "is-invalid" : ""}`}
-                          style={{ paddingRight: "3rem" }}
-                          {...register("passwordActual")}
-                        />
-                        <button
-                          type="button"
-                          tabIndex={-1}
-                          onClick={() => setPasswordVisible((v) => !v)}
-                          aria-label={passwordVisible ? "Ocultar contraseña" : "Mostrar contraseña"}
-                          style={{
-                            position: "absolute",
-                            right: "0.75rem",
-                            top: "50%",
-                            transform: "translateY(-50%)",
-                            background: "transparent",
-                            border: "none",
-                            cursor: "pointer",
-                            color: "var(--tlx-texto-secundario)",
-                            padding: "0.25rem",
-                            display: "flex",
-                            alignItems: "center",
-                          }}
-                        >
-                          {passwordVisible ? <FiEyeOff size={20} /> : <FiEye size={20} />}
-                        </button>
-                      </div>
-                      {errors.passwordActual && (
-                        <div className="invalid-feedback d-block">
-                          {errors.passwordActual.message}
-                        </div>
-                      )}
-                    </div>
-
-                    {errorOtras && (
-                      <p className="text-danger fw-semibold text-center">{errorOtras}</p>
-                    )}
-
-                    <div className="d-flex gap-2">
-                      <button
-                        type="button"
-                        className="btn btn-outline-secondary flex-fill"
-                        disabled={enviandoOtras}
-                        onClick={cancelarFormOtras}
-                      >
-                        Cancelar
-                      </button>
-                      <button
-                        type="submit"
-                        className="btn btn-danger flex-fill fw-bold"
-                        disabled={enviandoOtras}
-                      >
-                        {enviandoOtras ? "Cerrando..." : "Cerrar las demás"}
-                      </button>
-                    </div>
-                  </form>
-                )}
-              </>
-            )}
+      {loading ? (
+        <div className="text-center py-4">
+          <div className="spinner-border text-secondary" role="status">
+            <span className="visually-hidden">Cargando sesiones...</span>
           </div>
         </div>
-      </div>
-    </div>
+      ) : error && sesiones.length === 0 ? (
+        <div className="text-center py-3">
+          <p className="text-danger fw-semibold">{error}</p>
+          <button type="button" className="btn btn-outline-secondary" onClick={recargar}>
+            Reintentar
+          </button>
+        </div>
+      ) : (
+        <>
+          {error && (
+            <p className="text-danger fw-semibold text-center" role="alert">
+              {error}
+            </p>
+          )}
+          {sesiones.length === 0 ? (
+            <div className="text-center py-3">
+              <p className="text-secondary">No hay sesiones activas para mostrar.</p>
+              <button type="button" className="btn btn-outline-secondary" onClick={recargar}>
+                Reintentar
+              </button>
+            </div>
+          ) : (
+            <ul className="list-group mb-3">{sesiones.map(renderSesion)}</ul>
+          )}
+
+          {hayOtras && !mostrarFormOtras && (
+            <button
+              type="button"
+              className="btn btn-outline-danger w-100 py-2 fw-bold"
+              disabled={cerrandoId !== null}
+              onClick={() => {
+                setAviso(null);
+                setConfirmandoId(null);
+                setMostrarFormOtras(true);
+              }}
+            >
+              Cerrar todas las demás sesiones
+            </button>
+          )}
+
+          {mostrarFormOtras && (
+            <form onSubmit={handleSubmit(onCerrarOtras)} noValidate className="border rounded-3 p-3">
+              <p className="small text-start mb-2">
+                Por seguridad, confirma tu contraseña actual. Esta sesión seguirá
+                abierta.
+              </p>
+              <div className="mb-3 text-start">
+                <label className="form-label fw-medium" htmlFor="passwordActual">
+                  Contraseña actual
+                </label>
+                <div style={{ position: "relative" }}>
+                  <input
+                    id="passwordActual"
+                    type={passwordVisible ? "text" : "password"}
+                    autoComplete="current-password"
+                    maxLength={MAX_PASSWORD}
+                    disabled={enviandoOtras}
+                    className={`form-control ${errors.passwordActual ? "is-invalid" : ""}`}
+                    style={{ paddingRight: "3rem" }}
+                    {...register("passwordActual")}
+                  />
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    onClick={() => setPasswordVisible((v) => !v)}
+                    aria-label={passwordVisible ? "Ocultar contraseña" : "Mostrar contraseña"}
+                    style={{
+                      position: "absolute",
+                      right: "0.75rem",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      background: "transparent",
+                      border: "none",
+                      cursor: "pointer",
+                      color: "var(--tlx-texto-secundario)",
+                      padding: "0.25rem",
+                      display: "flex",
+                      alignItems: "center",
+                    }}
+                  >
+                    {passwordVisible ? <FiEyeOff size={20} /> : <FiEye size={20} />}
+                  </button>
+                </div>
+                {errors.passwordActual && (
+                  <div className="invalid-feedback d-block">
+                    {errors.passwordActual.message}
+                  </div>
+                )}
+              </div>
+
+              {errorOtras && (
+                <p className="text-danger fw-semibold text-center">{errorOtras}</p>
+              )}
+
+              <div className="d-flex gap-2">
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary flex-fill"
+                  disabled={enviandoOtras}
+                  onClick={cancelarFormOtras}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-danger flex-fill fw-bold"
+                  disabled={enviandoOtras}
+                >
+                  {enviandoOtras ? "Cerrando..." : "Cerrar las demás"}
+                </button>
+              </div>
+            </form>
+          )}
+        </>
+      )}
+    </PantallaConfiguracion>
   );
 }

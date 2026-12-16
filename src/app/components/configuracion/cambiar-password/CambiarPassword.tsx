@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FiArrowLeft, FiEye, FiEyeOff, FiCheckCircle } from "react-icons/fi";
+import { FiEye, FiEyeOff, FiCheckCircle } from "react-icons/fi";
 import { useAuth } from "@/context/AuthContext";
 import {
   apiPut,
@@ -22,12 +21,12 @@ import {
   MAX_PASSWORD,
 } from "@/lib/validaciones";
 import type { ApiResponse } from "@/types/types";
+import PantallaConfiguracion from "../PantallaConfiguracion";
 import PasswordRequisitos from "../editar-perfil/PasswordRequisitos";
 
 type Campo = keyof CambiarPasswordSchema;
 
 export default function CambiarPassword() {
-  const router = useRouter();
   const { fetchWithAuth } = useAuth();
   const {
     register,
@@ -168,64 +167,43 @@ export default function CambiarPassword() {
   );
 
   return (
-    <div className="d-flex flex-column bg-light min-vh-100">
-      <div className="bg-white border-bottom p-3">
-        <div className="d-flex align-items-center justify-content-between">
-          <button
-            onClick={() => router.back()}
-            className="btn btn-link text-dark p-2"
-            style={{ fontSize: "24px" }}
-          >
-            <FiArrowLeft />
-          </button>
-          <h2 className="h5 mb-0 fw-bold flex-grow-1 text-center pe-5">
-            Cambiar contraseña
-          </h2>
-        </div>
-      </div>
-
-      <div className="flex-grow-1 p-4">
-        <div className="container mt-4" style={{ maxWidth: "500px" }}>
-          <div className="bg-white shadow-sm rounded-4 p-4 border">
-            {exito && (
-              <div className="alert alert-success d-flex align-items-start gap-2" role="status">
-                <FiCheckCircle size={20} className="flex-shrink-0 mt-1" />
-                <div>
-                  <strong>Contraseña actualizada.</strong>{" "}
-                  {sesionesCerradas > 0
-                    ? `Por seguridad, se cerraron ${sesionesCerradas} ${
-                        sesionesCerradas === 1 ? "otra sesión" : "otras sesiones"
-                      } en tus demás dispositivos. Esta sesión sigue activa.`
-                    : "No había otras sesiones abiertas. Esta sesión sigue activa."}
-                </div>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit(onSubmit)} noValidate>
-              {renderCampo("passwordActual", "Contraseña actual", "current-password")}
-              {renderCampo("passwordNueva", "Nueva contraseña", "new-password", {
-                onFocus: () => setShowRequisitos(true),
-                onBlur: () => setShowRequisitos(false),
-              })}
-              <PasswordRequisitos password={passwordNueva ?? ""} visible={showRequisitos} />
-              <div className="mt-3" />
-              {renderCampo("confirmPassword", "Confirmar nueva contraseña", "new-password")}
-
-              {serverError && (
-                <p className="text-danger fw-semibold text-center">{serverError}</p>
-              )}
-
-              <button
-                type="submit"
-                className="btn btn-tlx w-100"
-                disabled={loading || exito}
-              >
-                {loading ? "Guardando..." : "Cambiar contraseña"}
-              </button>
-            </form>
+    <PantallaConfiguracion titulo="Cambiar contraseña">
+      {exito && (
+        <div className="alert alert-success d-flex align-items-start gap-2" role="status">
+          <FiCheckCircle size={20} className="flex-shrink-0 mt-1" />
+          <div>
+            <strong>Contraseña actualizada.</strong>{" "}
+            {sesionesCerradas > 0
+              ? `Por seguridad, se cerraron ${sesionesCerradas} ${
+                  sesionesCerradas === 1 ? "otra sesión" : "otras sesiones"
+                } en tus demás dispositivos. Esta sesión sigue activa.`
+              : "No había otras sesiones abiertas. Esta sesión sigue activa."}
           </div>
         </div>
-      </div>
-    </div>
+      )}
+
+      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        {renderCampo("passwordActual", "Contraseña actual", "current-password")}
+        {renderCampo("passwordNueva", "Nueva contraseña", "new-password", {
+          onFocus: () => setShowRequisitos(true),
+          onBlur: () => setShowRequisitos(false),
+        })}
+        <PasswordRequisitos password={passwordNueva ?? ""} visible={showRequisitos} />
+        <div className="mt-3" />
+        {renderCampo("confirmPassword", "Confirmar nueva contraseña", "new-password")}
+
+        {serverError && (
+          <p className="text-danger fw-semibold text-center">{serverError}</p>
+        )}
+
+        <button
+          type="submit"
+          className="btn btn-tlx w-100"
+          disabled={loading || exito}
+        >
+          {loading ? "Guardando..." : "Cambiar contraseña"}
+        </button>
+      </form>
+    </PantallaConfiguracion>
   );
 }

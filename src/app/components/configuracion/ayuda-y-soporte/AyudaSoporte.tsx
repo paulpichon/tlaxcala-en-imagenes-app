@@ -10,14 +10,8 @@
 // 📦 IMPORTACIONES
 // =============================
 
-// Navegación programática de Next.js
-import { useRouter } from 'next/navigation';
-
 // React hooks
 import { useState } from 'react';
-
-// Icono de flecha para regresar
-import { FiArrowLeft } from "react-icons/fi";
 
 import { useAuth } from '@/context/AuthContext';
 import ToastGlobal from '@/app/components/ToastGlobal';
@@ -26,6 +20,7 @@ import { schemaAyudaSoporte } from '@/lib/validaciones';
 import Link from 'next/link';
 import { apiPost, isApiError, isRateLimit, getUserMessage } from '@/lib/apiClient';
 import { ApiResponse } from '@/types/types';
+import PantallaConfiguracion from "../PantallaConfiguracion";
 
 export default function AyudaSoporte() {
 
@@ -33,7 +28,6 @@ export default function AyudaSoporte() {
   // 🔹 Hooks y estados
   // =============================
 
-  const router = useRouter();
   const { fetchWithAuth } = useAuth();
 
   // Tipo de problema seleccionado
@@ -119,176 +113,138 @@ export default function AyudaSoporte() {
 
   return (
     <>
-      <div className="d-flex flex-column bg-light min-vh-100">
+      <PantallaConfiguracion titulo="Ayuda y soporte">
+        <h6 className="fw-bold mb-3">
+          ¿En qué podemos ayudarte?
+        </h6>
 
-        {/* =============================
-            🔹 HEADER
-        ============================== */}
-        <div className="bg-white border-bottom p-3">
-          <div className="d-flex align-items-center justify-content-between">
-            
-            {/* Botón regresar */}
-            <button
-              onClick={() => router.back()}
-              className="btn btn-link text-dark p-2"
-              style={{ fontSize: '24px' }}
+        <form onSubmit={handleSubmit} noValidate>
+
+          {/* =============================
+              🔹 SELECT TIPO PROBLEMA
+          ============================== */}
+          <div className="mb-3">
+            <label className="form-label small text-muted">
+              Tipo de ayuda
+            </label>
+
+            <select
+              className={`form-select ${formErrors.tipo_problema ? 'is-invalid' : ''}`}
+              value={tipoAyuda}
+              onChange={(e) => {
+                setTipoAyuda(e.target.value);
+                setFormErrors(prev => ({ ...prev, tipo_problema: undefined }));
+              }}
+              disabled={loading}
             >
-              <FiArrowLeft />
-            </button>
+              <option value="">Selecciona una opción</option>
+              <option value="cuenta">Problemas con mi cuenta</option>
+              <option value="publicacion">Problemas con una publicación</option>
+              <option value="seguridad">Seguridad o acceso</option>
+              <option value="reporte">Reportar usuario</option>
+              <option value="otro">Otro</option>
+            </select>
 
-            {/* Título */}
-            <h2 className="h5 mb-0 fw-bold flex-grow-1 text-center pe-5">
-              Ayuda y soporte
-            </h2>
+            {formErrors.tipo_problema && (
+              <div className="invalid-feedback">
+                {formErrors.tipo_problema}
+              </div>
+            )}
           </div>
-        </div>
+
+          {/* =============================
+              🔹 TEXTAREA MENSAJE
+          ============================== */}
+          <div className="mb-2">
+            <label className="form-label small text-muted">
+              Describe tu problema
+            </label>
+
+            <textarea
+              className={`form-control ${formErrors.descripcion_problema_usuario ? 'is-invalid' : ''}`}
+              rows={4}
+              maxLength={1000}
+              placeholder="Explícanos con el mayor detalle posible..."
+              value={mensaje}
+              onChange={(e) => {
+                setMensaje(e.target.value);
+                setFormErrors(prev => ({ ...prev, descripcion_problema_usuario: undefined }));
+              }}
+              disabled={loading}
+            />
+
+            {formErrors.descripcion_problema_usuario && (
+              <div className="invalid-feedback">
+                {formErrors.descripcion_problema_usuario}
+              </div>
+            )}
+          </div>
+
+          {/* =============================
+              🔹 CONTADOR CARACTERES
+          ============================== */}
+          <div className={`text-end small mb-3 ${
+            mensaje.length > 900 ? 'text-danger' : 'text-muted'
+          }`}>
+            {mensaje.length}/1000 caracteres
+          </div>
+
+          {/* =============================
+              🔹 BOTÓN ENVÍO
+          ============================== */}
+          <div className="d-grid">
+            <button
+              type="submit"
+              className="btn btn-tlx"
+              disabled={loading}
+            >
+              {loading ? 'Enviando...' : 'Enviar solicitud'}
+            </button>
+          </div>
+
+        </form>
 
         {/* =============================
-            🔹 CONTENIDO PRINCIPAL
+            🔹 SECCIÓN LEGAL
         ============================== */}
-        <div className="flex-grow-1 p-4">
-          <div className="container" style={{ maxWidth: '500px' }}>
+        <div className="mt-4 pt-3 border-top text-center small text-muted">
+          <p className="mb-2">
+            Al enviar esta solicitud aceptas nuestras políticas.
+          </p>
 
-            <div className="card shadow-sm border-0">
-              <div className="card-body">
+          <div className="d-flex justify-content-center flex-wrap gap-2">
 
-                <h6 className="fw-bold mb-3">
-                  ¿En qué podemos ayudarte?
-                </h6>
+            <Link 
+              href="/legal/politica-de-privacidad"
+              className="text-decoration-none fw-semibold"
+              target="_blank"
+            >
+              Política de privacidad
+            </Link>
 
-                <form onSubmit={handleSubmit} noValidate>
+            <span>·</span>
 
-                  {/* =============================
-                      🔹 SELECT TIPO PROBLEMA
-                  ============================== */}
-                  <div className="mb-3">
-                    <label className="form-label small text-muted">
-                      Tipo de ayuda
-                    </label>
+            <Link 
+              href="/legal/terminos-y-condiciones"
+              className="text-decoration-none fw-semibold"
+              target="_blank"
+            >
+              Términos y condiciones
+            </Link>
 
-                    <select
-                      className={`form-select ${formErrors.tipo_problema ? 'is-invalid' : ''}`}
-                      value={tipoAyuda}
-                      onChange={(e) => {
-                        setTipoAyuda(e.target.value);
-                        setFormErrors(prev => ({ ...prev, tipo_problema: undefined }));
-                      }}
-                      disabled={loading}
-                    >
-                      <option value="">Selecciona una opción</option>
-                      <option value="cuenta">Problemas con mi cuenta</option>
-                      <option value="publicacion">Problemas con una publicación</option>
-                      <option value="seguridad">Seguridad o acceso</option>
-                      <option value="reporte">Reportar usuario</option>
-                      <option value="otro">Otro</option>
-                    </select>
+            <span>·</span>
 
-                    {formErrors.tipo_problema && (
-                      <div className="invalid-feedback">
-                        {formErrors.tipo_problema}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* =============================
-                      🔹 TEXTAREA MENSAJE
-                  ============================== */}
-                  <div className="mb-2">
-                    <label className="form-label small text-muted">
-                      Describe tu problema
-                    </label>
-
-                    <textarea
-                      className={`form-control ${formErrors.descripcion_problema_usuario ? 'is-invalid' : ''}`}
-                      rows={4}
-                      maxLength={1000}
-                      placeholder="Explícanos con el mayor detalle posible..."
-                      value={mensaje}
-                      onChange={(e) => {
-                        setMensaje(e.target.value);
-                        setFormErrors(prev => ({ ...prev, descripcion_problema_usuario: undefined }));
-                      }}
-                      disabled={loading}
-                    />
-
-                    {formErrors.descripcion_problema_usuario && (
-                      <div className="invalid-feedback">
-                        {formErrors.descripcion_problema_usuario}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* =============================
-                      🔹 CONTADOR CARACTERES
-                  ============================== */}
-                  <div className={`text-end small mb-3 ${
-                    mensaje.length > 900 ? 'text-danger' : 'text-muted'
-                  }`}>
-                    {mensaje.length}/1000 caracteres
-                  </div>
-
-                  {/* =============================
-                      🔹 BOTÓN ENVÍO
-                  ============================== */}
-                  <div className="d-grid">
-                    <button
-                      type="submit"
-                      className="btn btn-tlx"
-                      disabled={loading}
-                    >
-                      {loading ? 'Enviando...' : 'Enviar solicitud'}
-                    </button>
-                  </div>
-
-                </form>
-
-                {/* =============================
-                    🔹 SECCIÓN LEGAL
-                ============================== */}
-                <div className="mt-4 pt-3 border-top text-center small text-muted">
-                  <p className="mb-2">
-                    Al enviar esta solicitud aceptas nuestras políticas.
-                  </p>
-
-                  <div className="d-flex justify-content-center flex-wrap gap-2">
-
-                    <Link 
-                      href="/legal/politica-de-privacidad"
-                      className="text-decoration-none fw-semibold"
-                      target="_blank"
-                    >
-                      Política de privacidad
-                    </Link>
-
-                    <span>·</span>
-
-                    <Link 
-                      href="/legal/terminos-y-condiciones"
-                      className="text-decoration-none fw-semibold"
-                      target="_blank"
-                    >
-                      Términos y condiciones
-                    </Link>
-
-                    <span>·</span>
-
-                    <Link 
-                      href="/contacto"
-                      className="text-decoration-none fw-semibold"
-                      target="_blank"
-                    >
-                      Contacto
-                    </Link>
-
-                  </div>
-                </div>
-
-              </div>
-            </div>
+            <Link 
+              href="/contacto"
+              className="text-decoration-none fw-semibold"
+              target="_blank"
+            >
+              Contacto
+            </Link>
 
           </div>
         </div>
-      </div>
+      </PantallaConfiguracion>
 
       {/* =============================
           🔹 TOAST GLOBAL

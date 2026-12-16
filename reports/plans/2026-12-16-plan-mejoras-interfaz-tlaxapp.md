@@ -266,12 +266,12 @@ Plan elaborado a partir de las 14 capturas de escritorio en `imagenes_interfaz_t
   - `src/app/configuracion/faq/page.tsx`
   - (Opcional recomendado) Crear componente compartido `src/app/components/configuracion/HeaderConfiguracion.tsx`
 - **Cambios detallados:**
-  - [ ] Crear/aplicar un encabezado único para las pantallas de configuración:
+  - [x] Crear/aplicar un encabezado único para las pantallas de configuración:
     - `position: sticky; top: 56px; z-index: 1010;` sobre `var(--tlx-fondo)` con `border-bottom`.
     - En `/configuracion` (sin botón *Volver*): título `<h1>` centrado real (eliminar `<div style={{ width: '32px' }}></div>` de `Configuraciones.tsx:23`).
     - En las 7 subpáginas (con botón *Volver*): botón `<button type="button" aria-label="Volver">` de **44×44 px** a la izquierda y un espaciador simétrico de `44px` (`aria-hidden="true"`) a la derecha para que el título `<h1>` quede matemáticamente centrado en cualquier ancho (con fallback a `router.push("/configuracion")` si no hay historial interno).
-  - [ ] Asegurar `min-vh-100 pb-5 pb-md-0` y el mismo contenedor de tarjeta (`maxWidth: 520px`, `bg-white shadow-sm rounded-4 p-4 border`, mismo `py-4 px-3`) en todas las subpáginas.
-  - [ ] En `Configuraciones.tsx`:
+  - [x] Asegurar `min-vh-100 pb-5 pb-md-0` y el mismo contenedor de tarjeta (`maxWidth: 520px`, `bg-white shadow-sm rounded-4 p-4 border`, mismo `py-4 px-3`) en todas las subpáginas.
+  - [x] En `Configuraciones.tsx`:
     - Quitar la clase inexistente `material-symbols-outlined` de los `FiChevronRight`.
     - Cambiar `"FAQ (Preguntas frecuentes)"` por `"Preguntas frecuentes"`.
     - En el modal *"Confirmar cierre de sesión"*, cambiar `btn-secondary` a `btn-outline-secondary` y añadir cierre con `FiX`, backdrop y tecla `Escape`.
@@ -293,7 +293,7 @@ Plan elaborado a partir de las 14 capturas de escritorio en `imagenes_interfaz_t
   - [ ] **Unificar campos y alineación:**
     - Alinear `<label>` y mensajes de error a la izquierda (`text-start`) en lugar de heredar `text-center`.
     - Usar `form-control` y `form-select` estándar (`1rem` = 16 px, seguro en Safari iOS) en **todos** los campos del formulario, eliminando la mezcla con `form-control-lg` / `form-select-lg`, y agregar `htmlFor` / `id` en *Correo*, *Entidad*, *Municipio* y *Género*.
-  - [ ] **Validación de `fecha_nacimiento` (`useEditarPerfil.ts:28-31` y `PerfilForm.tsx:147`):** añadir atributo `max` (y `min`, ej. `1900-01-01`) en el `<input type="date">` y validación en `perfilSchema` para impedir fechas futuras o menores a la edad mínima permitida (evitando casos como `15/12/2026`).
+  - [ ] **Validación de `fecha_nacimiento` (`useEditarPerfil.ts:28-31` y `PerfilForm.tsx:147`):** añadir atributo `max` (y `min`, ej. `1900-01-01`) en el `<input type="date">` y validación en `perfilSchema` para impedir fechas futuras o menores a la edad mínima permitida: **18 años**, según los Términos §3.1 (decisión del 2026-12-16) (evitando casos como `15/12/2026`).
   - [ ] **Encabezado del formulario (`PerfilHeader.tsx`):** quitar la cursiva `<em>` en `@usuario` (usar texto normal en `--tlx-texto-secundario`), corregir `object-cover` → `object-fit-cover`, y añadir `type="button"` y `aria-label="Cambiar foto de perfil"` al botón circular `FiCamera` (44×44 px).
   - [ ] **Botón `"Guardar cambios"` (`PerfilForm.tsx:209-218`):** quitar el padding horizontal extra `p-4` que lo hace más angosto que los inputs (usar `pt-3 mt-4 border-top`), reemplazar `.btnGuardarCambiarMedium` por `btn btn-tlx w-100`, y deshabilitarlo también cuando el usuario no haya hecho ningún cambio respecto a los datos iniciales (`!hayCambios`).
 - **Criterio de aceptación:** `Editar perfil` cumple 100 % el estándar sin azul ni verde innecesario, todos sus campos miden lo mismo con labels a la izquierda, rechaza fechas futuras y el botón *Guardar cambios* ocupa todo el ancho de la tarjeta.
@@ -332,6 +332,7 @@ Plan elaborado a partir de las 14 capturas de escritorio en `imagenes_interfaz_t
 ### Pendientes detectados durante la implementación
 
 - [ ] **Error de carga en `/favoritos`** (detectado en la Tarea 1): `Favoritos.tsx` solo escribe el fallo en consola, así que un error de red o `500` se muestra como *"Aún no tienes favoritos guardados"*. Debe mostrar un mensaje de error y un botón *"Reintentar"* (regla de `estandar-diseno`: un error nunca se muestra como lista vacía).
+- [ ] **Edad mínima contradictoria en los textos legales** (detectado antes de la Tarea 8): los Términos (§3.1) exigen 18 años; la Política de Privacidad acepta también a menores con consentimiento de sus padres o tutores. Requiere revisión humana.
 
 ---
 

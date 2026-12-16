@@ -1,0 +1,40 @@
+/* Armazón común de /configuracion y sus subpáginas (PantallaConfiguracion) */
+
+/* Queda fijo bajo HeaderSuperior (56px, z-index 1020) */
+.encabezado {
+  position: sticky;
+  top: 56px;
+  z-index: 1010;
+  background-color: var(--tlx-fondo);
+}
+
+.titulo {
+  font-size: var(--tlx-letra-lg);
+  font-weight: 600;
+}
+
+/* El espaciador mide lo mismo que «Volver» para que el título quede centrado */
+.volver,
+.espaciador {
+  flex: 0 0 44px;
+  height: 44px;
+}
+
+.volver {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--tlx-texto);
+}
+
+.contenido {
+  max-width: 520px;
+}
+
+/* Área táctil mínima en iOS */
+.boton {
+  min-height: 44px;
+}

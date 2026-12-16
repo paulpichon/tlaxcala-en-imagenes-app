@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FiArrowLeft, FiAlertTriangle } from "react-icons/fi";
+import { FiAlertTriangle } from "react-icons/fi";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -14,6 +14,7 @@ import {
   getUserMessage,
   ApiErrorCode,
 } from "@/lib/apiClient";
+import PantallaConfiguracion from "../PantallaConfiguracion";
 
 const MAX_PASSWORD = 128;
 
@@ -95,92 +96,71 @@ export default function EliminarCuenta() {
   };
 
   return (
-    <div className="d-flex flex-column bg-light min-vh-100">
-      {/* Header */}
-      <div className="bg-white border-bottom p-3">
-        <div className="d-flex align-items-center justify-content-between">
-          <button
-            onClick={() => router.back()}
-            className="btn btn-link text-dark p-2"
-            style={{ fontSize: "24px" }}
+    <PantallaConfiguracion titulo="Eliminar cuenta">
+      <div className="text-center">
+
+        <FiAlertTriangle size={50} className="text-danger mb-3" />
+
+        <h5 className="fw-bold mb-3 text-danger">
+          Esta acción es irreversible
+        </h5>
+
+        <p className="text-muted mb-4">
+          Al eliminar tu cuenta, se borrarán permanentemente tus publicaciones,
+          seguidores, mensajes y toda tu información asociada.
+        </p>
+
+        <p className="fw-semibold mb-2">
+          Para confirmar, escribe: <span className="text-danger">ELIMINAR</span>
+        </p>
+
+        <input
+          type="text"
+          className="form-control text-center mb-3"
+          value={confirmacion}
+          onChange={(e) => setConfirmacion(e.target.value)}
+          placeholder="Escribe ELIMINAR"
+          disabled={loading || eliminada}
+        />
+
+        <p className="fw-semibold mb-2">Ingresa tu contraseña actual</p>
+
+        <input
+          type="password"
+          className={`form-control text-center ${errorPassword ? "is-invalid" : "mb-4"}`}
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            if (errorPassword) setErrorPassword("");
+          }}
+          placeholder="Contraseña actual"
+          autoComplete="current-password"
+          maxLength={MAX_PASSWORD}
+          disabled={loading || eliminada}
+        />
+        {errorPassword && (
+          <div className="invalid-feedback d-block mb-4">{errorPassword}</div>
+        )}
+
+        <button
+          disabled={!puedeEliminar}
+          onClick={eliminarCuenta}
+          className="btn btn-danger w-100 py-2 fw-bold"
+        >
+          {loading ? "Eliminando..." : "Eliminar definitivamente"}
+        </button>
+
+        {mensaje && (
+          <p
+            className={`mt-3 text-center fw-semibold ${
+              eliminada ? "text-success" : "text-danger"
+            }`}
           >
-            <FiArrowLeft />
-          </button>
-          <h2 className="h5 mb-0 fw-bold flex-grow-1 text-center pe-5">
-            Eliminar cuenta
-          </h2>
-        </div>
+            {mensaje}
+          </p>
+        )}
+
       </div>
-
-      {/* Contenido */}
-      <div className="flex-grow-1 p-4">
-        <div className="container" style={{ maxWidth: '500px' }}>
-          <div className="bg-white shadow-sm rounded-4 p-4 border text-center">
-
-            <FiAlertTriangle size={50} className="text-danger mb-3" />
-
-            <h5 className="fw-bold mb-3 text-danger">
-              Esta acción es irreversible
-            </h5>
-
-            <p className="text-muted mb-4">
-              Al eliminar tu cuenta, se borrarán permanentemente tus publicaciones,
-              seguidores, mensajes y toda tu información asociada.
-            </p>
-
-            <p className="fw-semibold mb-2">
-              Para confirmar, escribe: <span className="text-danger">ELIMINAR</span>
-            </p>
-
-            <input
-              type="text"
-              className="form-control text-center mb-3"
-              value={confirmacion}
-              onChange={(e) => setConfirmacion(e.target.value)}
-              placeholder="Escribe ELIMINAR"
-              disabled={loading || eliminada}
-            />
-
-            <p className="fw-semibold mb-2">Ingresa tu contraseña actual</p>
-
-            <input
-              type="password"
-              className={`form-control text-center ${errorPassword ? "is-invalid" : "mb-4"}`}
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (errorPassword) setErrorPassword("");
-              }}
-              placeholder="Contraseña actual"
-              autoComplete="current-password"
-              maxLength={MAX_PASSWORD}
-              disabled={loading || eliminada}
-            />
-            {errorPassword && (
-              <div className="invalid-feedback d-block mb-4">{errorPassword}</div>
-            )}
-
-            <button
-              disabled={!puedeEliminar}
-              onClick={eliminarCuenta}
-              className="btn btn-danger w-100 py-2 fw-bold"
-            >
-              {loading ? "Eliminando..." : "Eliminar definitivamente"}
-            </button>
-
-            {mensaje && (
-              <p
-                className={`mt-3 text-center fw-semibold ${
-                  eliminada ? "text-success" : "text-danger"
-                }`}
-              >
-                {mensaje}
-              </p>
-            )}
-
-          </div>
-        </div>
-      </div>
-    </div>
+    </PantallaConfiguracion>
   );
 }

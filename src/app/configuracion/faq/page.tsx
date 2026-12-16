@@ -9,19 +9,17 @@ import FooterSugerencias from '@/app/components/FooterSugerencias';
 import HeaderSuperior from '@/app/components/HeaderSuperior';
 import MenuPrincipal from '@/app/components/MenuPrincipal';
 import NuevosUsuariosRegistrados from '@/app/components/NuevosUsuariosRegistrados';
+import PantallaConfiguracion from '@/app/components/configuracion/PantallaConfiguracion';
 import Publicidad from '@/app/components/Publicidad';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useState } from 'react';
-import { FiArrowLeft, FiChevronDown } from "react-icons/fi";
+import { FiChevronDown } from "react-icons/fi";
 
 // =============================
 // 📄 Página de FAQ
 // =============================
 
 export default function PreguntasFrecuentes() {
-
-  const router = useRouter();
 
   // Estado que controla qué pregunta está abierta
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -95,95 +93,58 @@ export default function PreguntasFrecuentes() {
                   
                   {/* Contenedor del contenido principal - Centro de Ayuda */}
                   <div className="contenedor_contenido_principal">
-                    
-                  {/* HEADER */}
-                  <div className="bg-white border-bottom p-3">
-                    <div className="d-flex align-items-center justify-content-between">
+                  <PantallaConfiguracion titulo="Preguntas frecuentes">
+                    <h2 className="fw-bold mb-4" style={{ fontSize: "16px" }}>
+                      Resolvemos tus dudas más comunes
+                    </h2>
 
-                      <button
-                        onClick={() => router.back()}
-                        className="btn btn-link text-dark p-2"
-                        style={{ fontSize: '24px' }}
-                      >
-                        <FiArrowLeft />
-                      </button>
+                    {faqs.map((faq, index) => {
+                      const isOpen = openIndex === index;
 
-                      <h1 className="h5 mb-0 fw-bold flex-grow-1 text-center pe-5">
-                        Preguntas frecuentes
-                      </h1>
-                    </div>
-                  </div>
+                      return (
+                        <div key={index} className="border-bottom py-3">
 
+                          <button
+                            onClick={() =>
+                              setOpenIndex(isOpen ? null : index)
+                            }
+                            className="w-100 text-start bg-transparent border-0 d-flex justify-content-between align-items-center fw-semibold"
+                          >
+                            {faq.question}
+                            <span
+                              style={{
+                                transition: "transform 0.3s ease",
+                                transform: isOpen ? "rotate(180deg)" : "rotate(0deg)"
+                              }}
+                            >
+                              <FiChevronDown size={18} aria-hidden="true" />
+                            </span>
+                          </button>
 
-                  {/* CONTENIDO */}
-                  <div className="d-flex flex-column bg-light min-vh-100 pb-5 pb-md-0">
-                    <div className="container my-4" style={{ maxWidth: '500px' }}>
-
-                      <div className="card shadow-sm border-0">
-                        <div className="card-body">
-
-                          <h2 className="fw-bold mb-4" style={{ fontSize: "16px" }}>
-                            Resolvemos tus dudas más comunes
-                          </h2>
-
-                          {faqs.map((faq, index) => {
-                            const isOpen = openIndex === index;
-
-                            return (
-                              <div key={index} className="border-bottom py-3">
-
-                                <button
-                                  onClick={() =>
-                                    setOpenIndex(isOpen ? null : index)
-                                  }
-                                  className="w-100 text-start bg-transparent border-0 d-flex justify-content-between align-items-center fw-semibold"
-                                >
-                                  {faq.question}
-                                  <span
-                                    style={{
-                                      transition: "transform 0.3s ease",
-                                      transform: isOpen ? "rotate(180deg)" : "rotate(0deg)"
-                                    }}
-                                  >
-                                    <FiChevronDown size={18} aria-hidden="true" />
-                                  </span>
-                                </button>
-
-                                <div
-                                  style={{
-                                    maxHeight: isOpen ? "200px" : "0px",
-                                    overflow: "hidden",
-                                    transition: "all 0.3s ease",
-                                  }}
-                                >
-                                  <p className="text-muted mt-2 mb-0 small">
-                                    {faq.answer}
-                                  </p>
-                                </div>
-
-                              </div>
-                            );
-                          })}
-
-                          <p className="text-muted small mt-3 mb-0 text-center">
-                            Para más detalles, consulta nuestros{" "}
-                            <Link href="/legal/terminos-y-condiciones" className="text-decoration-none">
-                              Términos y Condiciones
-                            </Link>
-                            .
-                          </p>
+                          <div
+                            style={{
+                              maxHeight: isOpen ? "200px" : "0px",
+                              overflow: "hidden",
+                              transition: "all 0.3s ease",
+                            }}
+                          >
+                            <p className="text-muted mt-2 mb-0 small">
+                              {faq.answer}
+                            </p>
+                          </div>
 
                         </div>
-                      </div>
+                      );
+                    })}
 
-                    </div>
-                  </div>
-
-
-
-
-
-
+                    <p className="text-muted small mt-3 mb-0 text-center">
+                      Para más detalles, consulta nuestros{" "}
+                      <Link href="/legal/terminos-y-condiciones" className="text-decoration-none">
+                        Términos y Condiciones
+                      </Link>
+                      .
+                    </p>
+                  </PantallaConfiguracion>
                   </div>
                   {/* Fin Contenedor del contenido principal */}
                   
