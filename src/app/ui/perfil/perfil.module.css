@@ -208,6 +208,56 @@ span.badge_en_revision {
 }
 
 /* MODALES */
+/* Encabezado con «Cerrar» (Seguidores, Siguiendo y cambiar foto) */
+.modal_encabezado {
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--tlx-borde);
+}
+.modal_titulo {
+    font-size: var(--tlx-letra-md);
+    font-weight: 600;
+}
+.modal_cerrar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background-color: transparent;
+}
+.modal_cerrar:disabled {
+    opacity: 0.5;
+}
+/* Modal de cambiar foto */
+.cambiar_foto {
+    width: min(400px, 92vw);
+    overflow: hidden;
+    border-radius: var(--tlx-radio-tarjeta);
+    background-color: var(--tlx-fondo);
+    color: var(--tlx-texto);
+}
+.btn_seleccionar_imagen {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 16px;
+    border: 1px solid var(--tlx-beige);
+    border-radius: var(--tlx-radio);
+    background-color: var(--tlx-fondo);
+    color: var(--tlx-cafe-enlace);
+    font-weight: 600;
+}
+.btn_seleccionar_imagen:disabled {
+    opacity: 0.65;
+}
+@media (hover: hover) {
+    .btn_seleccionar_imagen:hover:not(:disabled) {
+        background-color: var(--tlx-beige-suave);
+    }
+}
 /* Modal de Seguidores / Siguiendo */
 .lista_fondo {
     position: fixed;
@@ -228,23 +278,6 @@ span.badge_en_revision {
     border-radius: var(--tlx-radio-tarjeta);
     background-color: var(--tlx-fondo);
     color: var(--tlx-texto);
-}
-.lista_encabezado {
-    flex-shrink: 0;
-    border-bottom: 1px solid var(--tlx-borde);
-}
-.lista_titulo {
-    font-size: var(--tlx-letra-md);
-    font-weight: 600;
-}
-.lista_cerrar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border: 0;
-    background-color: transparent;
 }
 /* Solo se desplaza la lista: el título y «Cerrar» quedan siempre a la vista */
 .lista_cuerpo {

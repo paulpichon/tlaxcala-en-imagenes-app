@@ -108,12 +108,12 @@ export default function ModalListaUsuarios({
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.95, opacity: 0 }}
           >
-            <div className={`${perfil.lista_encabezado} d-flex align-items-center justify-content-between ps-3 pe-1 py-1`}>
-              <h2 id={idTitulo} className={`${perfil.lista_titulo} mb-0`}>{titulo}</h2>
+            <div className={`${perfil.modal_encabezado} d-flex align-items-center justify-content-between ps-3 pe-1 py-1`}>
+              <h2 id={idTitulo} className={`${perfil.modal_titulo} mb-0`}>{titulo}</h2>
               <button
                 ref={botonCerrar}
                 type="button"
-                className={perfil.lista_cerrar}
+                className={perfil.modal_cerrar}
                 onClick={onClose}
                 aria-label="Cerrar"
               >

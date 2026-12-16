@@ -1,14 +1,15 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useId } from 'react';
 import ToastGlobal from './ToastGlobal';
 import { useAuth } from '@/context/AuthContext';
 import { obtenerImagenPerfilUsuario } from '@/lib/cloudinary/obtenerImagenPerfilUsuario';
 import { avatarPerfilLoader } from '@/lib/cloudinary/cloudinaryLoader';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiCamera } from 'react-icons/fi';
-import { imageFileSchema, MAX_IMAGEN_BYTES, MAX_IMAGEN_MB } from '@/lib/validaciones';
+import { FiCamera, FiX } from 'react-icons/fi';
+import perfil from '@/app/ui/perfil/perfil.module.css';
+import { ALLOWED_MIME_TYPES, imageFileSchema, MAX_IMAGEN_BYTES, MAX_IMAGEN_MB } from '@/lib/validaciones';
 import { UsuarioLogueado, ApiResponse } from '@/types/types';
 import { apiPut, getUserMessage } from '@/lib/apiClient';
 
@@ -27,31 +28,70 @@ export default function CambiarImagenModal({
 }: CambiarImagenModalProps) {
   const { fetchWithAuth, updateUser, user } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const botonCerrar = useRef<HTMLButtonElement>(null);
+  const cierreTrasExito = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const idTitulo = useId();
 
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState<{ message: string; type?: 'success' | 'danger' | 'creacion' }>({
     message: '',
   });
-  const [preview, setPreview] = useState<string | null>(null);
-  const [imageLoaded, setImageLoaded] = useState(false);
+  const [archivo, setArchivo] = useState<File | null>(null); // foto elegida, aún sin subir
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  const [srcCargada, setSrcCargada] = useState<string | null>(null);
 
-  // 🔹 Al abrir/cerrar modal
+  const preview = blobUrl ?? currentImage;
+  const imageLoaded = srcCargada === preview;
+
+  // 🔹 Al abrir, cerrar o guardar (cambia currentImage) se descarta la foto elegida
   useEffect(() => {
+    setArchivo(null);
     if (!show) {
-      setPreview(null);
-      setImageLoaded(false);
       setToast({ message: '', type: undefined });
-      if (fileInputRef.current) fileInputRef.current.value = '';
-    } else {
-      setPreview(currentImage);
-      setImageLoaded(false);
+      clearTimeout(cierreTrasExito.current);
     }
   }, [show, currentImage]);
+
+  // Vista previa local: el blob se libera al elegir otra foto, al cerrar o al desmontar
+  useEffect(() => {
+    if (!archivo) return;
+    const url = URL.createObjectURL(archivo);
+    setBlobUrl(url);
+    return () => {
+      URL.revokeObjectURL(url);
+      setBlobUrl(null);
+    };
+  }, [archivo]);
+
+  // Foco inicial en «Cerrar» y sin scroll del fondo; al cerrar, el foco vuelve a donde estaba
+  useEffect(() => {
+    if (!show) return;
+    const focoPrevio = document.activeElement as HTMLElement | null;
+    const overflowPrevio = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    botonCerrar.current?.focus();
+    return () => {
+      document.body.style.overflow = overflowPrevio;
+      focoPrevio?.focus();
+    };
+  }, [show]);
+
+  // Escape cierra, salvo mientras se sube la foto
+  useEffect(() => {
+    if (!show || loading) return;
+    const alPresionar = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', alPresionar);
+    return () => document.removeEventListener('keydown', alPresionar);
+  }, [show, loading, onClose]);
 
   const handleSelectImage = () => fileInputRef.current?.click();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // El archivo vive en el estado: vaciar el input permite volver a elegir el mismo
+    e.target.value = '';
     if (!file) return;
     // Validar la extension de la imagen a subir
     const result = imageFileSchema.safeParse(file);
@@ -59,27 +99,22 @@ export default function CambiarImagenModal({
     if (!result.success) {
       const errorMessage = result.error.issues[0].message;
       setToast({ message: errorMessage, type: "danger" });
-      e.target.value = '';
       return;
     }
-
 
     // ✅ Validar tamaño (máx. 8 MB)
     if (file.size > MAX_IMAGEN_BYTES) {
       setToast({ message: `La imagen no debe superar los ${MAX_IMAGEN_MB} MB`, type: 'danger' });
-      e.target.value = '';
       return;
     }
 
     // ✅ Si todo es válido, mostrar preview
-    setPreview(URL.createObjectURL(file));
-    setImageLoaded(false);
+    setArchivo(file);
     setToast({ message: 'Imagen lista para subir', type: 'creacion' });
   };
 
   const handleUpload = async () => {
-    const file = fileInputRef.current?.files?.[0];
-    if (!file) {
+    if (!archivo) {
       setToast({ message: 'Selecciona una imagen antes de continuar', type: 'danger' });
       return;
     }
@@ -89,7 +124,7 @@ export default function CambiarImagenModal({
       setToast({ message: 'Subiendo imagen...', type: 'creacion' });
 
       const formData = new FormData();
-      formData.append('img', file);
+      formData.append('img', archivo);
 
       const data = await apiPut<ApiResponse<{ imagen_perfil: UsuarioLogueado['imagen_perfil'] }>>(
         fetchWithAuth,
@@ -116,7 +151,7 @@ export default function CambiarImagenModal({
       setToast({ message: 'Imagen actualizada correctamente', type: 'success' });
 
       // 🔹 Cerrar modal después de un corto delay
-      setTimeout(() => {
+      cierreTrasExito.current = setTimeout(() => {
         onClose();
       }, 1300);
     } catch (error) {
@@ -134,6 +169,10 @@ export default function CambiarImagenModal({
         <motion.div
           className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-dark bg-opacity-75"
           style={{ zIndex: 2000 }}
+          onClick={(e) => {
+            // Solo el fondo: un clic en el cuadro o en el aviso no cierra
+            if (e.target === e.currentTarget && !loading) onClose();
+          }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -148,72 +187,92 @@ export default function CambiarImagenModal({
           )}
 
           <motion.div
-            className="bg-white rounded-4 p-4 shadow-lg text-center"
-            style={{ maxWidth: 400, width: '90%' }}
+            className={`${perfil.cambiar_foto} shadow-lg`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={idTitulo}
             initial={{ scale: 0.9 }}
             animate={{ scale: 1 }}
             exit={{ scale: 0.9 }}
           >
-            <h5 className="mb-3">Cambiar imagen de perfil</h5>
-
-            {/* 🌀 Contenedor con efecto de blur en el preview */}
-            <div className="d-flex flex-column align-items-center mb-3">
-              <div style={{ 
-                position: 'relative', 
-                width: '150px',   // Define un tamaño fijo o responsivo
-                height: '150px',  // Debe ser igual al ancho
-                overflow: 'hidden', 
-                borderRadius: '50%', // Asegura que el contenedor sea circular
-                filter: imageLoaded ? 'none' : 'blur(10px)',
-                transition: 'filter 0.5s ease',
-              }}>
-                {preview && (
-                  <Image
-                    key={preview}
-                    src={preview}
-                    loader={avatarPerfilLoader}
-                    alt="Vista previa"
-                    fill 
-                    sizes="150px" // Ayuda a Next.js a optimizar el tamaño de carga
-                    style={{ objectFit: 'cover' }} // Se recomienda usar style o una clase CSS directa
-                    className="rounded-circle"
-                    onLoad={() => setImageLoaded(true)} // onLoadingComplete esta deprecado ahora es onLoad
-                />
-                )}
-              </div>
-
+            <div className={`${perfil.modal_encabezado} d-flex align-items-center justify-content-between ps-3 pe-1 py-1`}>
+              <h2 id={idTitulo} className={`${perfil.modal_titulo} mb-0`}>Cambiar imagen de perfil</h2>
               <button
-                onClick={handleSelectImage}
-                className="btn btn-light btn-sm d-flex align-items-center gap-2 mt-2"
+                ref={botonCerrar}
+                type="button"
+                className={perfil.modal_cerrar}
+                onClick={onClose}
                 disabled={loading}
+                aria-label="Cerrar"
               >
-                <FiCamera /> Seleccionar imagen
+                <FiX size={20} aria-hidden="true" />
               </button>
             </div>
 
-            <input
-              ref={fileInputRef}
-              type="file"
-              className="d-none"
-              accept="image/*"
-              onChange={handleChange}
-            />
+            <div className="p-4">
 
-            <div className="d-flex justify-content-center gap-2">
-              <button
-                className="btn btn-secondary"
-                onClick={onClose}
-                disabled={loading}
-              >
-                Cancelar
-              </button>
-              <button
-                className="btnPublicarDescartar"
-                onClick={handleUpload}
-                disabled={loading || !fileInputRef.current?.files?.length}
-              >
-                {loading ? 'Subiendo...' : 'Guardar'}
-              </button>
+              {/* 🌀 Contenedor con efecto de blur en el preview */}
+              <div className="d-flex flex-column align-items-center mb-3">
+                <div style={{ 
+                  position: 'relative', 
+                  width: '150px',   // Define un tamaño fijo o responsivo
+                  height: '150px',  // Debe ser igual al ancho
+                  overflow: 'hidden', 
+                  borderRadius: '50%', // Asegura que el contenedor sea circular
+                  filter: imageLoaded ? 'none' : 'blur(10px)',
+                  transition: 'filter 0.5s ease',
+                }}>
+                  {preview && (
+                    <Image
+                      key={preview}
+                      src={preview}
+                      loader={avatarPerfilLoader}
+                      alt="Vista previa"
+                      fill 
+                      sizes="150px" // Ayuda a Next.js a optimizar el tamaño de carga
+                      style={{ objectFit: 'cover' }} // Se recomienda usar style o una clase CSS directa
+                      className="rounded-circle"
+                      onLoad={() => setSrcCargada(preview)} // onLoadingComplete esta deprecado ahora es onLoad
+                  />
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleSelectImage}
+                  className={`${perfil.btn_seleccionar_imagen} mt-3`}
+                  disabled={loading}
+                >
+                  <FiCamera size={18} aria-hidden="true" /> Seleccionar imagen
+                </button>
+              </div>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                className="d-none"
+                accept={ALLOWED_MIME_TYPES.join(",")}
+                onChange={handleChange}
+              />
+
+              <div className="d-flex justify-content-center gap-2">
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  onClick={onClose}
+                  disabled={loading}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-tlx"
+                  onClick={handleUpload}
+                  disabled={loading || !archivo}
+                >
+                  {loading ? 'Subiendo...' : 'Guardar'}
+                </button>
+              </div>
             </div>
           </motion.div>
         </motion.div>
