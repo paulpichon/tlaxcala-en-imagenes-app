@@ -8,6 +8,35 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## 2026-12-15 · Perfil de usuario renovado
+
+Mejoras visuales, de uso y correcciones en el perfil, desplegadas a producción: `4d178ca`, `735bcc5`, `4717d55` y `225ed3b`. Plan: `reports/plans/2026-12-15-plan-mejoras-perfil-usuario.md`.
+
+### Añadido
+
+- **Botón «Editar perfil»** e icono de cámara sobre la foto en el perfil propio (`735bcc5`).
+- **Indicador al abrir una foto** de la cuadrícula: la miniatura tocada muestra que está cargando (`4d178ca`).
+- **Cerrar con la X, el fondo o `Escape`** en Seguidores, Siguiendo (`4717d55`) y cambiar foto (`225ed3b`).
+- **Uso con teclado:** las fotos de la cuadrícula (`4d178ca`), la foto de perfil propia y los contadores de Seguidores y Siguiendo (`735bcc5`) son botones.
+
+### Cambiado
+
+- **Cuadrícula de 3 columnas** en todos los tamaños, sin bordes de tarjeta y con fotos a mayor resolución (`4d178ca`). `gridLoader` pasa de 400 a 600 px, lo que también afecta a Favoritos.
+- **Encabezado del perfil:** el nombre completo es el título, con `@url` debajo (`7005a10`). En móvil va centrado, y el municipio solo aparece si existe (`735bcc5`).
+- **Insignia de Fundador en el perfil:** se ve solo el sello junto al nombre. En PC, la palabra «Fundador» se despliega al pasar el cursor; al tocar el sello se abre la explicación (`735bcc5`).
+- **«Dejar de seguir» ya no es rojo** en el perfil (`735bcc5`), en «Nuevos usuarios» ni en las listas de seguidores (`4717d55`).
+- **Listas de Seguidores y Siguiendo** adaptadas a pantallas de 360 px, con el nombre arriba y `@url` abajo (`4717d55`).
+- **Cambiar foto:** botones del estándar, y el selector solo ofrece JPG, PNG y WebP (`225ed3b`).
+
+### Corregido
+
+- **Fotos pixeladas** en la cuadrícula (`4d178ca`).
+- **Marco gris en PC:** el contenido se salía del borde al desplazarse (`4d178ca`).
+- **Contador de publicaciones:** al eliminar o reportar una con páginas sin cargar, podía saltar, por ejemplo, de 40 a 11 (`4d178ca`).
+- **Error al cargar seguidores sin aviso:** la lista parecía vacía. Ahora muestra el error y «Reintentar» (`4717d55`).
+- **«Nuevos usuarios»** recargaba toda la página al abrir un perfil (`4717d55`).
+- **Cambiar foto:** elegir un archivo no válido impedía guardar la foto elegida antes (`225ed3b`).
+
 ## 2026-12-10 · «Seguir» a la vista y «A quién seguir»
 
 Facilita descubrir cuentas, paso previo al feed «Siguiendo» (`ca3f604`). **Pendiente:** desplegar, siempre después del backend (`acaa7ae`), y probar en un iPhone. Plan: `reports/plans/2026-12-10-plan-feed-siguiendo.md`.

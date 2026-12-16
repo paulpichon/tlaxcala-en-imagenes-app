@@ -1,8 +1,9 @@
 ---
 title: "Mejoras visuales, de UX y técnicas en el perfil de usuario"
 type: plan
-status: working
+status: completed
 created: "2026-12-15"
+completed: "2026-12-15"
 expires: "2027-03-15"
 related: "reports/plans/2026-12-09-plan-migracion-estandar-diseno.md"
 branch: desarrollo
