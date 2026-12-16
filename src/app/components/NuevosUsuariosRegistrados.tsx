@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useNuevosUsuarios } from "@/context/NuevosUsuariosContext";
 import { obtenerImagenPerfilUsuario } from "@/lib/cloudinary/obtenerImagenPerfilUsuario";
 import { avatarMiniLoader } from "@/lib/cloudinary/cloudinaryLoader";
@@ -32,31 +33,33 @@ export default function NuevosUsuariosRegistrados() {
 
       <div className="d-flex flex-column gap-3">
         {usuarios.map((u) => (
-          <div key={u._id} className="d-flex align-items-center gap-3 p-2 user-card">
-            <a href={`/${u.url}`}>
+          <div key={u._id} className="d-flex align-items-center gap-2 p-2">
+            <Link
+              href={`/${u.url}`}
+              className="d-flex align-items-center gap-3 flex-grow-1 text-decoration-none text-dark"
+              style={{ minWidth: 0 }} // recorta los nombres largos en lugar de empujar el botón
+            >
               <Image
                 src={obtenerImagenPerfilUsuario(u)}
                 loader={avatarMiniLoader}
-                alt={u.nombre_completo.nombre}
+                alt=""
                 width={50}
                 height={50}
-                className="rounded-circle user-img"
+                className="rounded-circle object-fit-cover flex-shrink-0"
               />
-            </a>
-
-            <div className="flex-grow-1">
-              <a href={`/${u.url}`} className="text-decoration-none text-dark">
-                <p className="mb-0 fw-bold">
+              <span style={{ minWidth: 0 }}>
+                <span className="d-block fw-bold text-truncate">
                   {u.nombre_completo.nombre} {u.nombre_completo.apellido}
-                </p>
-                <p className="mb-0 text-muted small">@{u.url}</p>
-              </a>
-            </div>
+                </span>
+                <span className="d-block text-muted small text-truncate">@{u.url}</span>
+              </span>
+            </Link>
 
             <FollowButton
               userId={u._id}
               initialFollowing={u.isFollowing}
-              className="btn-sidebar"
+              nombreUsuario={u.url}
+              compacto
             />
           </div>
         ))}

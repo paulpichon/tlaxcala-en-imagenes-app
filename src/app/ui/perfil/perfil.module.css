@@ -208,6 +208,66 @@ span.badge_en_revision {
 }
 
 /* MODALES */
+/* Modal de Seguidores / Siguiendo */
+.lista_fondo {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+.lista_modal {
+    display: flex;
+    flex-direction: column;
+    width: min(420px, 92vw);
+    max-height: 80vh;
+    max-height: 80dvh;
+    overflow: hidden;
+    border-radius: var(--tlx-radio-tarjeta);
+    background-color: var(--tlx-fondo);
+    color: var(--tlx-texto);
+}
+.lista_encabezado {
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--tlx-borde);
+}
+.lista_titulo {
+    font-size: var(--tlx-letra-md);
+    font-weight: 600;
+}
+.lista_cerrar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background-color: transparent;
+}
+/* Solo se desplaza la lista: el título y «Cerrar» quedan siempre a la vista */
+.lista_cuerpo {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.lista_vacia,
+.lista_url {
+    color: var(--tlx-texto-secundario);
+}
+.lista_url {
+    font-size: var(--tlx-letra-sm);
+}
+/* min-width: 0 permite recortar los nombres largos en lugar de empujar el botón */
+.lista_enlace,
+.lista_texto {
+    min-width: 0;
+}
+.lista_enlace,
+.lista_enlace:hover {
+    color: var(--tlx-texto);
+}
+
 /****** Modal imagen expandida *****/
 /*Boton de opciones en la publicacion*/
 button.btn_opciones_modal_perfil {
