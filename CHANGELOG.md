@@ -10,7 +10,7 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## 2026-12-16 · Interfaz unificada en toda la app
 
-Inicio, publicaciones, comentarios, notificaciones, favoritos y configuración siguen ahora el mismo estándar visual y se adaptan mejor al móvil. Desplegado a producción hasta `478f3a4`. **Pendiente:** desplegar `8a070f6`, `5a4a519` y `1fc1624`, y probar en un iPhone. Plan: `reports/plans/2026-12-16-plan-mejoras-interfaz-tlaxapp.md`.
+Inicio, publicaciones, comentarios, notificaciones, favoritos y configuración siguen ahora el mismo estándar visual y se adaptan mejor al móvil. Desplegado a producción hasta `d6b1b82` y probado en un iPhone. Plan: `reports/plans/2026-12-16-plan-mejoras-interfaz-tlaxapp.md`.
 
 ### Añadido
 
@@ -35,12 +35,13 @@ Inicio, publicaciones, comentarios, notificaciones, favoritos y configuración s
 ### Corregido
 
 - **Ubicación de otra publicación:** las coordenadas detectadas al crear una publicación se enviaban también con la siguiente, aunque no se eligiera ubicación (`478f3a4`).
-- **Vista previa en WhatsApp:** la imagen de una publicación subida en PNG era demasiado pesada. Ahora siempre se envía en JPG (`11342c8`). Falta confirmarlo en WhatsApp de escritorio.
+- **Vista previa en WhatsApp:** la imagen de una publicación subida en PNG era demasiado pesada. Ahora siempre se envía en JPG (`11342c8`). Los enlaces compartidos antes pueden seguir mostrando la imagen anterior, guardada por WhatsApp.
 - **Errores que no se veían:** si fallaba la carga de notificaciones (`6720e60`), comentarios (`f2262d7`) o favoritos (`8a070f6`), parecía que no había nada. Ahora se muestra el error con «Reintentar».
 - **Notificaciones:** si fallaba eliminar una, la app decía que se había eliminado (`6720e60`).
 - **Favoritos:** si fallaba quitar uno, la foto desaparecía igual y no había aviso. Tampoco lo había al guardar (`1fc1624`).
 - **Perfil bloqueado:** tras reportar una foto desde un perfil, la página no se podía desplazar (`9d062f5`).
 - **Guardado doble** al editar una publicación (`478f3a4`).
+- **Azul en el menú:** al presionar «Favoritos» se veía el color de Bootstrap. Ahora es beige (`d6b1b82`).
 - **Emojis cortados u ocultos** al comentar en el detalle y en la foto abierta (`f2262d7`).
 - **Eliminar cuenta** llevaba al final a una página que no existe (`162aff6`).
 - **Menú inferior en móvil:** tapaba el final de las pantallas de configuración (`1c9ffbc`).

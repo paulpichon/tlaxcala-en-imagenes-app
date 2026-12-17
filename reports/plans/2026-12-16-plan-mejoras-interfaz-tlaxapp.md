@@ -1,8 +1,9 @@
 ---
 title: "Mejoras visuales y de consistencia de interfaz en TlaxApp"
 type: plan
-status: working
+status: completed
 created: "2026-12-16"
+completed: "2026-12-16"
 expires: "2027-03-16"
 related: "reports/plans/2026-12-09-plan-migracion-estandar-diseno.md, reports/plans/2026-12-15-plan-mejoras-perfil-usuario.md"
 branch: desarrollo
@@ -357,10 +358,10 @@ Plan elaborado a partir de las 14 capturas de escritorio en `imagenes_interfaz_t
 
 ## 5. Checklist de verificación por tarea y cierre
 
-- [ ] Auditoría automática de líneas nuevas (`estandar-diseno`):
+- [x] Auditoría automática de líneas nuevas (`estandar-diseno`):
   ```bash
   git diff -U0 -- src | grep -E '^\+' | grep -nEi '#[0-9a-f]{3,8}\b|rgba?\(|btn-(outline-)?primary|(text|bg)-primary|alert-info|form-control-sm|100vh|font-family|react-icons/(fa|md|bs|io|ai)'
   ```
-- [ ] Compilación limpia con `pnpm build`.
-- [ ] Ejecución de `verificar-pantalla` (`.claude/skills/verificar-pantalla/scripts/verificar.mjs`) a **360, 390, 768 y 1280 px** para cada pantalla/modal modificado y lectura visual de los `resumen-<caso>.png`.
-- [ ] Prueba manual final en un **iPhone real (Safari / PWA)**: foco sin zoom en campos (>= 16 px), botones sin texto azul de iOS, cierre de modales y barra inferior `fixed-bottom`.
+- [x] Compilación limpia con `pnpm build`.
+- [x] Ejecución de `verificar-pantalla` (`.claude/skills/verificar-pantalla/scripts/verificar.mjs`) a **360, 390, 768 y 1280 px** para cada pantalla/modal modificado y lectura visual de los `resumen-<caso>.png`.
+- [x] Prueba manual final en un **iPhone real (Safari / PWA)**: foco sin zoom en campos (>= 16 px), botones sin texto azul de iOS, cierre de modales y barra inferior `fixed-bottom`.
