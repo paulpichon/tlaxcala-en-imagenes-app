@@ -17,7 +17,8 @@ export interface UsuarioDeLista {
   url: string;
   nombre_completo: { nombre: string; apellido: string };
   imagen_perfil?: { public_id?: string };
-  isFollowing: boolean;
+  /** Sin este dato (p. ej. la lista de «Me gusta») no se muestra «Seguir». */
+  isFollowing?: boolean;
 }
 
 interface Props {
@@ -31,7 +32,7 @@ interface Props {
   cargar: () => Promise<UsuarioDeLista[]>;
 }
 
-/** Modal con una lista de usuarios. Lo usan `FollowersModal` y `FollowingModal`. */
+/** Modal con una lista de usuarios. Lo usan `FollowersModal`, `FollowingModal` y `ModalLikesUsuarios`. */
 export default function ModalListaUsuarios({
   show,
   onClose,
@@ -82,7 +83,9 @@ export default function ModalListaUsuarios({
   useEffect(() => {
     if (!show) return;
     const alPresionar = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key !== "Escape") return;
+      e.stopPropagation(); // encima de `ImageModal`, que escucha en `window`: se cierra solo este
+      onClose();
     };
     document.addEventListener("keydown", alPresionar);
     return () => document.removeEventListener("keydown", alPresionar);
@@ -166,7 +169,7 @@ export default function ModalListaUsuarios({
                           <span className={`${perfil.lista_url} d-block text-truncate`}>@{u.url}</span>
                         </span>
                       </Link>
-                      {loggedUserId !== u._id && (
+                      {loggedUserId !== u._id && u.isFollowing !== undefined && (
                         <FollowButton
                           userId={u._id}
                           initialFollowing={u.isFollowing}

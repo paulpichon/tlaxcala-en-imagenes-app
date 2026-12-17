@@ -95,7 +95,7 @@ export default {
         await pulsar(0, 1);
         await p.espera(400);
         p.comprobar(await p.hayTexto("Personas a las que les gustó"), "el contador no abre la lista");
-        await p.evaluar(() => document.querySelector(".btn-close").click());
+        await p.tecla("Escape");
         await p.espera(200);
         await pulsar(0, 2);
         await p.espera(500);

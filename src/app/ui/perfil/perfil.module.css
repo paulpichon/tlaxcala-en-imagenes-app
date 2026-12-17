@@ -116,8 +116,8 @@ button.btn_seguir_usuario {
     
 }
 button.btn_dejarSeguir_usuario {
-    color: red;
-    border: 1px solid red;
+    color: var(--tlx-peligro);
+    border: 1px solid var(--tlx-peligro);
     /* transition: all 0.3s ease;    */
 }
 /* Variante compacta de FollowButton (feed y sugerencias) */
@@ -302,38 +302,46 @@ span.badge_en_revision {
 }
 
 /****** Modal imagen expandida *****/
-/*Boton de opciones en la publicacion*/
-button.btn_opciones_modal_perfil {
-    background-color: transparent;
-    border: 0;
+/* Menú de opciones de una publicación */
+/* Por debajo de ToastGlobal y del modal de reporte, que se abren encima */
+.opciones_fondo {
+    z-index: 1055;
 }
-/* Modal opciones */
-/* Boton opciones de la publicacion */
-/* ESTOS ESTILOS PROBLABLEMENTE SERAN BORRADOS */
-a.btn_opciones_publicaciones {
-    background-color: transparent;
-    display: block;
-    width: 100%;
-    border-bottom: 1px solid rgb(127, 127, 127, 0.2);
-    font-size: 1rem;
-    text-decoration: none;
-    color: var(--tlx-texto);
-    margin: 7px;
-    border: none;
-    border-bottom: 1px solid rgb(127, 127, 127, 0.2);
+.boton_confirmar {
+    min-height: 44px;
 }
-/* ESTILSO BASE DEL BOTON SEGUIR/DEJAR DE SEGUIR DEL MODAL OPCIONES DE PUBLICACION */
-/* NOTA: los botones de seguir/dejar de seguir del modal de opciones tienen estilos intencionalmente diferentes a los del botón de la página de perfil */
+/* Los <button> no llevan color: lo heredan. Definirlo taparía el de Seguir / Dejar de seguir. */
+a.btn_opciones_publicaciones,
 button.btn_opciones_publicaciones {
-    background-color: transparent;
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     width: 100%;
-    font-size: 1rem;
+    min-height: 48px;
+    padding: 12px 16px;
+    border: 0;
+    border-bottom: 1px solid var(--tlx-borde);
+    background-color: transparent;
+    font-size: var(--tlx-letra-base);
+    line-height: 1.5;
     text-decoration: none;
-    /* Sin color aquí: hereda el del texto (regla button de globals.css). Definirlo taparía el de Seguir/Dejar de seguir. */
-    margin: 7px;
-    border: none;
-    border-bottom: 1px solid rgb(127, 127, 127, 0.2);
+}
+a.btn_opciones_publicaciones {
+    color: var(--tlx-texto);
+}
+button.btn_opciones_publicaciones:last-child {
+    border-bottom: 0;
+}
+/* El borde de la lista recorta el anillo de foco: se dibuja hacia dentro */
+.btn_opciones_publicaciones:focus-visible {
+    outline-offset: -3px;
+}
+@media (hover: hover) {
+    a.btn_opciones_publicaciones:hover,
+    button.btn_opciones_publicaciones:hover:not(:disabled) {
+        background-color: var(--tlx-fondo-gris);
+    }
 }
 /*X-Small devices (portrait phones, less than 576px)
 No media query for `xs` since this is the default in Bootstrap*/

@@ -58,12 +58,20 @@ export default function ModalReportePublicacion({
     defaultValues: { categoria: undefined, descripcion: "" },
   });
 
-  // Escape cierra el modal y bloquea el scroll del fondo (patrón ImageModal).
+  // Sin scroll del fondo. Si ya lo bloquea `ImageModal` no se toca: al reportar se
+  // desmontan a la vez y restaurar "hidden" dejaba el perfil sin desplazamiento.
   useEffect(() => {
-    if (!isOpen) return;
-
+    if (!isOpen || document.body.style.overflow === "hidden") return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
+  // Escape cierra el modal, salvo mientras se envía el reporte.
+  useEffect(() => {
+    if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !isSubmitting) {
@@ -72,10 +80,7 @@ export default function ModalReportePublicacion({
     };
     window.addEventListener("keydown", handleKeyDown);
 
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, isSubmitting, onFinish]);
 
   // Autofocus en el primer radio al abrir (mejora la navegación por teclado).

@@ -222,6 +222,7 @@ export type Operacion =
   | 'cargar_perfil'
   | 'cargar_seguidores'
   | 'cargar_seguidos'
+  | 'cargar_likes'
   | 'actualizar_perfil'
   | 'actualizar_imagen_perfil'
   | 'obtener_ubicacion'
@@ -261,6 +262,7 @@ const MENSAJES_POR_DEFECTO: Record<Operacion, string> = {
   cargar_perfil: 'No se pudo cargar el perfil de usuario. Intenta de nuevo.',
   cargar_seguidores: 'No se pudieron cargar los seguidores. Intenta de nuevo.',
   cargar_seguidos: 'No se pudieron cargar los seguidos. Intenta de nuevo.',
+  cargar_likes: 'No se pudieron cargar los «Me gusta». Intenta de nuevo.',
   actualizar_perfil: 'No se pudo actualizar el perfil. Intenta de nuevo.',
   actualizar_imagen_perfil: 'No se pudo actualizar la imagen de perfil. Intenta de nuevo.',
   obtener_ubicacion: 'No se pudo obtener la ubicación automáticamente.',

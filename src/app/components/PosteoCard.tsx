@@ -8,9 +8,8 @@ import { useRouter } from "next/navigation";
 import LikeButton from "./LikeButton";
 import ModalOpcionesPublicacion from "./ModalOpcionesPublicacion";
 import ModalLikesUsuarios from "./ModalLikesUsuarios";
-import { Posteo, LikeUsuario, PosteoCardProps, ApiResponse } from "@/types/types";
+import { Posteo, PosteoCardProps } from "@/types/types";
 import { useAuth } from "@/context/AuthContext";
-import { apiGet, isNotFound, getUserMessage } from "@/lib/apiClient";
 import posteoCard from "../ui/posteos/PosteoCard.module.css";
 import interacciones from "../ui/posteos/Interacciones.module.css";
 import { obtenerImagenPerfilUsuario } from "@/lib/cloudinary/obtenerImagenPerfilUsuario";
@@ -26,11 +25,10 @@ import { useFollow } from "@/context/FollowContext";
 
 
 export default function PosteoCard({ post, isDetail = false, onPostUpdated, onPostDeleted, onPostReported }: PosteoCardProps) {
-  const { fetchWithAuth, user } = useAuth();
+  const { user } = useAuth();
   const router = useRouter();
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const [isLikesOpen, setIsLikesOpen] = useState(false);
-  const [likesUsuarios, setLikesUsuarios] = useState<LikeUsuario[]>([]);
   const [loaded, setLoaded] = useState(false);
 
   const [posteoActual, setPosteoActual] = useState<Posteo>(post);
@@ -50,25 +48,7 @@ export default function PosteoCard({ post, isDetail = false, onPostUpdated, onPo
     user.uid !== autorId &&
     (!posteoActual.isFollowing || isFollowingMap[autorId] === false);
 
-  const openLikesModal = async () => {
-    if (!user) return;
-    try {
-      const data = await apiGet<ApiResponse<{ likes_usuarios_posteo: LikeUsuario[] }>>(
-        fetchWithAuth,
-        `/api/likes/${posteoActual._id}/likes/usuarios`
-      );
-      setLikesUsuarios(data.data.likes_usuarios_posteo ?? []);
-      setIsLikesOpen(true);
-    } catch (err) {
-      if (isNotFound(err)) {
-        console.warn("El posteo no existe al cargar usuarios de likes");
-      } else {
-        const msg = getUserMessage(err, 'like');
-        console.error(msg, err);
-      }
-    }
-  };
-
+  const openLikesModal = () => setIsLikesOpen(true);
   const closeLikesModal = () => setIsLikesOpen(false);
   const openOptions = () => setIsOptionsOpen(true);
   const closeOptions = () => setIsOptionsOpen(false);
@@ -307,7 +287,7 @@ export default function PosteoCard({ post, isDetail = false, onPostUpdated, onPo
         <ModalLikesUsuarios
           isOpen={isLikesOpen}
           onClose={closeLikesModal}
-          usuarios={likesUsuarios}
+          posteoId={posteoActual._id}
         />
       )}
 

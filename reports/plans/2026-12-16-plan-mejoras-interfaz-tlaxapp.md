@@ -179,11 +179,12 @@ Plan elaborado a partir de las 14 capturas de escritorio en `imagenes_interfaz_t
   - `src/app/components/ModalLikesUsuarios.tsx`
   - `src/app/ui/perfil/perfil.module.css` (reglas `.btn_opciones_publicaciones`)
 - **Cambios detallados:**
-  - [ ] En `perfil.module.css:313-337`, quitar `margin: 7px` de `a.btn_opciones_publicaciones` y `button.btn_opciones_publicaciones`, usar `width: 100%; min-height: 48px; padding: 12px 16px;` centrados sin desbordar a la derecha, y quitar el `border-bottom` en la última opción (`"Cerrar"`).
-  - [ ] Unificar la estructura de lista entre posteos propios, ajenos y vista pública en `ModalOpcionesPublicacion.tsx` para que todas las filas tengan idéntica altura y separación.
-  - [ ] Añadir cierre al hacer clic en el backdrop oscuro y al pulsar `Escape`, y cambiar `btn-secondary` a `btn-outline-secondary` en el modal de confirmar eliminación (`línea 323`).
-  - [ ] Corregir `handleShare` (`líneas 77-81`): si `navigator.share` no está disponible, copiar `link` con `navigator.clipboard.writeText(link)` y mostrar toast `"Enlace copiado al portapapeles"`.
-  - [ ] Actualizar `ModalLikesUsuarios.tsx` siguiendo el patrón de `ModalListaUsuarios`: botón `FiX` de 44×44 px (sin `btn-close` azul), cierre por backdrop y `Escape`, ancho `min(420px, 92vw)`, `object-fit-cover` en avatar y jerarquía **Nombre Apellido** + `@url`.
+  - [x] En `perfil.module.css:313-337`, quitar `margin: 7px` de `a.btn_opciones_publicaciones` y `button.btn_opciones_publicaciones`, usar `width: 100%; min-height: 48px; padding: 12px 16px;` centrados sin desbordar a la derecha, y quitar el `border-bottom` en la última opción (`"Cerrar"`).
+  - [x] Unificar la estructura de lista entre posteos propios, ajenos y vista pública en `ModalOpcionesPublicacion.tsx` para que todas las filas tengan idéntica altura y separación.
+  - [x] Añadir cierre al hacer clic en el backdrop oscuro y al pulsar `Escape`, y cambiar `btn-secondary` a `btn-outline-secondary` en el modal de confirmar eliminación (`línea 323`).
+  - [x] Corregir `handleShare` (`líneas 77-81`): si `navigator.share` no está disponible, copiar `link` con `navigator.clipboard.writeText(link)` y mostrar toast `"Enlace copiado al portapapeles"`.
+  - [x] Actualizar `ModalLikesUsuarios.tsx` siguiendo el patrón de `ModalListaUsuarios`: botón `FiX` de 44×44 px (sin `btn-close` azul), cierre por backdrop y `Escape`, ancho `min(420px, 92vw)`, `object-fit-cover` en avatar y jerarquía **Nombre Apellido** + `@url`.
+  - [x] Añadido el 2026-12-16: nombre arriba y `@url` abajo en la foto abierta (`ImageModal.tsx`).
 - **Criterio de aceptación:** El menú `•••` muestra líneas divisorias centradas de extremo a extremo sin raya bajo *"Cerrar"*, cierra con `Escape`/backdrop y copia el enlace correctamente en escritorio.
 
 ---

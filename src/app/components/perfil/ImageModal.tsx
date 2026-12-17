@@ -1,18 +1,16 @@
 'use client';
 
 import { useState, useEffect, useRef } from "react";
-import { Posteo, LikeUsuario, ApiResponse, Insignia } from "@/types/types";
+import { Posteo, Insignia } from "@/types/types";
 import InsigniaFundadorUsuario from "../fundadores/InsigniaFundadorUsuario";
 import perfil from "../../ui/perfil/perfil.module.css";
+import posteoCard from "../../ui/posteos/PosteoCard.module.css";
 import Image from "next/image";
 import { FiMoreHorizontal, FiX, FiSend, FiEyeOff, FiSmile } from "react-icons/fi";
 import ModalOpcionesPublicacion from "../ModalOpcionesPublicacion";
 import LikeButton from "../LikeButton";
 import ModalLikesUsuarios from "../ModalLikesUsuarios";
-import { useAuth } from "@/context/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
-import { apiGet } from "@/lib/apiClient";
 import { obtenerImagenPerfilUsuario } from "@/lib/cloudinary/obtenerImagenPerfilUsuario";
 import { avatarMiniLoader, imageModalLoader } from "@/lib/cloudinary/cloudinaryLoader";
 import { useComentarios } from "@/app/hooks/useComentarios";
@@ -46,8 +44,6 @@ const ImageModal: React.FC<PropsImageModal> = ({
 }) => {
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const [isLikesModalOpen, setIsLikesModalOpen] = useState(false);
-  const [usuariosLikes, setUsuariosLikes] = useState<LikeUsuario[]>([]);
-  const { fetchWithAuth } = useAuth();
   const [isMobile, setIsMobile] = useState(false);
   
   // ✅ Estado local para el posteo (se actualiza cuando se edita)
@@ -65,12 +61,20 @@ const ImageModal: React.FC<PropsImageModal> = ({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // ✅ Bloquear el scroll del fondo y cerrar con Escape mientras el modal está abierto
+  // Sin scroll del fondo. Solo depende de `isOpen`: si se repitiera al abrir un modal
+  // encima, guardaría "hidden" como valor previo y la página quedaría bloqueada al cerrar.
   useEffect(() => {
     if (!isOpen) return;
-
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
+  // Cerrar con Escape, salvo que haya otro modal encima
+  useEffect(() => {
+    if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !isOptionsOpen && !isLikesModalOpen) {
@@ -79,29 +83,14 @@ const ImageModal: React.FC<PropsImageModal> = ({
     };
     window.addEventListener("keydown", handleKeyDown);
 
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, isOptionsOpen, isLikesModalOpen, onClose]);
 
   const fechaFormateada = posteoActual
     ? new Date(posteoActual.fecha_creacion).toLocaleDateString()
     : "";
 
-  const openLikesModal = async () => {
-    if (!posteoActual) return;
-    try {
-      const data = await apiGet<ApiResponse<{ likes_usuarios_posteo: LikeUsuario[] }>>(
-        fetchWithAuth,
-        `/api/likes/${posteoActual._id}/likes/usuarios`
-      );
-      setUsuariosLikes(data.data.likes_usuarios_posteo || []);
-      setIsLikesModalOpen(true);
-    } catch (err) {
-      console.error("Error al cargar likes:", err);
-    }
-  };
+  const openLikesModal = () => setIsLikesModalOpen(true);
 
   const textoUbicacion = formatearEtiquetaUbicacion(posteoActual?.ubicacion);
   // La grilla no trae `insignias` del autor: se usan las del perfil (el modal
@@ -234,6 +223,49 @@ const ImageModal: React.FC<PropsImageModal> = ({
     </div>
   ) : null;
 
+  const autor = posteoActual?._idUsuario;
+  const nombreAutor =
+    [autor?.nombre_completo?.nombre, autor?.nombre_completo?.apellido].filter(Boolean).join(" ") || autor?.url;
+
+  // Mismo autor que en `PosteoCard`. Sin enlace: la foto se abre desde su propio perfil.
+  const encabezado = autor && (
+    <div className="d-flex align-items-center">
+      <Image
+        priority
+        src={obtenerImagenPerfilUsuario(autor)}
+        loader={avatarMiniLoader}
+        alt={`Foto de perfil de @${autor.url}`}
+        width={40}
+        height={40}
+        className="rounded-circle border object-fit-cover flex-shrink-0 me-2"
+      />
+      <div className="d-flex flex-column flex-grow-1" style={{ minWidth: 0 }}>
+        <div className="d-flex align-items-center gap-1">
+          <span className={`${posteoCard.nombre} text-truncate`}>{nombreAutor}</span>
+          <InsigniaFundadorUsuario insignias={insigniasDelAutor} compacta tamano={18} />
+        </div>
+        <span className={`${posteoCard.url} text-truncate`}>@{autor.url}</span>
+        {textoUbicacion && <span className={`${posteoCard.url} text-break`}>{textoUbicacion}</span>}
+      </div>
+      <button
+        type="button"
+        className={`${perfil.modal_cerrar} flex-shrink-0`}
+        aria-label="Opciones de la publicación"
+        onClick={() => setIsOptionsOpen(true)}
+      >
+        <FiMoreHorizontal size={20} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className={`${perfil.modal_cerrar} flex-shrink-0`}
+        aria-label="Cerrar"
+        onClick={onClose}
+      >
+        <FiX size={20} aria-hidden="true" />
+      </button>
+    </div>
+  );
+
   return (
     <AnimatePresence>
       {isOpen && posteoActual && (
@@ -244,8 +276,9 @@ const ImageModal: React.FC<PropsImageModal> = ({
           exit={{ opacity: 0 }}
           className="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
           style={{ backgroundColor: "rgba(0,0,0,0.8)", zIndex: 1050 }}
-          onClick={() => {
-            if (!isOptionsOpen && !isLikesModalOpen) onClose();
+          onClick={(e) => {
+            // Solo el fondo: aquí también llegan los clics de los modales y avisos de abajo
+            if (e.target === e.currentTarget) onClose();
           }}
         >
         <motion.div
@@ -265,48 +298,7 @@ const ImageModal: React.FC<PropsImageModal> = ({
         >
           {isMobile ? (
             <div className="d-flex flex-column" style={{ height: "100%", overflow: "hidden" }}>
-              <div className="d-flex justify-content-between align-items-center p-2 border-bottom bg-white flex-shrink-0">
-                <div className="d-flex align-items-center gap-2">
-                  <Image
-                    priority
-                    key={posteoActual._id}
-          src={obtenerImagenPerfilUsuario(posteoActual._idUsuario)}
-          loader={avatarMiniLoader}
-          alt={`Imagen de perfil de @${posteoActual._idUsuario.url}`}
-          width={40}
-          height={40}
-          className="rounded-circle me-2 border"
-                  />
-                  <span className="text-dark text-decoration-none fw-bold">
-                    {posteoActual._idUsuario.url}
-                  </span>
-                  <InsigniaFundadorUsuario insignias={insigniasDelAutor} compacta tamano={18} />
-                  {textoUbicacion && (
-                    <span className="text-muted small d-flex align-items-center ms-2">
-                      {textoUbicacion}
-                    </span>
-                  )}
-                </div>
-                <div className="d-flex align-items-center gap-1">
-                  <button
-                    type="button"
-                    className={perfil.btn_opciones_modal_perfil}
-                    aria-label="Options"
-                    onClick={() => setIsOptionsOpen(true)}
-                  >
-                    <FiMoreHorizontal />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label="Cerrar"
-                    className="btn d-flex align-items-center justify-content-center p-1"
-                    style={{ background: "none", border: "none", color: "#333" }}
-                  >
-                    <FiX size={24} />
-                  </button>
-                </div>
-              </div>
+              <div className="ps-3 pe-1 py-1 border-bottom bg-white flex-shrink-0">{encabezado}</div>
 
               {avisoEnRevision}
 
@@ -337,12 +329,12 @@ const ImageModal: React.FC<PropsImageModal> = ({
                 <div className="d-flex gap-3 align-items-center mb-2">
                   <LikeButton postId={posteoActual._id} likesCount={posteoActual.likesCount} hasLiked={posteoActual.hasLiked} onOpenLikesModal={openLikesModal} />
                 </div>
-                <p className="mb-1">
-                  <span className="fw-bold text-dark">
-                      {posteoActual._idUsuario.url} {" "}
-                  </span>
-                  <TextoConEnlaces texto={posteoActual.texto} />
-                </p>
+                {posteoActual.texto && (
+                  <p className="mb-1 text-break">
+                    <span className="fw-bold">{posteoActual._idUsuario.url} </span>
+                    <TextoConEnlaces texto={posteoActual.texto} />
+                  </p>
+                )}
                 <p className="text-muted small mb-0">{fechaFormateada}</p>
               </div>
 
@@ -437,63 +429,14 @@ const ImageModal: React.FC<PropsImageModal> = ({
                 style={{ width: "350px", borderLeft: "1px solid #ddd", height: "100%" }}
               >
                 {avisoEnRevision}
-                <div className="p-3">
-                  <div className="d-flex justify-content-between align-items-center mb-3">
-                    <div className="d-flex align-items-center gap-2">
-                      <div className="position-relative" style={{ width: 35, height: 35 }}>
-                        <Image
-                          priority
-                          key={posteoActual._id}
-                          src={obtenerImagenPerfilUsuario(posteoActual._idUsuario)}
-                          loader={avatarMiniLoader}
-                          alt={`Imagen de perfil de @${posteoActual._idUsuario.url}`}
-                          width={40}
-                          height={40}
-                          className="rounded-circle me-2 border"
-                        />
-                      </div>
-                      <div className="d-flex flex-column">
-                        <div className="d-flex align-items-center gap-1">
-                          <span className="text-dark text-decoration-none fw-bold">
-                            {posteoActual._idUsuario.url}
-                          </span>
-                          <InsigniaFundadorUsuario insignias={insigniasDelAutor} compacta tamano={18} />
-                        </div>
-                        {textoUbicacion && (
-                          <span className="text-muted small d-flex align-items-center">
-                            {textoUbicacion}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="d-flex align-items-center gap-1">
-                      <button
-                        type="button"
-                        className={perfil.btn_opciones_modal_perfil}
-                        aria-label="Options"
-                        onClick={() => setIsOptionsOpen(true)}
-                      >
-                        <FiMoreHorizontal />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Cerrar"
-                        className="btn d-flex align-items-center justify-content-center p-1"
-                        style={{ background: "none", border: "none", color: "#333" }}
-                      >
-                        <FiX size={24} />
-                      </button>
-                    </div>
-                  </div>
-
-                  <p className="mb-1">
-                    <span className="fw-bold text-dark">
-                        {posteoActual._idUsuario.url} {" "}
-                    </span>
-                    <TextoConEnlaces texto={posteoActual.texto} />
-                  </p>
+                <div className="ps-3 pe-1 pt-2">{encabezado}</div>
+                <div className="px-3 pt-2 pb-3">
+                  {posteoActual.texto && (
+                    <p className="mb-1 text-break">
+                      <span className="fw-bold">{posteoActual._idUsuario.url} </span>
+                      <TextoConEnlaces texto={posteoActual.texto} />
+                    </p>
+                  )}
                 </div>
 
                 {posteoActual.comentariosActivos !== false && (
@@ -588,7 +531,7 @@ const ImageModal: React.FC<PropsImageModal> = ({
         <ModalLikesUsuarios
           isOpen={isLikesModalOpen}
           onClose={() => setIsLikesModalOpen(false)}
-          usuarios={usuariosLikes}
+          posteoId={posteoActual._id}
         />
 
         {toastComentario && (
