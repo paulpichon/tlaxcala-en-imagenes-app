@@ -9,6 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import { obtenerImagenPerfilUsuario } from "@/lib/cloudinary/obtenerImagenPerfilUsuario";
 import { avatarMiniLoader } from "@/lib/cloudinary/cloudinaryLoader";
 import TextoConEnlaces from "./TextoConEnlaces";
+import ModalEliminarComentario from "./ModalEliminarComentario";
 
 interface ComentarioItemProps {
   comentario: Comentario;
@@ -19,6 +20,7 @@ interface ComentarioItemProps {
 export default function ComentarioItem({ comentario, onDelete, posteoAutorId }: ComentarioItemProps) {
   const { user } = useAuth();
   const [deleting, setDeleting] = useState(false);
+  const [confirmando, setConfirmando] = useState(false);
 
   const puedeEliminar = !!(user && (user.uid === comentario.autorId._id || user.uid === posteoAutorId));
   const avatarUrl = obtenerImagenPerfilUsuario(comentario.autorId);
@@ -36,6 +38,7 @@ export default function ComentarioItem({ comentario, onDelete, posteoAutorId }: 
     setDeleting(true);
     await onDelete(comentario._id);
     setDeleting(false);
+    setConfirmando(false); // si falló, el aviso lo muestra la lista
   };
 
   return (
@@ -73,7 +76,7 @@ export default function ComentarioItem({ comentario, onDelete, posteoAutorId }: 
 
       {puedeEliminar && onDelete && (
         <button
-          onClick={handleDelete}
+          onClick={() => setConfirmando(true)}
           disabled={deleting}
           className="btn btn-sm p-0 text-muted flex-shrink-0"
           style={{ background: "none", border: "none", height: "fit-content" }}
@@ -85,6 +88,14 @@ export default function ComentarioItem({ comentario, onDelete, posteoAutorId }: 
             <FiTrash2 size={14} />
           )}
         </button>
+      )}
+
+      {confirmando && (
+        <ModalEliminarComentario
+          eliminando={deleting}
+          onConfirmar={handleDelete}
+          onClose={() => setConfirmando(false)}
+        />
       )}
     </div>
   );
