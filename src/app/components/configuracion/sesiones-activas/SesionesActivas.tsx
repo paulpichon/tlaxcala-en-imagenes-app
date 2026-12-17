@@ -7,8 +7,6 @@ import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import {
   FiCheckCircle,
-  FiEye,
-  FiEyeOff,
   FiMonitor,
   FiSmartphone,
 } from "react-icons/fi";
@@ -24,13 +22,16 @@ import {
 import {
   cerrarOtrasSesionesSchema,
   CerrarOtrasSesionesSchema,
-  MAX_PASSWORD,
 } from "@/lib/validaciones";
 import { useSesionesActivas } from "@/app/hooks/useSesionesActivas";
 import type { SesionActiva } from "@/types/types";
+import CampoPassword from "../CampoPassword";
 import PantallaConfiguracion from "../PantallaConfiguracion";
+import pantalla from "@/app/ui/configuracion/pantalla.module.css";
 
 const MOVIL = /android|ios|iphone|ipad/i;
+// El backend enmascara la IP: `::1` llega como «0:0:x:x:x:x:x:x» y `127.0.0.1` como «127.0.x.x».
+const IP_LOCAL = /^(::1$|0:0:|127\.)/;
 
 function ultimaActividad(sesion: SesionActiva): string {
   if (sesion.esActual) return "Activa ahora";
@@ -51,7 +52,6 @@ export default function SesionesActivas() {
   const [mostrarFormOtras, setMostrarFormOtras] = useState(false);
   const [enviandoOtras, setEnviandoOtras] = useState(false);
   const [errorOtras, setErrorOtras] = useState("");
-  const [passwordVisible, setPasswordVisible] = useState(false);
 
   const {
     register,
@@ -78,7 +78,6 @@ export default function SesionesActivas() {
   const cancelarFormOtras = () => {
     setMostrarFormOtras(false);
     setErrorOtras("");
-    setPasswordVisible(false);
     reset();
   };
 
@@ -133,53 +132,58 @@ export default function SesionesActivas() {
       <li key={sesion.sessionId} className="list-group-item py-3">
         <div className="d-flex align-items-start gap-3">
           <Icono size={24} className="text-secondary flex-shrink-0 mt-1" aria-hidden />
-          <div className="flex-grow-1 text-start">
-            <div className="d-flex align-items-center flex-wrap gap-2">
-              <span className="fw-semibold">{nombre}</span>
-              {sesion.esActual && (
-                <span className="badge text-bg-success">Este dispositivo</span>
+          {/* En móvil, «Cerrar sesión» va debajo del texto para no estrecharlo */}
+          <div className="flex-grow-1 d-flex flex-column flex-sm-row align-items-start gap-2 text-start">
+            <div className="flex-grow-1">
+              <div className="d-flex align-items-center flex-wrap gap-2">
+                <span className="fw-semibold">{nombre}</span>
+                {sesion.esActual && (
+                  <span className="badge text-bg-success">Este dispositivo</span>
+                )}
+              </div>
+              {sesion.ipUltima && (
+                <div className="small text-secondary">
+                  {IP_LOCAL.test(sesion.ipUltima) ? "Red local" : `IP ${sesion.ipUltima}`}
+                </div>
+              )}
+              <div className="small text-secondary">{ultimaActividad(sesion)}</div>
+
+              {!sesion.esActual && confirmando && (
+                <div className="d-flex align-items-center flex-wrap gap-2 mt-2">
+                  <span className="small">¿Cerrar esta sesión?</span>
+                  <button
+                    type="button"
+                    className={`btn btn-sm btn-danger ${pantalla.boton_compacto}`}
+                    disabled={cerrando}
+                    onClick={() => onCerrarUna(sesion.sessionId)}
+                  >
+                    {cerrando ? "Cerrando..." : "Sí, cerrar"}
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn btn-sm btn-outline-secondary ${pantalla.boton_compacto}`}
+                    disabled={cerrando}
+                    onClick={() => setConfirmandoId(null)}
+                  >
+                    Cancelar
+                  </button>
+                </div>
               )}
             </div>
-            {sesion.ipUltima && (
-              <div className="small text-secondary">IP {sesion.ipUltima}</div>
-            )}
-            <div className="small text-secondary">{ultimaActividad(sesion)}</div>
-
-            {!sesion.esActual && confirmando && (
-              <div className="d-flex align-items-center flex-wrap gap-2 mt-2">
-                <span className="small">¿Cerrar esta sesión?</span>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-danger"
-                  disabled={cerrando}
-                  onClick={() => onCerrarUna(sesion.sessionId)}
-                >
-                  {cerrando ? "Cerrando..." : "Sí, cerrar"}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-secondary"
-                  disabled={cerrando}
-                  onClick={() => setConfirmandoId(null)}
-                >
-                  Cancelar
-                </button>
-              </div>
+            {!sesion.esActual && !confirmando && (
+              <button
+                type="button"
+                className={`btn btn-sm btn-outline-danger flex-shrink-0 ${pantalla.boton_compacto}`}
+                disabled={cerrandoId !== null || enviandoOtras}
+                onClick={() => {
+                  setAviso(null);
+                  setConfirmandoId(sesion.sessionId);
+                }}
+              >
+                Cerrar sesión
+              </button>
             )}
           </div>
-          {!sesion.esActual && !confirmando && (
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-danger flex-shrink-0"
-              disabled={cerrandoId !== null || enviandoOtras}
-              onClick={() => {
-                setAviso(null);
-                setConfirmandoId(sesion.sessionId);
-              }}
-            >
-              Cerrar sesión
-            </button>
-          )}
         </div>
       </li>
     );
@@ -233,7 +237,7 @@ export default function SesionesActivas() {
           {hayOtras && !mostrarFormOtras && (
             <button
               type="button"
-              className="btn btn-outline-danger w-100 py-2 fw-bold"
+              className={`btn btn-outline-danger w-100 fw-semibold ${pantalla.boton}`}
               disabled={cerrandoId !== null}
               onClick={() => {
                 setAviso(null);
@@ -251,49 +255,13 @@ export default function SesionesActivas() {
                 Por seguridad, confirma tu contraseña actual. Esta sesión seguirá
                 abierta.
               </p>
-              <div className="mb-3 text-start">
-                <label className="form-label fw-medium" htmlFor="passwordActual">
-                  Contraseña actual
-                </label>
-                <div style={{ position: "relative" }}>
-                  <input
-                    id="passwordActual"
-                    type={passwordVisible ? "text" : "password"}
-                    autoComplete="current-password"
-                    maxLength={MAX_PASSWORD}
-                    disabled={enviandoOtras}
-                    className={`form-control ${errors.passwordActual ? "is-invalid" : ""}`}
-                    style={{ paddingRight: "3rem" }}
-                    {...register("passwordActual")}
-                  />
-                  <button
-                    type="button"
-                    tabIndex={-1}
-                    onClick={() => setPasswordVisible((v) => !v)}
-                    aria-label={passwordVisible ? "Ocultar contraseña" : "Mostrar contraseña"}
-                    style={{
-                      position: "absolute",
-                      right: "0.75rem",
-                      top: "50%",
-                      transform: "translateY(-50%)",
-                      background: "transparent",
-                      border: "none",
-                      cursor: "pointer",
-                      color: "var(--tlx-texto-secundario)",
-                      padding: "0.25rem",
-                      display: "flex",
-                      alignItems: "center",
-                    }}
-                  >
-                    {passwordVisible ? <FiEyeOff size={20} /> : <FiEye size={20} />}
-                  </button>
-                </div>
-                {errors.passwordActual && (
-                  <div className="invalid-feedback d-block">
-                    {errors.passwordActual.message}
-                  </div>
-                )}
-              </div>
+              <CampoPassword
+                id="passwordActual"
+                label="Contraseña actual"
+                error={errors.passwordActual?.message}
+                disabled={enviandoOtras}
+                {...register("passwordActual")}
+              />
 
               {errorOtras && (
                 <p className="text-danger fw-semibold text-center">{errorOtras}</p>
@@ -302,7 +270,7 @@ export default function SesionesActivas() {
               <div className="d-flex gap-2">
                 <button
                   type="button"
-                  className="btn btn-outline-secondary flex-fill"
+                  className={`btn btn-outline-secondary flex-fill ${pantalla.boton}`}
                   disabled={enviandoOtras}
                   onClick={cancelarFormOtras}
                 >
@@ -310,7 +278,7 @@ export default function SesionesActivas() {
                 </button>
                 <button
                   type="submit"
-                  className="btn btn-danger flex-fill fw-bold"
+                  className={`btn btn-danger flex-fill fw-semibold text-nowrap ${pantalla.boton}`}
                   disabled={enviandoOtras}
                 >
                   {enviandoOtras ? "Cerrando..." : "Cerrar las demás"}

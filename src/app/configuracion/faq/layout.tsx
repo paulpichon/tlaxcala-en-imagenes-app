@@ -10,6 +10,7 @@ import type { Metadata } from "next";
 import "../../ui/fonts";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { FavoritoProvider } from "@/context/FavoritoContext";
+import { PREGUNTAS } from "./preguntas";
 
 // =============================
 // 🌍 Configuración Base URL
@@ -20,53 +21,6 @@ const baseUrl =
 
 // Ruta real de esta página (AJUSTA si es diferente)
 const pageUrl = `${baseUrl}/configuracion/faq`;
-
-// =============================
-// 🧠 LISTA FAQ PARA STRUCTURED DATA
-// =============================
-
-const faqStructuredData = [
-  {
-    question: "¿Cómo creo una cuenta en TlaxApp?",
-    answer:
-      "Puedes registrarte con tu correo electrónico desde la pantalla de inicio. Recibirás un correo de verificación antes de comenzar a usar la plataforma.",
-  },
-  {
-    question: "Olvidé mi contraseña, ¿qué hago?",
-    answer:
-      "En la pantalla de inicio de sesión selecciona '¿Olvidaste tu contraseña?' y sigue las instrucciones enviadas a tu correo.",
-  },
-  {
-    question: "¿Cómo elimino una publicación?",
-    answer:
-      "En el menú de opciones de cada publicación puedes eliminarla si eres el propietario. Esta acción es permanente.",
-  },
-  {
-    question: "¿Cómo reporto a un usuario?",
-    answer:
-      "Desde el perfil o publicación puedes seleccionar 'Reportar'. Nuestro equipo revisará el caso.",
-  },
-  {
-    question: "¿Cómo funciona el sistema de seguidores?",
-    answer:
-      "Puedes seguir usuarios para ver sus publicaciones en tu feed. También puedes dejar de seguirlos cuando quieras.",
-  },
-  {
-    question: "¿Cómo protegen mi información?",
-    answer:
-      "Utilizamos medidas de seguridad modernas como cifrado y autenticación segura para proteger tu información.",
-  },
-  {
-    question: "¿Cuánto tarda soporte en responder?",
-    answer:
-      "Normalmente respondemos en un plazo de 24 a 48 horas hábiles. Recibirás un número de ticket.",
-  },
-  {
-    question: "¿Cómo elimino mi cuenta?",
-    answer:
-      "Puedes solicitar la eliminación desde configuración o contactando a soporte. La eliminación es permanente.",
-  },
-];
 
 // =============================
 // 🏷️ METADATA SEO COMPLETA
@@ -145,7 +99,7 @@ export default function FaqLayout({
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            mainEntity: faqStructuredData.map((faq) => ({
+            mainEntity: PREGUNTAS.map((faq) => ({
               "@type": "Question",
               name: faq.question,
               acceptedAnswer: {

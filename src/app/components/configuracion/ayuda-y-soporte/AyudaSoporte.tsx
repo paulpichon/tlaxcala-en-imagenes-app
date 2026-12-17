@@ -21,6 +21,7 @@ import Link from 'next/link';
 import { apiPost, isApiError, isRateLimit, getUserMessage } from '@/lib/apiClient';
 import { ApiResponse } from '@/types/types';
 import PantallaConfiguracion from "../PantallaConfiguracion";
+import pantalla from "@/app/ui/configuracion/pantalla.module.css";
 
 export default function AyudaSoporte() {
 
@@ -124,12 +125,13 @@ export default function AyudaSoporte() {
               🔹 SELECT TIPO PROBLEMA
           ============================== */}
           <div className="mb-3">
-            <label className="form-label small text-muted">
+            <label className="form-label fw-medium" htmlFor="tipoAyuda">
               Tipo de ayuda
             </label>
 
             <select
-              className={`form-select ${formErrors.tipo_problema ? 'is-invalid' : ''}`}
+              id="tipoAyuda"
+              className={`form-select ${pantalla.campo} ${formErrors.tipo_problema ? 'is-invalid' : ''}`}
               value={tipoAyuda}
               onChange={(e) => {
                 setTipoAyuda(e.target.value);
@@ -156,11 +158,12 @@ export default function AyudaSoporte() {
               🔹 TEXTAREA MENSAJE
           ============================== */}
           <div className="mb-2">
-            <label className="form-label small text-muted">
+            <label className="form-label fw-medium" htmlFor="descripcionProblema">
               Describe tu problema
             </label>
 
             <textarea
+              id="descripcionProblema"
               className={`form-control ${formErrors.descripcion_problema_usuario ? 'is-invalid' : ''}`}
               rows={4}
               maxLength={1000}
@@ -195,7 +198,7 @@ export default function AyudaSoporte() {
           <div className="d-grid">
             <button
               type="submit"
-              className="btn btn-tlx"
+              className={`btn btn-tlx ${pantalla.boton}`}
               disabled={loading}
             >
               {loading ? 'Enviando...' : 'Enviar solicitud'}
@@ -212,11 +215,11 @@ export default function AyudaSoporte() {
             Al enviar esta solicitud aceptas nuestras políticas.
           </p>
 
-          <div className="d-flex justify-content-center flex-wrap gap-2">
+          <div className="d-flex justify-content-center align-items-center flex-wrap column-gap-2">
 
             <Link 
               href="/legal/politica-de-privacidad"
-              className="text-decoration-none fw-semibold"
+              className={`d-inline-flex align-items-center text-decoration-none fw-semibold ${pantalla.boton}`}
               target="_blank"
             >
               Política de privacidad
@@ -226,7 +229,7 @@ export default function AyudaSoporte() {
 
             <Link 
               href="/legal/terminos-y-condiciones"
-              className="text-decoration-none fw-semibold"
+              className={`d-inline-flex align-items-center text-decoration-none fw-semibold ${pantalla.boton}`}
               target="_blank"
             >
               Términos y condiciones
@@ -236,7 +239,7 @@ export default function AyudaSoporte() {
 
             <Link 
               href="/contacto"
-              className="text-decoration-none fw-semibold"
+              className={`d-inline-flex align-items-center text-decoration-none fw-semibold ${pantalla.boton}`}
               target="_blank"
             >
               Contacto

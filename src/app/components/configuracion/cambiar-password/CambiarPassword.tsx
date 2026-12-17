@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FiEye, FiEyeOff, FiCheckCircle } from "react-icons/fi";
+import { FiCheckCircle } from "react-icons/fi";
 import { useAuth } from "@/context/AuthContext";
 import {
   apiPut,
@@ -18,13 +18,11 @@ import {
 import {
   cambiarPasswordSchema,
   CambiarPasswordSchema,
-  MAX_PASSWORD,
 } from "@/lib/validaciones";
 import type { ApiResponse } from "@/types/types";
+import CampoPassword from "../CampoPassword";
 import PantallaConfiguracion from "../PantallaConfiguracion";
 import PasswordRequisitos from "../editar-perfil/PasswordRequisitos";
-
-type Campo = keyof CambiarPasswordSchema;
 
 export default function CambiarPassword() {
   const { fetchWithAuth } = useAuth();
@@ -43,11 +41,6 @@ export default function CambiarPassword() {
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState("");
   const [sesionesCerradas, setSesionesCerradas] = useState<number | null>(null);
-  const [visibles, setVisibles] = useState<Record<Campo, boolean>>({
-    passwordActual: false,
-    passwordNueva: false,
-    confirmPassword: false,
-  });
   const [showRequisitos, setShowRequisitos] = useState(false);
 
   const passwordNueva = watch("passwordNueva");
@@ -116,56 +109,6 @@ export default function CambiarPassword() {
     }
   };
 
-  const renderCampo = (
-    name: Campo,
-    label: string,
-    autoComplete: string,
-    extra?: { onFocus?: () => void; onBlur?: () => void }
-  ) => (
-    <div className="mb-3 text-start">
-      <label className="form-label fw-medium" htmlFor={name}>
-        {label}
-      </label>
-      <div style={{ position: "relative" }}>
-        <input
-          id={name}
-          type={visibles[name] ? "text" : "password"}
-          autoComplete={autoComplete}
-          maxLength={MAX_PASSWORD}
-          disabled={loading || exito}
-          className={`form-control form-control-lg ${errors[name] ? "is-invalid" : ""}`}
-          style={{ paddingRight: "3rem" }}
-          {...register(name, { onBlur: extra?.onBlur })}
-          onFocus={extra?.onFocus}
-        />
-        <button
-          type="button"
-          tabIndex={-1}
-          onClick={() => setVisibles((v) => ({ ...v, [name]: !v[name] }))}
-          aria-label={visibles[name] ? "Ocultar contraseña" : "Mostrar contraseña"}
-          style={{
-            position: "absolute",
-            right: "0.75rem",
-            top: "50%",
-            transform: "translateY(-50%)",
-            background: "transparent",
-            border: "none",
-            cursor: "pointer",
-            color: "var(--tlx-texto-secundario)",
-            padding: "0.25rem",
-            display: "flex",
-            alignItems: "center",
-          }}
-        >
-          {visibles[name] ? <FiEyeOff size={20} /> : <FiEye size={20} />}
-        </button>
-      </div>
-      {errors[name] && (
-        <div className="invalid-feedback d-block">{errors[name]?.message}</div>
-      )}
-    </div>
-  );
-
   return (
     <PantallaConfiguracion titulo="Cambiar contraseña">
       {exito && (
@@ -183,14 +126,31 @@ export default function CambiarPassword() {
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
-        {renderCampo("passwordActual", "Contraseña actual", "current-password")}
-        {renderCampo("passwordNueva", "Nueva contraseña", "new-password", {
-          onFocus: () => setShowRequisitos(true),
-          onBlur: () => setShowRequisitos(false),
-        })}
+        <CampoPassword
+          id="passwordActual"
+          label="Contraseña actual"
+          error={errors.passwordActual?.message}
+          disabled={loading || exito}
+          {...register("passwordActual")}
+        />
+        <CampoPassword
+          id="passwordNueva"
+          label="Nueva contraseña"
+          autoComplete="new-password"
+          error={errors.passwordNueva?.message}
+          disabled={loading || exito}
+          {...register("passwordNueva", { onBlur: () => setShowRequisitos(false) })}
+          onFocus={() => setShowRequisitos(true)}
+        />
         <PasswordRequisitos password={passwordNueva ?? ""} visible={showRequisitos} />
-        <div className="mt-3" />
-        {renderCampo("confirmPassword", "Confirmar nueva contraseña", "new-password")}
+        <CampoPassword
+          id="confirmPassword"
+          label="Confirmar nueva contraseña"
+          autoComplete="new-password"
+          error={errors.confirmPassword?.message}
+          disabled={loading || exito}
+          {...register("confirmPassword")}
+        />
 
         {serverError && (
           <p className="text-danger fw-semibold text-center">{serverError}</p>

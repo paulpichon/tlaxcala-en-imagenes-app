@@ -40,12 +40,12 @@ export default function PasswordRequisitos({ password, visible }: PasswordRequis
 
   return (
     <div
+      className="mb-3"
       style={{
-        fontSize: '0.85rem',
-        marginTop: '0.5rem',
+        fontSize: 'var(--tlx-letra-sm)',
         padding: '0.75rem',
         backgroundColor: 'var(--tlx-fondo-gris)',
-        borderRadius: '0.375rem',
+        borderRadius: 'var(--tlx-radio)',
         border: '1px solid var(--tlx-borde)',
       }}
     >
@@ -53,7 +53,7 @@ export default function PasswordRequisitos({ password, visible }: PasswordRequis
         style={{
           marginBottom: '0.5rem',
           fontWeight: 600,
-          color: '#495057',
+          color: 'var(--tlx-texto)',
         }}
       >
         Requisitos de la contraseña:

@@ -310,19 +310,19 @@ Plan elaborado a partir de las 14 capturas de escritorio en `imagenes_interfaz_t
   - `src/app/components/configuracion/ayuda-y-soporte/AyudaSoporte.tsx`
   - `src/app/configuracion/faq/page.tsx`
 - **Cambios detallados:**
-  - [ ] **`CambiarPassword.tsx` (`124828.png`):**
+  - [x] **`CambiarPassword.tsx` (`124828.png`):**
     - Eliminar el `<div className="mt-3" />` suelto (`línea 211`) aplicando margen solo dentro de `PasswordRequisitos` cuando `visible === true`, para que los 3 campos tengan separación idéntica.
     - Usar `form-control` estándar (`1rem`), quitar `tabIndex={-1}` del botón `FiEye` y darle `width: 44px; height: 44px; right: 2px;` para cumplir área táctil y navegación por teclado.
-  - [ ] **`SesionesActivas.tsx` (`124856.png`):**
+  - [x] **`SesionesActivas.tsx` (`124856.png`):**
     - Si `sesion.ipUltima` corresponde a loopback local (`0:0:x:x:x:x:x:x`, `::1`, `127.0.0.1`), mostrar `"Red local"` (u omitir la línea críptica) y conservar `IP ...` para IPs públicas normales.
     - Ajustar el botón `FiEye` del formulario *Cerrar todas las demás sesiones* a 44×44 px sin `tabIndex={-1}`.
-  - [ ] **`EliminarCuenta.tsx` (`124946.png`):**
+  - [x] **`EliminarCuenta.tsx` (`124946.png`):**
     - Corregir el texto descriptivo (`líneas 126-129`) quitando *"mensajes"* → *"se borrarán permanentemente tus publicaciones, comentarios, me gusta, seguidores y toda tu información asociada"*.
     - Cambiar los `<p>` por `<label htmlFor>` alineados a la izquierda (`text-start`) e inputs alineados a la izquierda, igual que en el resto de formularios.
     - Añadir botón `FiEye` / `FiEyeOff` (44×44 px) al campo `"Contraseña actual"`.
-  - [ ] **`AyudaSoporte.tsx` (`125031.png`):**
+  - [x] **`AyudaSoporte.tsx` (`125031.png`):**
     - Asociar `<label htmlFor>` con `id` en ambos campos y usar `form-label fw-medium` (en lugar de `small text-muted`).
-  - [ ] **`faq/page.tsx` (`125050.png`):**
+  - [x] **`faq/page.tsx` (`125050.png`):**
     - Quitar el tope rígido `maxHeight: "200px"` que puede cortar respuestas en 360 px (usar render condicional o transición CSS con `grid-template-rows: 0fr / 1fr`), añadir `type="button"`, `aria-expanded={isOpen}` y altura mínima de 44 px a cada pregunta.
     - Actualizar las respuestas de *"¿Cómo reporto una publicación o usuario?"* (explicando el botón *Reportar publicación* del menú `•••` en cada posteo) y *"¿Cómo elimino mi cuenta?"* (indicando la ruta directa *Configuración > Eliminar cuenta*).
 - **Criterio de aceptación:** Los formularios de seguridad comparten alineación, tamaño de letra y botón `FiEye` accesible de 44×44 px; `Eliminar cuenta` y `FAQ` describen con exactitud las funciones reales de TlaxApp y ninguna respuesta del acordeón se corta en móvil.
@@ -332,6 +332,7 @@ Plan elaborado a partir de las 14 capturas de escritorio en `imagenes_interfaz_t
 ### Pendientes detectados durante la implementación
 
 - [ ] **Error de carga en `/favoritos`** (detectado en la Tarea 1): `Favoritos.tsx` solo escribe el fallo en consola, así que un error de red o `500` se muestra como *"Aún no tienes favoritos guardados"*. Debe mostrar un mensaje de error y un botón *"Reintentar"* (regla de `estandar-diseno`: un error nunca se muestra como lista vacía).
+- [ ] **Ayuda pública desactualizada** (detectado en la Tarea 9): `/legal/preguntas-frecuentes` todavía dice que el registro es por invitación, y los datos estructurados de `/configuracion/ayuda-y-soporte` prometen respuesta en 3-5 días hábiles, mientras que la FAQ dice de 24 a 48 horas. Requiere decidir los textos correctos.
 - [ ] **Edad mínima contradictoria en los textos legales** (detectado antes de la Tarea 8): los Términos (§3.1) exigen 18 años; la Política de Privacidad acepta también a menores con consentimiento de sus padres o tutores. Requiere revisión humana.
 
 ---

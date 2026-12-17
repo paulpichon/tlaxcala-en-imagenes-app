@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type SubmitEvent } from "react";
 import { FiAlertTriangle } from "react-icons/fi";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -14,9 +14,9 @@ import {
   getUserMessage,
   ApiErrorCode,
 } from "@/lib/apiClient";
+import CampoPassword from "../CampoPassword";
 import PantallaConfiguracion from "../PantallaConfiguracion";
-
-const MAX_PASSWORD = 128;
+import pantalla from "@/app/ui/configuracion/pantalla.module.css";
 
 export default function EliminarCuenta() {
   const router = useRouter();
@@ -31,7 +31,8 @@ export default function EliminarCuenta() {
   const puedeEliminar =
     confirmacion === "ELIMINAR" && password.length > 0 && !loading && !eliminada;
 
-  const eliminarCuenta = async () => {
+  const eliminarCuenta = async (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
     if (!puedeEliminar) return;
 
     setLoading(true);
@@ -52,7 +53,7 @@ export default function EliminarCuenta() {
       // Esperar un momento y cerrar sesión
       setTimeout(async () => {
         await logout(); // limpia cookies + estado
-        router.push("/login");
+        router.push("/cuentas/login");
       }, 2000);
 
     } catch (error) {
@@ -99,59 +100,60 @@ export default function EliminarCuenta() {
     <PantallaConfiguracion titulo="Eliminar cuenta">
       <div className="text-center">
 
-        <FiAlertTriangle size={50} className="text-danger mb-3" />
+        <FiAlertTriangle size={40} className="text-danger mb-3" aria-hidden="true" />
 
         <h5 className="fw-bold mb-3 text-danger">
           Esta acción es irreversible
         </h5>
 
-        <p className="text-muted mb-4">
+        <p className="text-secondary mb-4">
           Al eliminar tu cuenta, se borrarán permanentemente tus publicaciones,
-          seguidores, mensajes y toda tu información asociada.
+          comentarios, me gusta, seguidores y toda tu información asociada.
         </p>
+      </div>
 
-        <p className="fw-semibold mb-2">
-          Para confirmar, escribe: <span className="text-danger">ELIMINAR</span>
-        </p>
+      <form onSubmit={eliminarCuenta} noValidate>
+        <div className="mb-3">
+          <label className="form-label fw-medium" htmlFor="confirmacion">
+            Para confirmar, escribe <span className="text-danger fw-bold">ELIMINAR</span>
+          </label>
+          <input
+            id="confirmacion"
+            type="text"
+            className={`form-control ${pantalla.campo}`}
+            value={confirmacion}
+            onChange={(e) => setConfirmacion(e.target.value)}
+            autoComplete="off"
+            autoCapitalize="characters"
+            autoCorrect="off"
+            spellCheck={false}
+            disabled={loading || eliminada}
+          />
+        </div>
 
-        <input
-          type="text"
-          className="form-control text-center mb-3"
-          value={confirmacion}
-          onChange={(e) => setConfirmacion(e.target.value)}
-          placeholder="Escribe ELIMINAR"
-          disabled={loading || eliminada}
-        />
-
-        <p className="fw-semibold mb-2">Ingresa tu contraseña actual</p>
-
-        <input
-          type="password"
-          className={`form-control text-center ${errorPassword ? "is-invalid" : "mb-4"}`}
+        <CampoPassword
+          id="passwordActual"
+          label="Contraseña actual"
+          error={errorPassword}
           value={password}
           onChange={(e) => {
             setPassword(e.target.value);
             if (errorPassword) setErrorPassword("");
           }}
-          placeholder="Contraseña actual"
-          autoComplete="current-password"
-          maxLength={MAX_PASSWORD}
           disabled={loading || eliminada}
         />
-        {errorPassword && (
-          <div className="invalid-feedback d-block mb-4">{errorPassword}</div>
-        )}
 
         <button
+          type="submit"
           disabled={!puedeEliminar}
-          onClick={eliminarCuenta}
-          className="btn btn-danger w-100 py-2 fw-bold"
+          className={`btn btn-danger w-100 fw-semibold mt-2 ${pantalla.boton}`}
         >
           {loading ? "Eliminando..." : "Eliminar definitivamente"}
         </button>
 
         {mensaje && (
           <p
+            role="status"
             className={`mt-3 text-center fw-semibold ${
               eliminada ? "text-success" : "text-danger"
             }`}
@@ -159,8 +161,7 @@ export default function EliminarCuenta() {
             {mensaje}
           </p>
         )}
-
-      </div>
+      </form>
     </PantallaConfiguracion>
   );
 }

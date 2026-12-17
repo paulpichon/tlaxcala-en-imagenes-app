@@ -43,3 +43,55 @@
 .campo::-webkit-date-and-time-value {
   text-align: left;
 }
+
+/* CampoPassword: el ojo ocupa el lugar del icono de error de Bootstrap */
+.campo_password,
+.campo_password:global(.is-invalid) {
+  padding-right: 48px;
+  background-image: none;
+}
+/* Edge añade su propio ojo */
+.campo_password::-ms-reveal {
+  display: none;
+}
+.ver_password {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--tlx-texto-secundario);
+}
+
+/* Botón secundario dentro de una lista: 34px a la vista y 44px al tacto */
+.boton_compacto {
+  position: relative;
+  min-height: 34px;
+}
+.boton_compacto::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+/* Pregunta de /configuracion/faq */
+.pregunta {
+  min-height: 44px;
+  padding: 12px 0;
+  border: 0;
+  background-color: transparent;
+  font-weight: 600;
+}
+.flecha {
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+.flecha_abierta {
+  transform: rotate(180deg);
+}
