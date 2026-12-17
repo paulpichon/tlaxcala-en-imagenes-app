@@ -3,50 +3,39 @@
 import { useLikes } from "@/app/hooks/useLikes";
 import { LikeButtonProps } from "@/types/types";
 import { FiHeart } from "react-icons/fi";
+import estilos from "@/app/ui/posteos/Interacciones.module.css";
 
 export default function LikeButton({ postId, likesCount, hasLiked, onOpenLikesModal, readOnly = false }: LikeButtonProps) {
   const { likeState, toggleLike, loading } = useLikes(postId, likesCount, hasLiked);
 
-  const handleClick = () => {
-    if (readOnly) return;
-    toggleLike();
-  };
-
-  const handleCountClick = () => {
-    if (readOnly) return;
-    onOpenLikesModal?.();
-  };
-
   return (
-    <div className="d-flex align-items-center gap-2">
+    <div className="d-flex align-items-center flex-shrink-0">
       <button
-        onClick={handleClick}
+        type="button"
+        onClick={toggleLike}
         disabled={loading || readOnly}
-        className={`like-button ${likeState.hasLiked ? "liked" : ""}`}
-        aria-label="Boton like"
+        className={`${estilos.control} ${estilos.corazon} ${likeState.hasLiked ? estilos.con_like : ""}`}
+        aria-label="Me gusta"
+        aria-pressed={likeState.hasLiked}
       >
         {loading ? (
           <span className="spinner-border spinner-border-sm" role="status" />
         ) : (
-          <FiHeart className="cursor-pointer" color={likeState.hasLiked ? "red" : "black"} />
+          <FiHeart size={24} aria-hidden="true" />
         )}
       </button>
 
-      <div
-        className="d-inline"
-        onClick={handleCountClick}
-        style={{ cursor: readOnly ? "default" : "pointer" }}
+      {/* Abre la lista de personas; sin «Me gusta» no hay nada que mostrar */}
+      <button
+        type="button"
+        className={`${estilos.control} ${estilos.numero}`}
+        onClick={onOpenLikesModal}
+        disabled={readOnly || !onOpenLikesModal || likeState.count === 0}
       >
-        {loading ? (
-          <span className="spinner-border spinner-border-sm align-middle" role="status" />
-        ) : (
-          <>
-            <p className="d-inline votaciones mb-0">{likeState.count}</p>{" "}
-            <strong className="etiqueta_strong">Me gusta</strong>
-          </>
-        )}
-      </div>
-
+        <span>
+          <strong>{likeState.count}</strong> Me gusta
+        </span>
+      </button>
     </div>
   );
 }

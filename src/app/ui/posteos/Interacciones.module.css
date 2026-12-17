@@ -1,0 +1,44 @@
+/* «Me gusta» y comentarios bajo una publicación (LikeButton y PosteoCard) */
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--tlx-texto);
+  font-size: var(--tlx-letra-sm);
+  text-align: left;
+}
+/* Solo icono: 44px al tacto, con el dibujo alineado al borde del texto de la tarjeta */
+.corazon {
+  justify-content: center;
+  width: 44px;
+  margin-left: -10px;
+}
+.control svg {
+  flex-shrink: 0;
+  transition: transform 0.2s ease-in-out;
+}
+.con_like {
+  color: var(--tlx-peligro);
+}
+.con_like svg {
+  fill: currentColor;
+}
+.control:disabled svg {
+  opacity: 0.4;
+}
+.numero {
+  white-space: nowrap;
+}
+/* En táctil el hover se queda pegado después de tocar */
+@media (hover: hover) {
+  .control:not(:disabled):hover svg {
+    transform: scale(1.1);
+  }
+  .numero:not(:disabled):hover {
+    text-decoration: underline;
+  }
+}

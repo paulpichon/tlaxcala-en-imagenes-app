@@ -37,7 +37,7 @@ export default function PosteoPageClient() {
         <div
           className={
             isAuthenticated
-              ? "col-md-10 col-lg-10 col-xl-6 contenedor_central_contenido"
+              ? "col-md-10 col-lg-10 col-xl-6 contenedor_central_contenido min-vh-100"
               : "col-12 col-md-10 col-lg-8 mx-auto"
           }
         >
@@ -50,7 +50,8 @@ export default function PosteoPageClient() {
             style={
               isAuthenticated
                 ? {}
-                : { maxWidth: "600px", margin: "0 auto" }
+                : // El espacio de abajo evita que PosteoPublicoCTA (fijo) tape el final
+                  { maxWidth: "600px", margin: "0 auto", paddingBottom: 180 }
             }
           >
             <PosteoDetalle />

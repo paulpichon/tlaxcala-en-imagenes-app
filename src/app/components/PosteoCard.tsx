@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FiMoreHorizontal, FiMessageCircle, FiEyeOff } from "react-icons/fi";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import LikeButton from "./LikeButton";
 import ModalOpcionesPublicacion from "./ModalOpcionesPublicacion";
@@ -12,6 +12,7 @@ import { Posteo, LikeUsuario, PosteoCardProps, ApiResponse } from "@/types/types
 import { useAuth } from "@/context/AuthContext";
 import { apiGet, isNotFound, getUserMessage } from "@/lib/apiClient";
 import posteoCard from "../ui/posteos/PosteoCard.module.css";
+import interacciones from "../ui/posteos/Interacciones.module.css";
 import { obtenerImagenPerfilUsuario } from "@/lib/cloudinary/obtenerImagenPerfilUsuario";
 import { avatarPerfilLoader, feedLoader, detalleLoader } from "@/lib/cloudinary/cloudinaryLoader";
 import { formatearEtiquetaUbicacion } from "@/lib/etiquetaUbicacion";
@@ -24,7 +25,7 @@ import { useFollow } from "@/context/FollowContext";
 
 
 
-export default function PosteoCard({ post, isDetail = false, showUserUrl = false, onPostUpdated, onPostDeleted, onPostReported }: PosteoCardProps) {
+export default function PosteoCard({ post, isDetail = false, onPostUpdated, onPostDeleted, onPostReported }: PosteoCardProps) {
   const { fetchWithAuth, user } = useAuth();
   const router = useRouter();
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
@@ -35,6 +36,7 @@ export default function PosteoCard({ post, isDetail = false, showUserUrl = false
   const [posteoActual, setPosteoActual] = useState<Posteo>(post);
 
   const [showComments, setShowComments] = useState(false);
+  const comentariosRef = useRef<HTMLDivElement>(null);
 
   const isPublicView = !user;
 
@@ -70,6 +72,16 @@ export default function PosteoCard({ post, isDetail = false, showUserUrl = false
   const closeLikesModal = () => setIsLikesOpen(false);
   const openOptions = () => setIsOptionsOpen(true);
   const closeOptions = () => setIsOptionsOpen(false);
+
+  // En el detalle los comentarios ya están en la página: se baja hasta ellos
+  const abrirComentarios = () => {
+    if (isDetail) comentariosRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    else setShowComments(true);
+  };
+
+  const { nombre_completo, url: urlAutor } = posteoActual._idUsuario;
+  const nombreAutor =
+    [nombre_completo?.nombre, nombre_completo?.apellido].filter(Boolean).join(" ") || urlAutor;
 
   const textoUbicacion = formatearEtiquetaUbicacion(posteoActual.ubicacion);
 
@@ -118,12 +130,10 @@ export default function PosteoCard({ post, isDetail = false, showUserUrl = false
   return (
     <>
       <div
-        className={`card shadow-sm mb-4 border-0 rounded-3 overflow-hidden ${
-          isDetail ? posteoCard.detalleCard : ""
-        }`}
+        className={`card shadow-sm mb-4 overflow-hidden ${posteoCard.tarjeta}`}
       >
         {/* Header */}
-        <div className="card-header bg-light d-flex align-items-center border-0">
+        <div className={`card-header d-flex align-items-center border-0 ${posteoCard.encabezado}`}>
           <Link 
             className="flex-shrink-0"
             href={`/${posteoActual._idUsuario.url}`}
@@ -135,42 +145,32 @@ export default function PosteoCard({ post, isDetail = false, showUserUrl = false
               alt={`Foto de perfil de @${posteoActual._idUsuario.url}`}
               width={40}
               height={40}
-              className="rounded-circle me-2 border"
+              className="rounded-circle me-2 border object-fit-cover"
             />
           </Link>
 
-          <div className="d-flex flex-column me-2" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-          <div className="d-flex align-items-center gap-1">
-            <Link
-              className="text-dark text-decoration-none fw-bold"
-              href={`/${posteoActual._idUsuario.url}`}
-              aria-label={`Perfil de ${posteoActual._idUsuario.url}`}
-            >
-              {posteoActual._idUsuario.url}
-            </Link>
-            {/* F2: insignia del autor (fuera del Link: es un botón) */}
-            <InsigniaFundadorUsuario insignias={posteoActual._idUsuario.insignias} compacta tamano={18} />
-          </div>
-          {showUserUrl && (
-            <Link  
-                className="text-dark text-decoration-none fw-bold"
+          <div className="d-flex flex-column me-2" style={{ minWidth: 0 }}>
+            <div className="d-flex align-items-center gap-1">
+              <Link
+                className={`${posteoCard.nombre} text-decoration-none text-truncate`}
                 href={`/${posteoActual._idUsuario.url}`}
-                aria-label={`Perfil de ${posteoActual._idUsuario.url}`}
               >
-              <span className="fw-normal small text-muted">
-                {posteoActual._idUsuario.nombre_completo.nombre}{" "}
-                {posteoActual._idUsuario.nombre_completo.apellido}
-              </span>
+                {nombreAutor}
+              </Link>
+              {/* F2: insignia del autor (fuera del Link: es un botón) */}
+              <InsigniaFundadorUsuario insignias={posteoActual._idUsuario.insignias} compacta tamano={18} />
+            </div>
+            <Link
+              className={`${posteoCard.url} text-decoration-none text-truncate`}
+              href={`/${posteoActual._idUsuario.url}`}
+            >
+              @{posteoActual._idUsuario.url}
             </Link>
-          )}
 
-          {textoUbicacion && (
-            <span className="text-muted small d-flex align-items-center">
-              {textoUbicacion}
-            </span>
-          )}
-        </div>
-
+            {textoUbicacion && (
+              <span className={`${posteoCard.url} text-break`}>{textoUbicacion}</span>
+            )}
+          </div>
 
           {mostrarSeguir && (
             <FollowButton
@@ -184,11 +184,11 @@ export default function PosteoCard({ post, isDetail = false, showUserUrl = false
 
           <button
             type="button"
-            className={`btn btn-sm flex-shrink-0 ${mostrarSeguir ? "" : "ms-auto"}`}
+            className={`${posteoCard.opciones} ${mostrarSeguir ? "" : "ms-auto"}`}
             aria-label="Opciones de la publicación"
             onClick={openOptions}
           >
-            <FiMoreHorizontal size={18} />
+            <FiMoreHorizontal size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -201,7 +201,7 @@ export default function PosteoCard({ post, isDetail = false, showUserUrl = false
               backgroundColor: "var(--tlx-aviso-fondo)",
               borderBottom: "1px solid var(--tlx-aviso-borde)",
               color: "var(--tlx-aviso-texto)",
-              fontSize: "0.85rem",
+              fontSize: "var(--tlx-letra-sm)",
             }}
           >
             <FiEyeOff size={16} className="flex-shrink-0" />
@@ -213,7 +213,7 @@ export default function PosteoCard({ post, isDetail = false, showUserUrl = false
         {isDetail ? (
           <div
             className="d-flex justify-content-center align-items-center bg-black"
-            style={{ backgroundColor: "black", maxHeight: "90vh", overflow: "hidden" }}
+            style={{ maxHeight: "90vh", overflow: "hidden" }}
           >
             <Image
               src={posteoActual.public_id}
@@ -250,8 +250,8 @@ export default function PosteoCard({ post, isDetail = false, showUserUrl = false
         )}
 
         {/* Body */}
-        <div className="card-body bg-light">
-          <div className="d-flex align-items-center gap-3 mb-2">
+        <div className="card-body pt-1">
+          <div className="d-flex align-items-center gap-3 mb-1">
             <LikeButton
               postId={posteoActual._id}
               likesCount={posteoActual.likesCount}
@@ -261,43 +261,34 @@ export default function PosteoCard({ post, isDetail = false, showUserUrl = false
             />
 
             <button
-              onClick={() => !isPublicView && setShowComments(true)}
-              className="like-button"
-              aria-label="Comentar"
+              type="button"
+              onClick={abrirComentarios}
+              className={interacciones.control}
               disabled={isPublicView || posteoActual.comentariosActivos === false}
             >
-              <FiMessageCircle
-                size={24}
-                color={
-                  isPublicView || posteoActual.comentariosActivos === false
-                    ? "#ccc"
-                    : "black"
-                }
-              />
+              <FiMessageCircle size={24} aria-hidden="true" />
+              {posteoActual.comentariosActivos === false ? (
+                <span className="text-secondary">Comentarios desactivados</span>
+              ) : (
+                <span>
+                  <strong>{displayedCommentsCount}</strong>{" "}
+                  {displayedCommentsCount === 1 ? "comentario" : "comentarios"}
+                </span>
+              )}
             </button>
-            <span
-              className={`small ${posteoActual.comentariosActivos === false ? "text-muted" : ""}`}
-              style={{ cursor: isPublicView ? "default" : "pointer" }}
-              onClick={() => !isPublicView && posteoActual.comentariosActivos !== false && setShowComments(true)}
-            >
-              {posteoActual.comentariosActivos === false
-                ? "Comentarios desactivados"
-                : `${displayedCommentsCount} ${displayedCommentsCount === 1 ? "comentario" : "comentarios"}`}
-            </span>
           </div>
 
-          <p className="mb-1">
-            <Link
-              className="link_perfil_usuario text-dark text-decoration-none"
-              href={`/${posteoActual._idUsuario.url}`}
-              aria-label={`Perfil de ${posteoActual._idUsuario.url}`}
-            >
-              <strong className="me-1">
-                { posteoActual._idUsuario.url }
-              </strong>
-            </Link>
-            <TextoConEnlaces texto={posteoActual.texto} />
-          </p>
+          {posteoActual.texto && (
+            <p className="mb-1 text-break">
+              <Link
+                className={`${posteoCard.nombre} text-decoration-none me-1`}
+                href={`/${posteoActual._idUsuario.url}`}
+              >
+                {posteoActual._idUsuario.url}
+              </Link>
+              <TextoConEnlaces texto={posteoActual.texto} />
+            </p>
+          )}
           <p className="text-muted small mb-0">{fechaFormateada}</p>
         </div>
       </div>
@@ -331,11 +322,13 @@ export default function PosteoCard({ post, isDetail = false, showUserUrl = false
       )}
 
       {isDetail && !isPublicView && (
-        <ComentariosSection
-          postId={posteoActual._id}
-          comentariosActivos={posteoActual.comentariosActivos}
-          posteoAutorId={posteoActual._idUsuario._id}
-        />
+        <div ref={comentariosRef} className={posteoCard.comentarios}>
+          <ComentariosSection
+            postId={posteoActual._id}
+            comentariosActivos={posteoActual.comentariosActivos}
+            posteoAutorId={posteoActual._idUsuario._id}
+          />
+        </div>
       )}
     </>
   );

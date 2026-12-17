@@ -1,6 +1,37 @@
-/* Imagen de detalle centrada con fondo negro */
-.detalleCard {
-  background-color: black !important;
+.tarjeta {
+  border: 1px solid var(--tlx-borde);
+  border-radius: var(--tlx-radio-tarjeta);
+}
+.encabezado {
+  background-color: var(--tlx-fondo);
+}
+.nombre,
+.nombre:hover {
+  color: var(--tlx-texto);
+  font-weight: 700;
+}
+.url,
+.url:hover {
+  color: var(--tlx-texto-secundario);
+  font-size: var(--tlx-letra-sm);
+}
+/* 44px al tacto, con los puntos alineados al borde de la tarjeta */
+.opciones {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--tlx-texto);
+}
+/* Que el encabezado fijo no tape los comentarios al bajar hasta ellos */
+.comentarios {
+  scroll-margin-top: 72px;
 }
 
 /* Ajuste tipo Instagram en detalle */
@@ -9,7 +40,6 @@
   height: auto;
   max-height: 90vh;
   object-fit: contain;
-  background-color: black;
   transition: opacity 0.6s ease-in-out;
 }
 

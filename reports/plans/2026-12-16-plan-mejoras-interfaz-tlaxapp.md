@@ -161,10 +161,10 @@ Plan elaborado a partir de las 14 capturas de escritorio en `imagenes_interfaz_t
   - `src/app/ui/posteos/PosteoCard.module.css`
   - `src/app/ui/globals.css` (bloque `button.like-button`)
 - **Cambios detallados:**
-  - [ ] Cambiar `bg-light` del header y body de `PosteoCard` por fondo blanco `--tlx-fondo` con borde sutil `1px solid var(--tlx-borde)` y `shadow-sm`.
-  - [ ] Agregar `object-fit-cover` al avatar del autor en `PosteoCard.tsx:138` y revisar la presentación del autor (`@url` o Nombre + `@url`) para mantener consistencia con el resto de la app.
-  - [ ] Asegurar que el botón `•••` (`FiMoreHorizontal`) tenga área táctil mínima de **44×44 px**.
-  - [ ] En `LikeButton.tsx` y `PosteoCard.tsx`:
+  - [x] Cambiar `bg-light` del header y body de `PosteoCard` por fondo blanco `--tlx-fondo` con borde sutil `1px solid var(--tlx-borde)` y `shadow-sm`.
+  - [x] Agregar `object-fit-cover` al avatar del autor en `PosteoCard.tsx:138` y revisar la presentación del autor (nombre arriba y `@url` abajo, decisión del 2026-12-16) para mantener consistencia con el resto de la app.
+  - [x] Asegurar que el botón `•••` (`FiMoreHorizontal`) tenga área táctil mínima de **44×44 px**.
+  - [x] En `LikeButton.tsx` y `PosteoCard.tsx`:
     - Quitar `color="red"` / `"black"` literal y `cursor-pointer`; usar `--tlx-peligro` (con relleno al estar activo) y `--tlx-texto`, envolviendo el hover del corazón en `@media (hover: hover)` para que no se quede pegado en iOS.
     - Convertir el contador `"N Me gusta"` en un `<button type="button">` accesible (deshabilitado o sin abrir modal vacío cuando `count === 0`) y unificar el icono + texto `"N comentarios"` en controles accesibles con alineación simétrica y área táctil >= 44 px.
 - **Criterio de aceptación:** Las tarjetas de `/inicio` lucen limpias sobre fondo blanco, los botones de *Me gusta*, *Comentarios* y `•••` están perfectamente alineados, cumplen 44×44 px y no contienen colores literales fuera de `--tlx-*`.

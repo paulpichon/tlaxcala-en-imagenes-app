@@ -62,7 +62,6 @@ export interface CrearPosteoModalProps {
 export interface PosteoCardProps {
   post: Posteo;
   isDetail?: boolean;
-  showUserUrl?: boolean;
   onPostUpdated?: (posteo: Posteo) => void; // Propaga la edición a la lista contenedora
   onPostDeleted?: (postId: string) => void; // Propaga la eliminación a la lista contenedora
   onPostReported?: (postId: string) => void; // Propaga el ocultamiento por reporte a la lista contenedora

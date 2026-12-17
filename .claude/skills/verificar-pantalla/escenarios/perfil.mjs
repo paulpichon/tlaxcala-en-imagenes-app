@@ -35,6 +35,19 @@ export default {
         await p.revisar("final");
       },
     },
+    foto: {
+      api: { "GET /api/comentarios/:id/comentarios": { datos: [], paginacion: { total: 0 } } },
+      async pasos(p) {
+        await p.evaluar(() => document.querySelector("button[class*=celda_publicacion]").click());
+        await p.espera(900);
+        const c = await p.evaluar(() => {
+          const corazon = document.querySelector("[aria-label='Me gusta']");
+          return corazon && [corazon, corazon.nextElementSibling].map((b) => Math.round(b.getBoundingClientRect().height));
+        });
+        p.comprobar(c?.every((h) => h === 44), `«Me gusta» en la foto abierta: ${c}`);
+        await p.revisar("abierta");
+      },
+    },
     menu: {
       anchos: [360, 390, 600, 768, 1280], // 600: el menú cambia de medidas desde 576
       api: { "GET /api/notificaciones/nuevas-notificaciones": { datos: { totalNoLeidas: 12 } } },
