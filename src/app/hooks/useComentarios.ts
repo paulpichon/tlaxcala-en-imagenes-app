@@ -19,6 +19,8 @@ export function useComentarios(postId: string) {
   const [loadingMore, setLoadingMore] = useState(false);
   const [nextUrl, setNextUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Solo el de la carga inicial: la lista lo muestra con «Reintentar» en vez de «No hay comentarios»
+  const [errorCarga, setErrorCarga] = useState<string | null>(null);
 
   const clearError = useCallback(() => setError(null), []);
 
@@ -29,6 +31,7 @@ export function useComentarios(postId: string) {
   const fetchComentarios = useCallback(async () => {
     if (!postId) return;
     setLoadingList(true);
+    setErrorCarga(null);
     setComentarios([]);
     setNextUrl(null);
     try {
@@ -48,6 +51,7 @@ export function useComentarios(postId: string) {
         const msg = getUserMessage(err, 'cargar_comentarios');
         console.error(msg, err);
         setError(msg);
+        setErrorCarga(msg);
       }
     } finally {
       setLoadingList(false);
@@ -152,6 +156,7 @@ export function useComentarios(postId: string) {
     loadingMore,
     hasMore: !!nextUrl,
     error,
+    errorCarga,
     clearError,
     fetchComentarios,
     cargarMasComentarios,

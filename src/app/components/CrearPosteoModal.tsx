@@ -348,6 +348,8 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
                         style={{ color: "var(--tlx-cafe-enlace)", fontSize: "0.85rem" }}
                         onClick={() => setShowEmojiPicker((v) => !v)}
                         aria-label="Abrir selector de emojis"
+                        aria-expanded={showEmojiPicker}
+                        data-abre-emojis
                       >
                         <FiSmile size={16} />
                         Emoji

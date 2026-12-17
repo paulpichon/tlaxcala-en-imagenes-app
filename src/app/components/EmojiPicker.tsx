@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { FiClock } from "react-icons/fi";
 import {
   EMOJI_CATEGORIES,
   getRecientes,
@@ -19,6 +20,9 @@ const ICONO_CATEGORIA: Record<string, string> = {
   simbolos: "🏳️",
 };
 
+// Con menos, «Recientes» se ve casi vacío: se empieza en «Frecuentes»
+const MIN_RECIENTES = 8;
+
 interface EmojiPickerProps {
   open: boolean;
   onClose: () => void;
@@ -36,23 +40,29 @@ export default function EmojiPicker({
 
   useEffect(() => {
     if (open) {
-      setRecientes(getRecientes());
-      setActiveSlug((prev) => {
-        // Si hay recientes, empezar ahí; si no, en frecuentes
-        const rec = getRecientes();
-        return rec.length > 0 ? "recientes" : "frecuentes";
-      });
+      const rec = getRecientes();
+      setRecientes(rec);
+      setActiveSlug(rec.length >= MIN_RECIENTES ? "recientes" : "frecuentes");
     }
+  }, [open]);
+
+  // En la página de una publicación se abre bajo el campo, a veces fuera de la vista
+  useEffect(() => {
+    if (open) wrapperRef.current?.scrollIntoView({ block: "nearest" });
   }, [open]);
 
   useEffect(() => {
     if (!open) return;
 
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key !== "Escape") return;
+      e.stopPropagation(); // `ImageModal` escucha en `window`: se cierra solo el selector
+      onClose();
     };
 
     const handleClickOutside = (e: MouseEvent) => {
+      // El botón que lo abre ya lo cierra con su clic: cerrarlo aquí lo reabriría
+      if ((e.target as Element).closest("[data-abre-emojis]")) return;
       if (
         wrapperRef.current &&
         !wrapperRef.current.contains(e.target as Node)
@@ -104,7 +114,7 @@ export default function EmojiPicker({
             aria-label={cat.label}
             aria-pressed={cat.slug === activeSlug}
           >
-            {ICONO_CATEGORIA[cat.slug] ?? cat.emojis[0] ?? "😀"}
+            {cat.slug === "recientes" ? <FiClock size={16} aria-hidden="true" /> : ICONO_CATEGORIA[cat.slug] ?? "😀"}
           </button>
         ))}
       </div>

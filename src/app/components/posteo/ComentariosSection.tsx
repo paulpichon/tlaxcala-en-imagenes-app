@@ -5,7 +5,9 @@ import { FiSend, FiSmile } from "react-icons/fi";
 import { useComentarios } from "@/app/hooks/useComentarios";
 import { comentarioSchema, MAX_TEXTO_COMENTARIO } from "@/lib/validaciones";
 import ComentarioItem from "../ComentarioItem";
+import ErrorComentarios from "../ErrorComentarios";
 import styles from "../../ui/posteos/ComentariosSection.module.css";
+import comentariosCss from "../../ui/posteos/ComentariosModal.module.css";
 import ToastGlobal from "../ToastGlobal";
 import EmojiPicker from "../EmojiPicker";
 import { insertEmojiAtCursor } from "@/app/lib/emoji";
@@ -27,6 +29,7 @@ export default function ComentariosSection({
     loadingList,
     loadingMore,
     hasMore,
+    errorCarga,
     fetchComentarios,
     cargarMasComentarios,
     agregarComentario,
@@ -104,6 +107,8 @@ export default function ComentariosSection({
             <div className="text-center py-3">
               <div className="spinner-border spinner-border-sm text-secondary" role="status" />
             </div>
+          ) : errorCarga && comentarios.length === 0 ? (
+            <ErrorComentarios mensaje={errorCarga} onReintentar={fetchComentarios} />
           ) : comentarios.length === 0 ? (
             <p className="text-muted text-center small py-2">
               No hay comentarios aún. Sé el primero en comentar.
@@ -152,15 +157,17 @@ export default function ComentariosSection({
           <button
             type="button"
             onClick={() => setShowEmojiPicker((v) => !v)}
-            className={styles.sendBtn}
+            className={comentariosCss.sendBtn}
             aria-label="Abrir selector de emojis"
+            aria-expanded={showEmojiPicker}
+            data-abre-emojis
           >
             <FiSmile size={18} />
           </button>
           <button
             onClick={handleSend}
             disabled={sending || !texto.trim()}
-            className={styles.sendBtn}
+            className={comentariosCss.sendBtn}
             aria-label="Enviar comentario"
           >
             {sending ? (

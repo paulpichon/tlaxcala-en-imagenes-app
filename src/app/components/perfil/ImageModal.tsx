@@ -15,6 +15,8 @@ import { obtenerImagenPerfilUsuario } from "@/lib/cloudinary/obtenerImagenPerfil
 import { avatarMiniLoader, imageModalLoader } from "@/lib/cloudinary/cloudinaryLoader";
 import { useComentarios } from "@/app/hooks/useComentarios";
 import ComentarioItem from "../ComentarioItem";
+import ErrorComentarios from "../ErrorComentarios";
+import comentariosCss from "../../ui/posteos/ComentariosModal.module.css";
 import { comentarioSchema, MAX_TEXTO_COMENTARIO } from "@/lib/validaciones";
 import { formatearEtiquetaUbicacion } from "@/lib/etiquetaUbicacion";
 import ToastGlobal from "../ToastGlobal";
@@ -103,6 +105,7 @@ const ImageModal: React.FC<PropsImageModal> = ({
     loadingList,
     loadingMore,
     hasMore,
+    errorCarga,
     fetchComentarios,
     cargarMasComentarios,
     agregarComentario,
@@ -168,6 +171,9 @@ const ImageModal: React.FC<PropsImageModal> = ({
   const renderComentariosList = () => {
     if (loadingList) {
       return <div className="text-center py-3"><div className="spinner-border spinner-border-sm text-secondary" role="status" /></div>;
+    }
+    if (errorCarga && comentarios.length === 0) {
+      return <ErrorComentarios mensaje={errorCarga} onReintentar={fetchComentarios} />;
     }
     if (comentarios.length === 0) {
       return <p className="text-muted small text-center py-2">Sin comentarios</p>;
@@ -303,8 +309,9 @@ const ImageModal: React.FC<PropsImageModal> = ({
               {avisoEnRevision}
 
               <div
-                className="bg-black position-relative d-flex justify-content-center align-items-center flex-shrink-0"
-                style={{ width: "100%", aspectRatio: "1 / 1", maxHeight: "55vh", overflow: "hidden" }}
+                className="bg-black position-relative d-flex justify-content-center align-items-center"
+                // Con el selector de emojis abierto la foto cede espacio: si no, quedaría cortado
+                style={{ width: "100%", aspectRatio: "1 / 1", maxHeight: "55vh", minHeight: 0, flexShrink: showEmojiPicker ? 1 : 0, overflow: "hidden" }}
               >
                 <motion.div
                   initial={{ opacity: 0 }}
@@ -349,7 +356,7 @@ const ImageModal: React.FC<PropsImageModal> = ({
 
               {posteoActual.comentariosActivos !== false && (
                 <>
-                  <div className="d-flex align-items-center bg-white px-3 py-2 border-top flex-shrink-0">
+                  <div className="d-flex align-items-center bg-white ps-3 pe-1 py-1 border-top flex-shrink-0">
                     <input
                       className="form-control border-0 shadow-none"
                       placeholder="Escribe un comentario..."
@@ -363,17 +370,18 @@ const ImageModal: React.FC<PropsImageModal> = ({
                     <button
                       type="button"
                       onClick={() => setShowEmojiPicker((v) => !v)}
-                      className="btn btn-sm"
-                      style={{ background: "none", border: "none", color: "var(--tlx-cafe-enlace)" }}
+                      className={comentariosCss.sendBtn}
                       aria-label="Abrir selector de emojis"
+                      aria-expanded={showEmojiPicker}
+                      data-abre-emojis
                     >
                       <FiSmile size={18} />
                     </button>
                     <button
                       onClick={handleEnviarComentario}
                       disabled={sendingComentario || !comentarioTexto.trim()}
-                      className="btn btn-sm"
-                      style={{ background: "none", border: "none", color: "var(--tlx-cafe-enlace)" }}
+                      className={comentariosCss.sendBtn}
+                      aria-label="Enviar comentario"
                     >
                       {sendingComentario ? (
                         <span className="spinner-border spinner-border-sm" role="status" />
@@ -382,7 +390,7 @@ const ImageModal: React.FC<PropsImageModal> = ({
                       )}
                     </button>
                   </div>
-                  <div className="bg-white px-3 pb-2">
+                  <div className={`bg-white px-3 flex-shrink-0 ${showEmojiPicker ? "pb-2" : ""}`}>
                     <EmojiPicker
                       open={showEmojiPicker}
                       onClose={() => setShowEmojiPicker(false)}
@@ -450,7 +458,7 @@ const ImageModal: React.FC<PropsImageModal> = ({
 
                 {posteoActual.comentariosActivos !== false && (
                   <>
-                    <div className="d-flex align-items-center px-3 py-2 border-top">
+                    <div className="d-flex align-items-center ps-3 pe-1 py-1 border-top">
                       <input
                         className="form-control border-0 shadow-none"
                         placeholder="Escribe un comentario..."
@@ -464,17 +472,18 @@ const ImageModal: React.FC<PropsImageModal> = ({
                       <button
                         type="button"
                         onClick={() => setShowEmojiPicker((v) => !v)}
-                        className="btn btn-sm"
-                        style={{ background: "none", border: "none", color: "var(--tlx-cafe-enlace)" }}
+                        className={comentariosCss.sendBtn}
                         aria-label="Abrir selector de emojis"
+                        aria-expanded={showEmojiPicker}
+                        data-abre-emojis
                       >
                         <FiSmile size={18} />
                       </button>
                       <button
                         onClick={handleEnviarComentario}
                         disabled={sendingComentario || !comentarioTexto.trim()}
-                        className="btn btn-sm"
-                        style={{ background: "none", border: "none", color: "var(--tlx-cafe-enlace)" }}
+                        className={comentariosCss.sendBtn}
+                        aria-label="Enviar comentario"
                       >
                         {sendingComentario ? (
                           <span className="spinner-border spinner-border-sm" role="status" />
@@ -483,7 +492,7 @@ const ImageModal: React.FC<PropsImageModal> = ({
                         )}
                       </button>
                     </div>
-                    <div className="px-3 pb-2">
+                    <div className={`px-3 flex-shrink-0 ${showEmojiPicker ? "pb-2" : ""}`}>
                       <EmojiPicker
                         open={showEmojiPicker}
                         onClose={() => setShowEmojiPicker(false)}

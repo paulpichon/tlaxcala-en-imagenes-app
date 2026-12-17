@@ -8,16 +8,20 @@
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
+  flex-shrink: 0; /* que la lista de al lado no lo aplaste */
   overflow: hidden;
   margin-top: 6px;
+  scroll-margin-bottom: 72px; /* menú inferior en móvil */
 }
 
 .tabs {
   display: flex;
+  flex-shrink: 0;
   gap: 4px;
   padding: 8px 8px 6px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--tlx-borde);
   overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: thin;
 }
 
@@ -41,18 +45,14 @@
   transition: background 0.15s;
 }
 
-.tab:hover {
-  background: #f5f5f5;
-}
-
-.tabActive {
-  background: #fff3e0 !important;
+.tab.tabActive {
+  background: var(--tlx-beige-suave);
   box-shadow: inset 0 0 0 2px var(--tlx-beige);
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 4px;
   padding: 8px;
   overflow-y: auto;
@@ -60,8 +60,8 @@
 }
 
 .emojiBtn {
-  width: 36px;
-  height: 36px;
+  width: 100%;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -74,19 +74,18 @@
   transition: background 0.15s, transform 0.05s;
 }
 
-.emojiBtn:hover {
-  background: #f5f5f5;
-  transform: scale(1.1);
+@media (hover: hover) {
+  .tab:hover,
+  .emojiBtn:hover {
+    background: var(--tlx-fondo-gris);
+  }
+  .emojiBtn:hover {
+    transform: scale(1.1);
+  }
 }
 
 @media (max-width: 360px) {
   .grid {
-    grid-template-columns: repeat(7, 1fr);
-  }
-
-  .emojiBtn {
-    width: 32px;
-    height: 32px;
-    font-size: 18px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 }

@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useState, useRef } from "react";
-import { FiSend, FiMessageCircle, FiSmile } from "react-icons/fi";
+import { useEffect, useId, useState, useRef } from "react";
+import { FiSend, FiMessageCircle, FiSmile, FiX } from "react-icons/fi";
 import { useComentarios } from "@/app/hooks/useComentarios";
 import { comentarioSchema, MAX_TEXTO_COMENTARIO } from "@/lib/validaciones";
 import ComentarioItem from "./ComentarioItem";
+import ErrorComentarios from "./ErrorComentarios";
 import styles from "../ui/posteos/ComentariosModal.module.css";
+import perfil from "../ui/perfil/perfil.module.css";
 import ToastGlobal from "./ToastGlobal";
 import EmojiPicker from "./EmojiPicker";
 import { insertEmojiAtCursor } from "@/app/lib/emoji";
@@ -30,6 +32,7 @@ export default function ComentariosModal({
     loadingList,
     loadingMore,
     hasMore,
+    errorCarga,
     fetchComentarios,
     cargarMasComentarios,
     agregarComentario,
@@ -43,6 +46,8 @@ export default function ComentariosModal({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const hasFetched = useRef(false);
   const listaRef = useRef<HTMLDivElement>(null);
+  const botonCerrar = useRef<HTMLButtonElement>(null);
+  const idTitulo = useId();
 
   useEffect(() => {
     if (isOpen && !hasFetched.current) {
@@ -52,23 +57,33 @@ export default function ComentariosModal({
     if (!isOpen) {
       hasFetched.current = false;
       setTexto("");
+      setShowEmojiPicker(false);
     }
   }, [isOpen, fetchComentarios]);
 
+  // Sin scroll del fondo y foco en el campo (o en «Cerrar» si no hay campo); al cerrar,
+  // ambos vuelven a como estaban
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => { document.body.style.overflow = ""; };
+    if (!isOpen) return;
+    const focoPrevio = document.activeElement as HTMLElement | null;
+    const overflowPrevio = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    (inputRef.current ?? botonCerrar.current)?.focus();
+    return () => {
+      document.body.style.overflow = overflowPrevio;
+      focoPrevio?.focus();
+    };
   }, [isOpen]);
 
+  // Con el selector de emojis abierto, Escape cierra solo el selector
   useEffect(() => {
-    if (isOpen && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [isOpen]);
+    if (!isOpen || showEmojiPicker) return;
+    const alPresionar = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", alPresionar);
+    return () => document.removeEventListener("keydown", alPresionar);
+  }, [isOpen, showEmojiPicker, onClose]);
 
   const handleSend = async () => {
     const result = comentarioSchema.safeParse({ texto });
@@ -119,21 +134,34 @@ export default function ComentariosModal({
   return (
     <>
       <div
-        className="modal fade show d-block"
-        tabIndex={-1}
-        style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+        className={`${perfil.lista_fondo} ${perfil.opciones_fondo}`}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
       >
-        <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h5 className="modal-title">
-                <FiMessageCircle className="me-2" />
+        <div
+          className={`${perfil.lista_modal} shadow-lg`}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={idTitulo}
+        >
+            <div className={`${perfil.modal_encabezado} d-flex align-items-center justify-content-between ps-3 pe-1 py-1`}>
+              <h2 id={idTitulo} className={`${perfil.modal_titulo} d-flex align-items-center gap-2 mb-0`}>
+                <FiMessageCircle size={18} aria-hidden="true" />
                 Comentarios
-              </h5>
-              <button type="button" className="btn-close" onClick={onClose} aria-label="Cerrar" />
+              </h2>
+              <button
+                ref={botonCerrar}
+                type="button"
+                className={perfil.modal_cerrar}
+                onClick={onClose}
+                aria-label="Cerrar"
+              >
+                <FiX size={20} aria-hidden="true" />
+              </button>
             </div>
 
-            <div ref={listaRef} className={`modal-body ${styles.comentariosList}`}>
+            <div ref={listaRef} className={`${perfil.lista_cuerpo} ${styles.comentariosList} px-3 py-2`}>
               {loadingList ? (
                 <div className="text-center py-4">
                   <div className="spinner-border text-secondary" role="status" />
@@ -142,6 +170,8 @@ export default function ComentariosModal({
                 <p className="text-muted text-center py-4">
                   Los comentarios están desactivados
                 </p>
+              ) : errorCarga && comentarios.length === 0 ? (
+                <ErrorComentarios mensaje={errorCarga} onReintentar={fetchComentarios} />
               ) : comentarios.length === 0 ? (
                 <p className="text-muted text-center py-4">
                   No hay comentarios aún. Sé el primero en comentar.
@@ -177,7 +207,7 @@ export default function ComentariosModal({
 
             {!desactivados && (
               <>
-                <div className={`${styles.comentariosInput} d-flex align-items-center p-3`}>
+                <div className={`${styles.comentariosInput} d-flex align-items-center ps-3 pe-1 py-2`}>
                   <textarea
                     ref={inputRef}
                     className="form-control border-0 shadow-none"
@@ -187,6 +217,7 @@ export default function ComentariosModal({
                     onChange={(e) => setTexto(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder="Escribe un comentario..."
+                    aria-label="Escribe un comentario"
                     style={{ resize: "none" }}
                     disabled={sending}
                   />
@@ -195,6 +226,8 @@ export default function ComentariosModal({
                     onClick={() => setShowEmojiPicker((v) => !v)}
                     className={styles.sendBtn}
                     aria-label="Abrir selector de emojis"
+                    aria-expanded={showEmojiPicker}
+                    data-abre-emojis
                   >
                     <FiSmile size={20} />
                   </button>
@@ -211,23 +244,19 @@ export default function ComentariosModal({
                     )}
                   </button>
                 </div>
-                <div className="px-3 pb-2">
-                  <EmojiPicker
-                    open={showEmojiPicker}
-                    onClose={() => setShowEmojiPicker(false)}
-                    onSelect={(emoji) =>
-                      insertEmojiAtCursor(
-                        emoji,
-                        inputRef.current,
-                        setTexto,
-                        MAX_TEXTO_COMENTARIO
-                      )
-                    }
-                  />
-                </div>
+                {showEmojiPicker && (
+                  <div className="px-3 pb-2 flex-shrink-0">
+                    <EmojiPicker
+                      open
+                      onClose={() => setShowEmojiPicker(false)}
+                      onSelect={(emoji) =>
+                        insertEmojiAtCursor(emoji, inputRef.current, setTexto, MAX_TEXTO_COMENTARIO)
+                      }
+                    />
+                  </div>
+                )}
               </>
             )}
-          </div>
         </div>
       </div>
 

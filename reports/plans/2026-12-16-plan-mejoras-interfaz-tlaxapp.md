@@ -199,12 +199,12 @@ Plan elaborado a partir de las 14 capturas de escritorio en `imagenes_interfaz_t
   - `src/app/ui/EmojiPicker.module.css`
   - `src/app/ui/posteos/ComentariosModal.module.css`
 - **Cambios detallados:**
-  - [ ] En `ComentariosModal.tsx`:
+  - [x] En `ComentariosModal.tsx`:
     - Añadir cierre por clic en el backdrop y tecla `Escape` (cuando `showEmojiPicker` sea `false`), y reemplazar `.btn-close` por un botón con `FiX` (`size={20}`, 44×44 px) consistente con los demás modales.
     - Renderizar el contenedor `<div className="px-3 pb-2">` del `EmojiPicker` solo cuando `showEmojiPicker` sea `true`.
     - Sustituir `#ccc` en `ComentariosModal.module.css:24` por `var(--tlx-borde)` o `var(--tlx-texto-secundario)` con opacidad.
-  - [ ] En `ComentarioItem.tsx`: ampliar el área táctil del botón eliminar (`FiTrash2`) a mínimo 36–44 px (usando padding o pseudo-elemento sin ensanchar la fila).
-  - [ ] En `EmojiPicker.tsx` y `EmojiPicker.module.css`:
+  - [x] En `ComentarioItem.tsx`: ampliar el área táctil del botón eliminar (`FiTrash2`) a 44 px (decisión del 2026-12-16) (usando padding o pseudo-elemento sin ensanchar la fila).
+  - [x] En `EmojiPicker.tsx` y `EmojiPicker.module.css`:
     - Distinguir la pestaña *Recientes* con un icono Feather `FiClock` (`size={16}`) en lugar de repetir el primer emoji reciente (`😍`), y abrir por defecto en *Frecuentes* si *Recientes* tiene menos de 8 emojis (evitando que el panel se vea vacío como en `124526.png`).
     - Evitar que hacer clic en el botón `FiSmile` mientras el picker está abierto lo cierre y reabra en el mismo evento.
     - Reemplazar `#f0f0f0`, `#f5f5f5` y `#fff3e0` por `var(--tlx-borde)`, `var(--tlx-fondo-gris)` y `var(--tlx-beige-suave)`, encapsulando `:hover` en `@media (hover: hover)`.

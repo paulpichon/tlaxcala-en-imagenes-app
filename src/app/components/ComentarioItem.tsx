@@ -10,6 +10,7 @@ import { obtenerImagenPerfilUsuario } from "@/lib/cloudinary/obtenerImagenPerfil
 import { avatarMiniLoader } from "@/lib/cloudinary/cloudinaryLoader";
 import TextoConEnlaces from "./TextoConEnlaces";
 import ModalEliminarComentario from "./ModalEliminarComentario";
+import styles from "../ui/posteos/ComentariosModal.module.css";
 
 interface ComentarioItemProps {
   comentario: Comentario;
@@ -43,19 +44,18 @@ export default function ComentarioItem({ comentario, onDelete, posteoAutorId }: 
 
   return (
     <div className="d-flex gap-2 py-2">
-      <Link href={`/${comentario.autorId.url}`}>
+      <Link href={`/${comentario.autorId.url}`} className="flex-shrink-0">
         <Image
           src={avatarUrl}
           loader={avatarMiniLoader}
           alt={`@${comentario.autorId.url}`}
           width={32}
           height={32}
-          className="rounded-circle border flex-shrink-0"
-          style={{ objectFit: "cover" }}
+          className="rounded-circle border object-fit-cover"
         />
       </Link>
 
-      <div className="flex-grow-1 min-w-0">
+      <div className="flex-grow-1" style={{ minWidth: 0 }}>
         <div className="d-flex align-items-center gap-1 flex-wrap">
           <Link
             href={`/${comentario.autorId.url}`}
@@ -64,7 +64,7 @@ export default function ComentarioItem({ comentario, onDelete, posteoAutorId }: 
             {comentario.autorId.nombre_completo.nombre}{" "}
             {comentario.autorId.nombre_completo.apellido}
           </Link>
-          <span className="text-muted" style={{ fontSize: "0.7rem" }}>
+          <span className="text-muted" style={{ fontSize: "var(--tlx-letra-xs)" }}>
             {fechaFormateada}
           </span>
         </div>
@@ -76,16 +76,16 @@ export default function ComentarioItem({ comentario, onDelete, posteoAutorId }: 
 
       {puedeEliminar && onDelete && (
         <button
+          type="button"
           onClick={() => setConfirmando(true)}
           disabled={deleting}
-          className="btn btn-sm p-0 text-muted flex-shrink-0"
-          style={{ background: "none", border: "none", height: "fit-content" }}
+          className={styles.eliminar}
           aria-label="Eliminar comentario"
         >
           {deleting ? (
             <span className="spinner-border spinner-border-sm" role="status" />
           ) : (
-            <FiTrash2 size={14} />
+            <FiTrash2 size={14} aria-hidden="true" />
           )}
         </button>
       )}

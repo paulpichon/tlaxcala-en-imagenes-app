@@ -1,26 +1,54 @@
+/* El modal limita la altura total; aquí solo se evita que se encoja con pocos comentarios */
 .comentariosList {
-  max-height: 400px;
-  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 96px;
 }
 .comentariosInput {
-  border: none;
+  flex-shrink: 0;
   border-top: 1px solid var(--tlx-borde);
 }
-
+/* Emojis y enviar: también en la foto abierta desde un perfil (ImageModal) */
 .sendBtn {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
   background: none;
-  border: none;
   color: var(--tlx-cafe-enlace);
-  cursor: pointer;
-  padding: 8px 12px;
-  transition: color 0.2s;
 }
-
-.sendBtn:hover {
-  color: var(--tlx-cafe);
-}
-
 .sendBtn:disabled {
-  color: #ccc;
-  cursor: not-allowed;
+  color: var(--tlx-texto-secundario);
+  opacity: 0.5;
+}
+/* Eliminar: 44px al tacto sin ensanchar la fila. Mide lo mismo que el avatar para quedar
+   alineado con él y no pisar la zona de los comentarios vecinos. */
+.eliminar {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tlx-texto-secundario);
+}
+.eliminar::after {
+  content: "";
+  position: absolute;
+  inset: -6px -12px;
+}
+@media (hover: hover) {
+  .sendBtn:hover:not(:disabled) {
+    color: var(--tlx-cafe);
+  }
+  .eliminar:hover:not(:disabled) {
+    color: var(--tlx-peligro);
+  }
 }
