@@ -8,6 +8,47 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## 2026-12-16 · Interfaz unificada en toda la app
+
+Inicio, publicaciones, comentarios, notificaciones, favoritos y configuración siguen ahora el mismo estándar visual y se adaptan mejor al móvil. Desplegado a producción hasta `478f3a4`. **Pendiente:** desplegar `8a070f6`, `5a4a519` y `1fc1624`, y probar en un iPhone. Plan: `reports/plans/2026-12-16-plan-mejoras-interfaz-tlaxapp.md`.
+
+### Añadido
+
+- **Confirmación antes de eliminar un comentario** (`32996e2`). Antes se borraba al instante.
+- **Confirmación al salir de «Editar publicación»** con cambios sin guardar (`478f3a4`).
+- **Cerrar con la X, el fondo o `Escape`** en el menú de una publicación y la lista de «Me gusta» (`9d062f5`), los comentarios (`f2262d7`), y crear y editar publicación (`478f3a4`).
+- **Copiar el enlace** de una publicación cuando el navegador no tiene menú para compartir (`9d062f5`).
+- **Edad mínima de 18 años** al indicar la fecha de nacimiento en «Editar perfil» (`e87219f`).
+
+### Cambiado
+
+- **Publicaciones del inicio y foto abierta:** nombre del autor arriba y `@url` abajo (`edbbc33`, `9d062f5`).
+- **Marco de las pantallas:** encabezados y fondos llegan al borde, y el menú «Más opciones» solo contiene Favoritos (`f56e959`).
+- **Configuración:** mismo encabezado con «Volver» y mismas tarjetas en sus 8 pantallas (`1c9ffbc`). Los campos de contraseña son iguales en todas (`162aff6`).
+- **Editar perfil:** solo se marcan los campos con error, y «Guardar cambios» se activa cuando hay cambios (`e87219f`).
+- **Notificaciones:** filtro activo en beige, y las no leídas con fondo beige suave y un punto café (`6720e60`).
+- **Emojis:** con menos de 8 recientes se abre en «Frecuentes», y el botón que los abre también los cierra (`f2262d7`).
+- **Crear, editar y reportar:** título y botones fijos al desplazarse, iconos en lugar de emojis, y «Publicar» atenuado mientras falta la foto (`478f3a4`).
+- **Textos públicos:** el acceso anticipado ya cerró y TlaxApp abrirá pronto al público (`9c79635`).
+- **Política de Privacidad:** exige 18 años, igual que los Términos. Antes admitía a menores con consentimiento de sus padres o tutores (`5a4a519`).
+
+### Corregido
+
+- **Ubicación de otra publicación:** las coordenadas detectadas al crear una publicación se enviaban también con la siguiente, aunque no se eligiera ubicación (`478f3a4`).
+- **Vista previa en WhatsApp:** la imagen de una publicación subida en PNG era demasiado pesada. Ahora siempre se envía en JPG (`11342c8`). Falta confirmarlo en WhatsApp de escritorio.
+- **Errores que no se veían:** si fallaba la carga de notificaciones (`6720e60`), comentarios (`f2262d7`) o favoritos (`8a070f6`), parecía que no había nada. Ahora se muestra el error con «Reintentar».
+- **Notificaciones:** si fallaba eliminar una, la app decía que se había eliminado (`6720e60`).
+- **Favoritos:** si fallaba quitar uno, la foto desaparecía igual y no había aviso. Tampoco lo había al guardar (`1fc1624`).
+- **Perfil bloqueado:** tras reportar una foto desde un perfil, la página no se podía desplazar (`9d062f5`).
+- **Guardado doble** al editar una publicación (`478f3a4`).
+- **Emojis cortados u ocultos** al comentar en el detalle y en la foto abierta (`f2262d7`).
+- **Eliminar cuenta** llevaba al final a una página que no existe (`162aff6`).
+- **Menú inferior en móvil:** tapaba el final de las pantallas de configuración (`1c9ffbc`).
+
+### Interno
+
+- **Skill `verificar-pantalla`** (`9f6fe54`): prueba las pantallas en Chrome a varios anchos con la API simulada. `AGENTS.md` la exige antes de cada commit con cambios visuales.
+
 ## 2026-12-15 · Perfil de usuario renovado
 
 Mejoras visuales, de uso y correcciones en el perfil, desplegadas a producción: `4d178ca`, `735bcc5`, `4717d55` y `225ed3b`. Plan: `reports/plans/2026-12-15-plan-mejoras-perfil-usuario.md`.
