@@ -39,12 +39,12 @@ const faqs = [
   {
     question: "¿Necesito crear una cuenta para usar TlaxApp?",
     answer:
-      "Puedes explorar algunas secciones públicas, pero para publicar contenido, comentar o seguir usuarios necesitas crear una cuenta verificada.",
+      "Puedes explorar las secciones públicas. Para publicar contenido, comentar o seguir usuarios necesitas una cuenta. El acceso anticipado ya cerró y muy pronto TlaxApp abrirá al público.",
   },
   {
     question: "¿Cómo creo una cuenta?",
     answer:
-      "Actualmente TlaxApp funciona con acceso anticipado por invitación, con apertura progresiva al público. Si tienes una invitación, regístrate desde la página de inicio usando tu correo electrónico y recibirás un correo de verificación para activar tu cuenta.",
+      "El acceso anticipado de TlaxApp ya cerró. Estamos preparando la apertura al público: muy pronto podrás crear tu cuenta con tu correo electrónico. Síguenos en Instagram para enterarte primero.",
   },
   {
     question: "Olvidé mi contraseña, ¿qué hago?",

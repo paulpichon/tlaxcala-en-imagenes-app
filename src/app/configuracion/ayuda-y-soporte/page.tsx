@@ -198,7 +198,7 @@ export default function AyudaSoportePage() {
           name: '¿Cómo contacto a soporte?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Puedes contactarnos a través del formulario de contacto en esta página, o enviando un correo a soporte@tlaxapp.com. Respondemos en 3-5 días hábiles.',
+            text: 'Puedes contactarnos a través del formulario de contacto en esta página, o enviando un correo a soporte@tlaxapp.com. Normalmente respondemos en un plazo de 24 a 48 horas hábiles.',
           },
         },
       ],

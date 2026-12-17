@@ -214,15 +214,10 @@ export default function QueEsTlaxApp() {
 
                 <h2>Acceso</h2>
                 <p>
-                  TlaxApp está creciendo. Actualmente funciona con{" "}
-                  <strong>acceso anticipado por invitación</strong>, con apertura
-                  progresiva al público. Únete a la lista para ser de los
-                  primeros.
-                </p>
-                <p>
-                  <Link href="/">
-                    Registrarse para el acceso anticipado
-                  </Link>
+                  El <strong>acceso anticipado</strong> de TlaxApp ha cerrado.
+                  Gracias a todas las personas que se sumaron. Estamos
+                  preparando la apertura al público: muy pronto podrás crear
+                  tu cuenta.
                 </p>
 
                 <h2>Únete a la comunidad</h2>
