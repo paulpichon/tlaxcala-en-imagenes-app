@@ -32,7 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       };
     }
 
-    const imageUrl = getCloudinaryUrl(posteo.public_id, "detalle");
+    // JPG explícito: sin formato, Cloudinary devuelve el original y un PNG pesa más de 1 MB;
+    // WhatsApp en escritorio no muestra la vista previa de imágenes tan pesadas.
+    const imageUrl = getCloudinaryUrl(posteo.public_id, "detalle", { format: "jpg" });
     const nombreAutor = posteo._idUsuario?.nombre_completo
       ? `${posteo._idUsuario.nombre_completo.nombre} ${posteo._idUsuario.nombre_completo.apellido}`
       : "un usuario";
