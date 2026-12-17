@@ -84,7 +84,7 @@ export const metadata: Metadata = {
   // Metadata adicional para documentos legales
   other: {
     'document-type': 'legal',
-    'last-modified': '2026-01',
+    'last-modified': '2026-12',
     'language': 'es-MX',
   },
 };
@@ -122,7 +122,7 @@ export default function PoliticaDePrivacidad() {
       '@type': 'Article',
       headline: 'Política de Privacidad de TlaxApp',
       datePublished: '2026-01-01',
-      dateModified: '2026-01-01',
+      dateModified: '2026-12-16',
       author: {
         '@type': 'Organization',
         name: 'TlaxApp',
@@ -196,7 +196,7 @@ export default function PoliticaDePrivacidad() {
               <div className={politica.contenedor_titulos}>
                 <h1 className={politica.titulo}>Política de Privacidad</h1>
                 <p className={politica.fecha}>
-                  Última actualización: <strong>Enero 2026</strong>
+                  Última actualización: <strong>Diciembre 2026</strong>
                 </p>
               </div>
 
@@ -471,7 +471,7 @@ export default function PoliticaDePrivacidad() {
                     Aceptas el tratamiento de tus datos personales conforme a lo
                     establecido
                   </li>
-                  <li>Eres mayor de edad o cuentas con el consentimiento de tus padres o tutores</li>
+                  <li>Tienes al menos 18 años de edad</li>
                 </ul>
 
                 {/* Información de contacto adicional */}

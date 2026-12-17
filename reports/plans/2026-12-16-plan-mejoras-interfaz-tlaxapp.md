@@ -335,7 +335,7 @@ Plan elaborado a partir de las 14 capturas de escritorio en `imagenes_interfaz_t
 - [x] **Error de carga en `/favoritos`** (detectado en la Tarea 1): `Favoritos.tsx` solo escribe el fallo en consola, así que un error de red o `500` se muestra como *"Aún no tienes favoritos guardados"*. Debe mostrar un mensaje de error y un botón *"Reintentar"* (regla de `estandar-diseno`: un error nunca se muestra como lista vacía).
 - [x] **Ayuda pública desactualizada** (detectado en la Tarea 9): `/legal/preguntas-frecuentes` y `/que-es-tlaxapp` ya dicen que el acceso anticipado cerró y que TlaxApp abrirá pronto al público; el tiempo de respuesta de soporte es de 24 a 48 horas en todos los textos.
 - [ ] **Textos del día del lanzamiento:** al abrir el registro, actualizar cómo crear una cuenta en `/legal/preguntas-frecuentes` y `/que-es-tlaxapp`.
-- [ ] **Edad mínima contradictoria en los textos legales** (detectado antes de la Tarea 8): los Términos (§3.1) exigen 18 años; la Política de Privacidad acepta también a menores con consentimiento de sus padres o tutores. Requiere revisión humana.
+- [x] **Edad mínima contradictoria en los textos legales** (detectado antes de la Tarea 8): los Términos (§3.1) exigen 18 años; la Política de Privacidad acepta también a menores con consentimiento de sus padres o tutores. Resuelto: la Política de Privacidad (§10) también exige 18 años.
 
 ---
 
