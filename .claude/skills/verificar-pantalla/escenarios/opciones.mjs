@@ -53,6 +53,7 @@ const sinCompartir = (p) =>
   });
 
 let borrados = 0;
+let guardados = 0;
 
 export default {
   ruta: "/inicio",
@@ -81,6 +82,21 @@ export default {
         await p.tecla("Escape");
         await comprobarCierres(p, abrir);
         p.comprobar(await scrollLibre(p), "el fondo se queda bloqueado");
+      },
+    },
+    favorito: {
+      anchos: [360],
+      api: { "POST /api/favoritos/:id": () => (guardados++ ? { estado: 409, error: { code: "CONFLICT", status: 409 } } : { estado: 500, error: { code: "INTERNAL_ERROR", status: 500 } }) },
+      async pasos(p) {
+        guardados = 0;
+        await p.evaluar(() => document.querySelector(".card [aria-label='Opciones de la publicación']").click());
+        await p.clic("Añadir a favoritos");
+        await p.espera(400);
+        p.comprobar((await p.hayTexto("No se pudieron actualizar tus favoritos")) && (await p.hayTexto("Añadir a favoritos")), "no avisa que falló");
+        await p.revisar("fallo");
+        await p.clic("Añadir a favoritos");
+        await p.espera(400);
+        p.comprobar(await p.hayTexto("Quitar de favoritos"), "409: ya era favorito y no se marca");
       },
     },
     reportar: {

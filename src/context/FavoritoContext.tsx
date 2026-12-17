@@ -1,17 +1,19 @@
 "use client";
 
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useCallback, useContext, useState, ReactNode } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { apiPost, apiDelete, isNotFound, getUserMessage } from "@/lib/apiClient";
+import { apiPost, apiDelete, ApiErrorCode, getUserMessage, isApiErrorCode, isNotFound } from "@/lib/apiClient";
+import ToastGlobal from "@/app/components/ToastGlobal";
 
 interface FavoritoContextType {
   favoritosMap: Record<string, boolean>;
   loadingMap: Record<string, boolean>;
+  /** Devuelve si quedó como favorito, o `null` si el cambio no se guardó (el provider ya avisa). */
   toggleFavorito: (
     posteoId: string,
     autorId: string,
     initialFavorito?: boolean
-  ) => Promise<void>;
+  ) => Promise<boolean | null>;
 }
 
 const FavoritoContext = createContext<FavoritoContextType | undefined>(
@@ -24,35 +26,41 @@ export function FavoritoProvider({ children }: { children: ReactNode }) {
   const [favoritosMap, setFavoritosMap] = useState<Record<string, boolean>>({});
   const [loadingMap, setLoadingMap] = useState<Record<string, boolean>>({});
 
+  const [error, setError] = useState<string | null>(null);
+  const cerrarError = useCallback(() => setError(null), []);
+
   const toggleFavorito = async (
     posteoId: string,
     autorId: string,
     initialFavorito?: boolean
   ) => {
-    if (!posteoId) return;
+    if (!posteoId) return null;
+
+    const nuevo = !(favoritosMap[posteoId] ?? initialFavorito ?? false);
 
     setLoadingMap((prev) => ({ ...prev, [posteoId]: true }));
 
     try {
-      const current = favoritosMap[posteoId] ?? initialFavorito ?? false;
-
-      if (current) {
-        await apiDelete(fetchWithAuth, `/api/favoritos/${posteoId}`);
-        setFavoritosMap((prev) => ({ ...prev, [posteoId]: false }));
-      } else {
+      if (nuevo) {
         await apiPost(fetchWithAuth, `/api/favoritos/${posteoId}`, { autorId });
-        setFavoritosMap((prev) => ({ ...prev, [posteoId]: true }));
+      } else {
+        await apiDelete(fetchWithAuth, `/api/favoritos/${posteoId}`);
       }
     } catch (err) {
-      if (isNotFound(err)) {
-        console.warn("El posteo no existe:", posteoId);
-      } else {
-        const msg = getUserMessage(err, 'favorito');
+      // 409 al guardar = ya era favorito; 404 al quitar = ya no lo era
+      const yaEstaba = nuevo ? isApiErrorCode(err, ApiErrorCode.CONFLICT) : isNotFound(err);
+      if (!yaEstaba) {
+        const msg = getUserMessage(err, "favorito");
         console.error(msg, err);
+        setError(msg);
+        return null;
       }
     } finally {
       setLoadingMap((prev) => ({ ...prev, [posteoId]: false }));
     }
+
+    setFavoritosMap((prev) => ({ ...prev, [posteoId]: nuevo }));
+    return nuevo;
   };
 
   return (
@@ -60,6 +68,7 @@ export function FavoritoProvider({ children }: { children: ReactNode }) {
       value={{ favoritosMap, loadingMap, toggleFavorito }}
     >
       {children}
+      {error && <ToastGlobal message={error} type="danger" onClose={cerrarError} />}
     </FavoritoContext.Provider>
   );
 }

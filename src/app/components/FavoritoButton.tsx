@@ -19,11 +19,8 @@ const FavoritoButton: React.FC<FavoritoButtonProps> = ({
   const loading = loadingMap[posteoId] ?? false;
 
   const handleClick = async () => {
-    await toggleFavorito(posteoId, autorId, initialFavorito);
-    const ahoraEsFavorito = favoritosMap[posteoId] ?? !initialFavorito;
-    if (!ahoraEsFavorito && onRemoved) {
-      onRemoved(posteoId);
-    }
+    const ahoraEsFavorito = await toggleFavorito(posteoId, autorId, initialFavorito);
+    if (ahoraEsFavorito === false) onRemoved?.(posteoId);
   };
 
   return (

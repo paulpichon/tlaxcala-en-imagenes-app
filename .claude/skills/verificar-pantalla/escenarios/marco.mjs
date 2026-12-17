@@ -21,6 +21,7 @@ const favoritos = (n, next = null) => ({
 });
 
 const FALLO = { estado: 500, error: { code: "INTERNAL_ERROR", status: 500 } };
+let respuestaQuitar = FALLO;
 let falla = true; // «favoritos-error»: si la API de favoritos responde con error
 
 /** La columna llega al final de la ventana, sin canaletas a los lados ni scroll sobrante. */
@@ -117,6 +118,25 @@ export default {
         await p.espera(500);
         p.comprobar((await fotos()) === 7, "no carga la página que falló");
         falla = true; // para el siguiente ancho
+      },
+    },
+    "favoritos-quitar": {
+      ruta: "/favoritos",
+      api: { "DELETE /api/favoritos/:id": () => respuestaQuitar },
+      async pasos(p) {
+        const fotos = () => p.evaluar(() => document.querySelectorAll("main a[href^='/posteo/']").length);
+        const quitar = async (respuesta) => {
+          respuestaQuitar = respuesta;
+          await p.evaluar(() => document.querySelector("[title='Quitar de favoritos']").click());
+          await p.espera(500);
+        };
+        await quitar(FALLO);
+        p.comprobar((await fotos()) === 3 && (await p.hayTexto("No se pudieron actualizar tus favoritos")), `si falla, quedan ${await fotos()} de 3 fotos o no avisa`);
+        await p.revisar("fallo");
+        await quitar({ datos: {} });
+        p.comprobar((await fotos()) === 2, "no quita el favorito");
+        await quitar({ estado: 404, error: { code: "NOT_FOUND", status: 404 } });
+        p.comprobar((await fotos()) === 1, "un favorito que ya no existe debe salir de la lista");
       },
     },
     detalle: { ruta: "/posteo/p1", pasos: (p) => comprobarMarco(p) },
