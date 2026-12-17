@@ -180,6 +180,9 @@ button.opciones_menu:hover, button.opciones_menu:focus {
 /* Submenu */
 .dropdown-menu {
   --bs-dropdown-item-padding-y: 10px; /* opciones de 44px de alto */
+  /* Opción mientras se presiona: sin el azul de Bootstrap */
+  --bs-dropdown-link-active-bg: var(--tlx-beige);
+  --bs-dropdown-link-active-color: var(--tlx-cafe);
   width: 100%;
   bottom: 70px;
   right: 0px;

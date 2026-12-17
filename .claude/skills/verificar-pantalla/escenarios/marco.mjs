@@ -146,6 +146,17 @@ export default {
         const activo = await p.evaluar(() => document.querySelector('a[aria-label="Configuraciones"]').classList.contains("link-activo"));
         p.comprobar(activo, "«Configuraciones» no queda activo en sus subpáginas");
         await p.clic("Más opciones");
+        // El color de «presionado» no se ve en una captura: se aplica la clase que comparte su regla
+        const presionado = await p.evaluar(() => {
+          const e = document.querySelector(".dropdown-item");
+          e.style.transition = "none";
+          e.classList.add("active");
+          const s = getComputedStyle(e);
+          const r = `${s.backgroundColor} / ${s.color}`;
+          e.classList.remove("active");
+          return r;
+        });
+        p.comprobar(!/13, 110, 253|255, 255, 255/.test(presionado), `opción presionada con los colores de Bootstrap: ${presionado}`);
         await p.revisar("menu");
       },
     },
