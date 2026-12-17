@@ -3,8 +3,8 @@ interface Props {
   onReintentar: () => void;
 }
 
-/** La lista de comentarios no se pudo cargar. Lo usan las tres vistas de comentarios. */
-export default function ErrorComentarios({ mensaje, onReintentar }: Props) {
+/** Una lista que no se pudo cargar (comentarios, favoritos), con opción de repetir. */
+export default function ErrorCarga({ mensaje, onReintentar }: Props) {
   return (
     <div className="text-center py-3" role="alert">
       <p className="mb-2">{mensaje}</p>

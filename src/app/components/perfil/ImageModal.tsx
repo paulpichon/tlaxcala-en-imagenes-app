@@ -15,7 +15,7 @@ import { obtenerImagenPerfilUsuario } from "@/lib/cloudinary/obtenerImagenPerfil
 import { avatarMiniLoader, imageModalLoader } from "@/lib/cloudinary/cloudinaryLoader";
 import { useComentarios } from "@/app/hooks/useComentarios";
 import ComentarioItem from "../ComentarioItem";
-import ErrorComentarios from "../ErrorComentarios";
+import ErrorCarga from "../ErrorCarga";
 import comentariosCss from "../../ui/posteos/ComentariosModal.module.css";
 import { comentarioSchema, MAX_TEXTO_COMENTARIO } from "@/lib/validaciones";
 import { formatearEtiquetaUbicacion } from "@/lib/etiquetaUbicacion";
@@ -173,7 +173,7 @@ const ImageModal: React.FC<PropsImageModal> = ({
       return <div className="text-center py-3"><div className="spinner-border spinner-border-sm text-secondary" role="status" /></div>;
     }
     if (errorCarga && comentarios.length === 0) {
-      return <ErrorComentarios mensaje={errorCarga} onReintentar={fetchComentarios} />;
+      return <ErrorCarga mensaje={errorCarga} onReintentar={fetchComentarios} />;
     }
     if (comentarios.length === 0) {
       return <p className="text-muted small text-center py-2">Sin comentarios</p>;

@@ -10,7 +10,9 @@ import Spinner from "../spinner";
 import FavoritoButton from "../FavoritoButton";
 import { gridLoader } from "@/lib/cloudinary/cloudinaryLoader";
 import { useFavorito } from "@/context/FavoritoContext";
-import { apiGet } from "@/lib/apiClient";
+import { apiGet, getUserMessage } from "@/lib/apiClient";
+import ErrorCarga from "../ErrorCarga";
+import { FiHeart } from "react-icons/fi";
 
 export default function Favoritos() {
   const { fetchWithAuth } = useAuth();
@@ -18,11 +20,13 @@ export default function Favoritos() {
   const [favoritos, setFavoritos] = useState<Favorito[]>([]);
   const [loading, setLoading] = useState(true);
   const [next, setNext] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const obtenerFavoritos = useCallback(
     async (url?: string) => {
       try {
         setLoading(true);
+        setError(null);
         const endpoint =
           url || '/api/favoritos';
 
@@ -37,7 +41,9 @@ export default function Favoritos() {
 
         setNext(data.pagination.next);
       } catch (error) {
-        console.error("Error cargando favoritos:", error);
+        const msg = getUserMessage(error, "cargar_favoritos");
+        console.error(msg, error);
+        setError(msg);
       } finally {
         setLoading(false);
       }
@@ -65,8 +71,21 @@ export default function Favoritos() {
       </div>
     );
 
-  if (!favoritos.length && !loading)
-    return <p className="text-center mt-5">Aún no tienes favoritos guardados.</p>;
+  if (error && favoritos.length === 0)
+    return (
+      <div className="px-3 pt-5">
+        <ErrorCarga mensaje={error} onReintentar={() => obtenerFavoritos()} />
+      </div>
+    );
+
+  // Con `next` quedan más por cargar, aunque se hayan quitado todos los visibles
+  if (!favoritos.length && !next)
+    return (
+      <div className="text-center mt-5 px-3">
+        <FiHeart size={40} style={{ color: "var(--tlx-beige)" }} aria-hidden="true" />
+        <p className="mt-3">Aún no tienes favoritos guardados.</p>
+      </div>
+    );
 
   return (
     <div className="bg-light flex-grow-1 pb-5 pb-md-0">
@@ -139,17 +158,22 @@ export default function Favoritos() {
             </div>
           </div>
         </div>
-        {next && (
-        <div className="text-center pb-4">
-          <button
-            onClick={cargarMas}
-            disabled={loading}
-            className={favoritoStyles.btnCargarMas}
-          >
-            {loading ? <Spinner size="20px" /> : "Cargar más"}
-          </button>
-        </div>
-      )}
+        {error ? (
+          <div className="px-3 pb-4">
+            <ErrorCarga mensaje={error} onReintentar={cargarMas} />
+          </div>
+        ) : next && (
+          <div className="text-center pb-4">
+            <button
+              type="button"
+              onClick={cargarMas}
+              disabled={loading}
+              className={favoritoStyles.btnCargarMas}
+            >
+              {loading ? <Spinner size="20px" /> : "Cargar más"}
+            </button>
+          </div>
+        )}
       </main>
     </div>
   );

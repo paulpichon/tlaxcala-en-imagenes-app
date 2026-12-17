@@ -12,7 +12,7 @@ Favoritos
   border: 1px solid var(--tlx-beige);
   display: inline-block;
   width: 100px;
-  height: 38px;
+  height: 44px;
   border-radius: 5px;
 }
 .btnCargarMas:hover {

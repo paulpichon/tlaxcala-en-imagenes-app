@@ -5,7 +5,7 @@ import { FiSend, FiMessageCircle, FiSmile, FiX } from "react-icons/fi";
 import { useComentarios } from "@/app/hooks/useComentarios";
 import { comentarioSchema, MAX_TEXTO_COMENTARIO } from "@/lib/validaciones";
 import ComentarioItem from "./ComentarioItem";
-import ErrorComentarios from "./ErrorComentarios";
+import ErrorCarga from "./ErrorCarga";
 import styles from "../ui/posteos/ComentariosModal.module.css";
 import perfil from "../ui/perfil/perfil.module.css";
 import ToastGlobal from "./ToastGlobal";
@@ -171,7 +171,7 @@ export default function ComentariosModal({
                   Los comentarios están desactivados
                 </p>
               ) : errorCarga && comentarios.length === 0 ? (
-                <ErrorComentarios mensaje={errorCarga} onReintentar={fetchComentarios} />
+                <ErrorCarga mensaje={errorCarga} onReintentar={fetchComentarios} />
               ) : comentarios.length === 0 ? (
                 <p className="text-muted text-center py-4">
                   No hay comentarios aún. Sé el primero en comentar.

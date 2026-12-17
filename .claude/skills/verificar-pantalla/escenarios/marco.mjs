@@ -20,6 +20,9 @@ const favoritos = (n, next = null) => ({
   paginacion: { total: n, next },
 });
 
+const FALLO = { estado: 500, error: { code: "INTERNAL_ERROR", status: 500 } };
+let falla = true; // «favoritos-error»: si la API de favoritos responde con error
+
 /** La columna llega al final de la ventana, sin canaletas a los lados ni scroll sobrante. */
 async function comprobarMarco(p, { corta = false } = {}) {
   const m = await p.evaluar(() => {
@@ -84,6 +87,36 @@ export default {
       async pasos(p) {
         await p.bajar();
         await p.revisar("final");
+      },
+    },
+    "favoritos-error": {
+      ruta: "/favoritos",
+      api: {
+        "GET /api/favoritos": ({ query }) => {
+          if (query.get("page") !== "2") return falla ? FALLO : favoritos(6, "/api/favoritos?page=2");
+          return falla ? FALLO : { datos: [{ _id: "f9", usuarioId: "u0", posteoId: posteo(9), autorId: usuario(2) }], paginacion: { total: 7, next: null } };
+        },
+      },
+      async pasos(p) {
+        const fotos = () => p.evaluar(() => document.querySelectorAll("main a[href^='/posteo/']").length);
+        p.comprobar((await p.hayTexto("No se pudieron cargar tus favoritos")) && !(await p.hayTexto("Aún no tienes")), "el fallo no se muestra como error");
+        await comprobarMarco(p, { corta: true });
+        await p.revisar("inicial");
+        falla = false;
+        await p.clic("Reintentar");
+        await p.espera(500);
+        p.comprobar((await fotos()) === 6 && !(await p.hayTexto("Reintentar")), "«Reintentar» no recupera la lista");
+        falla = true;
+        await p.clic("Cargar más");
+        await p.espera(500);
+        p.comprobar((await fotos()) === 6 && (await p.hayTexto("Reintentar")), "el fallo de «Cargar más» no se avisa o borra la lista");
+        await p.bajar();
+        await p.revisar("cargar-mas");
+        falla = false;
+        await p.clic("Reintentar");
+        await p.espera(500);
+        p.comprobar((await fotos()) === 7, "no carga la página que falló");
+        falla = true; // para el siguiente ancho
       },
     },
     detalle: { ruta: "/posteo/p1", pasos: (p) => comprobarMarco(p) },

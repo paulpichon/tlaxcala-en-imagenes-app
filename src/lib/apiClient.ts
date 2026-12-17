@@ -216,6 +216,7 @@ export type Operacion =
   | 'like'
   | 'follow'
   | 'favorito'
+  | 'cargar_favoritos'
   | 'cargar_publicaciones'
   | 'cargar_comentarios'
   | 'cargar_notificaciones'
@@ -256,6 +257,7 @@ const MENSAJES_POR_DEFECTO: Record<Operacion, string> = {
   like: 'No se pudo guardar el like. Intenta de nuevo.',
   follow: 'No se pudo actualizar el seguimiento. Intenta de nuevo.',
   favorito: 'No se pudo guardar en favoritos. Intenta de nuevo.',
+  cargar_favoritos: 'No se pudieron cargar tus favoritos. Intenta de nuevo.',
   cargar_publicaciones: 'No se pudieron cargar las publicaciones. Intenta de nuevo.',
   cargar_comentarios: 'No se pudieron cargar los comentarios. Intenta de nuevo.',
   cargar_notificaciones: 'No se pudieron cargar las notificaciones. Intenta de nuevo.',

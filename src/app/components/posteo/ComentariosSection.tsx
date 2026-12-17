@@ -5,7 +5,7 @@ import { FiSend, FiSmile } from "react-icons/fi";
 import { useComentarios } from "@/app/hooks/useComentarios";
 import { comentarioSchema, MAX_TEXTO_COMENTARIO } from "@/lib/validaciones";
 import ComentarioItem from "../ComentarioItem";
-import ErrorComentarios from "../ErrorComentarios";
+import ErrorCarga from "../ErrorCarga";
 import styles from "../../ui/posteos/ComentariosSection.module.css";
 import comentariosCss from "../../ui/posteos/ComentariosModal.module.css";
 import ToastGlobal from "../ToastGlobal";
@@ -108,7 +108,7 @@ export default function ComentariosSection({
               <div className="spinner-border spinner-border-sm text-secondary" role="status" />
             </div>
           ) : errorCarga && comentarios.length === 0 ? (
-            <ErrorComentarios mensaje={errorCarga} onReintentar={fetchComentarios} />
+            <ErrorCarga mensaje={errorCarga} onReintentar={fetchComentarios} />
           ) : comentarios.length === 0 ? (
             <p className="text-muted text-center small py-2">
               No hay comentarios aún. Sé el primero en comentar.
