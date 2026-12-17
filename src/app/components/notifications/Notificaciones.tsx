@@ -1,10 +1,14 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { isToday, isThisWeek, isThisMonth } from "date-fns";
 import { Notificacion } from "@/types/types";
 import { useNotifications, FiltroNotificaciones } from "@/app/hooks/useNotifications";
+import { useNotificaciones } from "@/context/NotificacionesContext";
+import { FiBell, FiTrash2 } from "react-icons/fi";
+import estilos from "@/app/ui/notificaciones/Notificaciones.module.css";
 import Spinner from "../spinner";
+import ToastGlobal from "../ToastGlobal";
 import NotificacionItem from "./NotificacionItem";
 
 // Los chips de la Fase 6 (`nueva_publicacion`, `seguridad`) se añaden cuando el
@@ -41,6 +45,7 @@ export default function ListaNotificaciones() {
     error,
     clearError,
     cargarNotificaciones,
+    recargar,
     marcarComoLeida,
     eliminarNotificacion,
     setLoadingMore,
@@ -50,8 +55,22 @@ export default function ListaNotificaciones() {
     marcarTodasLeidas,
     eliminarTodas,
   } = useNotifications();
+  const { totalNoLeidas } = useNotificaciones();
 
   const [confirmandoBorrado, setConfirmandoBorrado] = useState(false);
+
+  // Aquí y no en la tarjeta: al eliminarla se desmonta y el aviso no llegaría a verse
+  const [toast, setToast] = useState<{ message: string; type: "success" | "danger" } | null>(null);
+  const cerrarToast = useCallback(() => setToast(null), []);
+
+  const onEliminar = async (id: string) => {
+    const errorEliminar = await eliminarNotificacion(id);
+    setToast(
+      errorEliminar
+        ? { message: errorEliminar, type: "danger" }
+        : { message: "Notificación eliminada", type: "success" }
+    );
+  };
 
   const onEliminarTodas = async () => {
     await eliminarTodas();
@@ -77,14 +96,9 @@ export default function ListaNotificaciones() {
 
   const grupos = agruparPorFecha(notificaciones);
 
-  // Spinner de pantalla completa solo en la carga inicial; al cambiar de filtro se
-  // conservan el encabezado y los chips.
-  if (loading && filtro === null && notificaciones.length === 0)
-    return (
-      <div className="d-flex justify-content-center py-5">
-        <Spinner />
-      </div>
-    );
+  const vacia = notificaciones.length === 0;
+  // La lista solo trae las páginas cargadas: puede haber más sin leer en las siguientes
+  const todasLeidas = totalNoLeidas === 0 && notificaciones.every((n) => n.notificacion_leida);
 
   // Sin contenedor con altura fija ni `overflow` propio: el scroll es siempre el de la
   // página (una sola barra). El encabezado queda «pegado» bajo el HeaderSuperior (56 px,
@@ -99,7 +113,8 @@ export default function ListaNotificaciones() {
         >
           <h1 className="h5 mb-0 fw-bold text-center py-2">Notificaciones</h1>
           <div
-            className="d-flex flex-wrap justify-content-center gap-2 px-3 pb-2"
+            className="d-flex flex-wrap justify-content-center column-gap-2 px-3 pb-3"
+            style={{ rowGap: 10 }}
             role="group"
             aria-label="Filtrar por tipo"
           >
@@ -107,9 +122,7 @@ export default function ListaNotificaciones() {
               <button
                 key={f.etiqueta}
                 type="button"
-                className={`btn btn-sm rounded-pill ${
-                  filtro === f.valor ? "btn-dark" : "btn-outline-secondary"
-                }`}
+                className={`${estilos.chip} ${filtro === f.valor ? estilos.chip_activo : ""}`}
                 aria-pressed={filtro === f.valor}
                 disabled={procesandoMasivo}
                 onClick={() => cambiarFiltro(f.valor)}
@@ -120,16 +133,18 @@ export default function ListaNotificaciones() {
           </div>
         </header>
 
-        <div className="container-fluid pt-3">
-          <div className="d-flex flex-wrap align-items-center gap-2">
+        {/* Actúan sobre todas, no solo sobre el filtro: se ocultan si no hay ninguna */}
+        {!(vacia && filtro === null) && (
+          <div className="container-fluid pt-3">
             {confirmandoBorrado ? (
-              <>
-                <span className="small">
+              <div className="d-flex flex-wrap align-items-center gap-2">
+                <span className="small w-100">
                   ¿Eliminar <strong>todas</strong> tus notificaciones? No se puede deshacer.
                 </span>
                 <button
                   type="button"
-                  className="btn btn-sm btn-danger"
+                  className="btn btn-danger"
+                  style={{ minHeight: 44 }}
                   disabled={procesandoMasivo}
                   onClick={onEliminarTodas}
                 >
@@ -137,42 +152,44 @@ export default function ListaNotificaciones() {
                 </button>
                 <button
                   type="button"
-                  className="btn btn-sm btn-outline-secondary"
+                  className="btn btn-outline-secondary"
+                  style={{ minHeight: 44 }}
                   disabled={procesandoMasivo}
                   onClick={() => setConfirmandoBorrado(false)}
                 >
                   Cancelar
                 </button>
-              </>
+              </div>
             ) : (
-              <>
+              <div className="d-flex flex-wrap align-items-center justify-content-between column-gap-3">
                 <button
                   type="button"
-                  className="btn btn-sm btn-outline-secondary"
-                  disabled={procesandoMasivo || notificaciones.every((n) => n.notificacion_leida)}
+                  className={estilos.accion}
+                  disabled={procesandoMasivo || todasLeidas}
                   onClick={marcarTodasLeidas}
                 >
                   Marcar todas como leídas
                 </button>
                 <button
                   type="button"
-                  className="btn btn-sm btn-outline-danger"
-                  disabled={procesandoMasivo || (notificaciones.length === 0 && filtro === null)}
+                  className={`${estilos.accion} ${estilos.accion_secundaria}`}
+                  disabled={procesandoMasivo}
                   onClick={() => setConfirmandoBorrado(true)}
                 >
+                  <FiTrash2 size={14} aria-hidden="true" />
                   Eliminar todas
                 </button>
-              </>
+              </div>
             )}
           </div>
-        </div>
+        )}
 
-        {error && (
+        {error && !vacia && (
           <div className="alert alert-danger mx-3 mt-3" role="alert">
             {error}
             <button
               type="button"
-              className="btn btn-sm btn-outline-dark ms-3"
+              className="btn btn-sm btn-outline-secondary ms-3"
               onClick={clearError}
             >
               Cerrar
@@ -186,18 +203,28 @@ export default function ListaNotificaciones() {
             <div className="d-flex justify-content-center py-4">
               <Spinner />
             </div>
-          ) : notificaciones.length === 0 ? (
-            <p className="text-center text-muted">
-              {filtro === null
-                ? "Aún no tienes notificaciones."
-                : "No tienes notificaciones de este tipo."}
-            </p>
+          ) : error && vacia ? (
+            <div className="text-center py-5" role="alert">
+              <p className="text-danger fw-semibold">{error}</p>
+              <button type="button" className="btn btn-outline-secondary" style={{ minHeight: 44 }} onClick={recargar}>
+                Reintentar
+              </button>
+            </div>
+          ) : vacia ? (
+            <div className="text-center text-secondary py-5">
+              <FiBell size={40} className="mb-3" aria-hidden="true" />
+              <p className="mb-0">
+                {filtro === null
+                  ? "Aún no tienes notificaciones."
+                  : "No tienes notificaciones de este tipo."}
+              </p>
+            </div>
           ) : (
             <>
               {Object.entries(grupos).map(([titulo, notifs]) =>
                 notifs.length > 0 ? (
                   <div key={titulo} className="mb-4">
-                    <h5 className="fw-bold text-secondary mb-3">{titulo}</h5>
+                    <h2 className="h6 fw-bold text-secondary mb-2">{titulo}</h2>
                     <div className="list-group shadow-sm">
                       {notifs.map((notif) => (
                         <NotificacionItem
@@ -248,7 +275,7 @@ export default function ListaNotificaciones() {
                             }
                             if (urlUsuario) router.push(`/${urlUsuario}`);
                           }}
-                          onEliminar={eliminarNotificacion} // 👈 pasamos la función al hijo
+                          onEliminar={onEliminar}
                         />
                       ))}
                     </div>
@@ -259,6 +286,7 @@ export default function ListaNotificaciones() {
               {page < totalPages && (
                 <div className="text-center mt-3">
                   <button
+                    type="button"
                     className="btn btn-outline-secondary"
                     disabled={loadingMore}
                     onClick={() => {
@@ -275,6 +303,10 @@ export default function ListaNotificaciones() {
           </div>
         </div>
       </main>
+
+      {toast && (
+        <ToastGlobal message={toast.message} type={toast.type} onClose={cerrarToast} />
+      )}
     </div>
   );
 }

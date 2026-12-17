@@ -218,14 +218,14 @@ Plan elaborado a partir de las 14 capturas de escritorio en `imagenes_interfaz_t
   - `src/app/components/notifications/Notificaciones.tsx`
   - `src/app/components/notifications/NotificacionItem.tsx`
 - **Cambios detallados:**
-  - [ ] **Chips de filtro (`Notificaciones.tsx:106-119`):** cambiar el filtro activo de `btn-dark` (negro) a píldora de marca (fondo `var(--tlx-beige)`, borde `var(--tlx-beige)`, texto `var(--tlx-cafe)`, `fw-semibold`) e inactivos con fondo `var(--tlx-fondo)`, borde `var(--tlx-borde)` y texto `var(--tlx-texto)`, con área táctil >= 44 px (o pseudo-elemento vertical).
-  - [ ] **Acciones masivas (`Notificaciones.tsx:123-168`):** estilizar *"Marcar todas como leídas"* y *"Eliminar todas"* de forma limpia y equilibrada (ocultando o atenuando la barra cuando la lista total está vacía, y evitando que el borde rojo domine la pantalla en reposo).
-  - [ ] **Tarjetas (`NotificacionItem.tsx`):**
+  - [x] **Chips de filtro (`Notificaciones.tsx:106-119`):** cambiar el filtro activo de `btn-dark` (negro) a píldora de marca (fondo `var(--tlx-beige)`, borde `var(--tlx-beige)`, texto `var(--tlx-cafe)`, `fw-semibold`) e inactivos con fondo `var(--tlx-fondo)`, borde `var(--tlx-borde)` y texto `var(--tlx-texto)`, con área táctil >= 44 px (o pseudo-elemento vertical).
+  - [x] **Acciones masivas (`Notificaciones.tsx:123-168`):** estilizar *"Marcar todas como leídas"* y *"Eliminar todas"* de forma limpia y equilibrada (ocultando o atenuando la barra cuando la lista total está vacía, y evitando que el borde rojo domine la pantalla en reposo).
+  - [x] **Tarjetas (`NotificacionItem.tsx`):**
     - No leídas: fondo `var(--tlx-beige-suave)` con un punto indicador circular (`8×8 px` en `var(--tlx-beige-hover)` o `var(--tlx-cafe-enlace)`) en lugar del badge rojo `bg-danger` *"No leído"*.
     - Leídas: fondo blanco `var(--tlx-fondo)` con texto normal (no apagado sobre gris).
     - Añadir `object-fit-cover` al avatar (`línea 93`) y mostrar nombre + apellido cuando estén disponibles.
     - En el menú `⋮`: asegurar botón de **44×44 px** con `aria-label="Opciones de notificación"`, cerrar el menú al hacer clic fuera o pulsar `Escape`, y mostrar texto explícito `<FiTrash2 size={16} /> Eliminar` dentro de la opción.
-  - [ ] Mejorar el estado vacío con icono `FiBell` (`size={40}`, `--tlx-texto-secundario`).
+  - [x] Mejorar el estado vacío con icono `FiBell` (`size={40}`, `--tlx-texto-secundario`).
 - **Criterio de aceptación:** La pantalla `/notificaciones` usa la paleta beige/café en sus filtros y estados no leídos, sus avatares no se deforman y el menú contextual muestra *"Eliminar"* y cierra al hacer clic fuera.
 
 ---
@@ -332,7 +332,8 @@ Plan elaborado a partir de las 14 capturas de escritorio en `imagenes_interfaz_t
 ### Pendientes detectados durante la implementación
 
 - [ ] **Error de carga en `/favoritos`** (detectado en la Tarea 1): `Favoritos.tsx` solo escribe el fallo en consola, así que un error de red o `500` se muestra como *"Aún no tienes favoritos guardados"*. Debe mostrar un mensaje de error y un botón *"Reintentar"* (regla de `estandar-diseno`: un error nunca se muestra como lista vacía).
-- [ ] **Ayuda pública desactualizada** (detectado en la Tarea 9): `/legal/preguntas-frecuentes` todavía dice que el registro es por invitación, y los datos estructurados de `/configuracion/ayuda-y-soporte` prometen respuesta en 3-5 días hábiles, mientras que la FAQ dice de 24 a 48 horas. Requiere decidir los textos correctos.
+- [x] **Ayuda pública desactualizada** (detectado en la Tarea 9): `/legal/preguntas-frecuentes` y `/que-es-tlaxapp` ya dicen que el acceso anticipado cerró y que TlaxApp abrirá pronto al público; el tiempo de respuesta de soporte es de 24 a 48 horas en todos los textos.
+- [ ] **Textos del día del lanzamiento:** al abrir el registro, actualizar cómo crear una cuenta en `/legal/preguntas-frecuentes` y `/que-es-tlaxapp`.
 - [ ] **Edad mínima contradictoria en los textos legales** (detectado antes de la Tarea 8): los Términos (§3.1) exigen 18 años; la Política de Privacidad acepta también a menores con consentimiento de sus padres o tutores. Requiere revisión humana.
 
 ---

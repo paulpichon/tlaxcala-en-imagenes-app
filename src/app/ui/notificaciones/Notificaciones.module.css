@@ -1,0 +1,115 @@
+/* Pantalla /notificaciones */
+
+/* Filtros y acciones: 34px a la vista y 44px al tacto */
+.chip,
+.accion {
+  position: relative;
+  min-height: 34px;
+  font-size: var(--tlx-letra-sm);
+}
+.chip::after,
+.accion::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+.chip {
+  padding: 4px 14px;
+  border: 1px solid var(--tlx-borde);
+  border-radius: var(--tlx-radio-pildora);
+  background-color: var(--tlx-fondo);
+  color: var(--tlx-texto);
+}
+.chip_activo {
+  border-color: var(--tlx-beige);
+  background-color: var(--tlx-beige);
+  color: var(--tlx-cafe);
+  font-weight: 600;
+}
+.accion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--tlx-cafe-enlace);
+  font-weight: 600;
+}
+.accion_secundaria {
+  color: var(--tlx-texto-secundario);
+}
+.chip:disabled,
+.accion:disabled {
+  opacity: 0.5;
+}
+
+/* Tarjeta: el contenido es un botón y el menú ⋮ otro, uno junto al otro */
+.tarjeta {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  background-color: var(--tlx-fondo);
+}
+.no_leida {
+  background-color: var(--tlx-beige-suave);
+}
+.contenido {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 0 12px 12px;
+  border: 0;
+  background-color: transparent;
+  color: var(--tlx-texto);
+  text-align: left;
+}
+.punto {
+  flex: 0 0 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--tlx-cafe-enlace);
+}
+.menu {
+  position: relative;
+  flex-shrink: 0;
+}
+.opciones {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--tlx-texto-secundario);
+}
+/* Se abre al lado del botón: hacia abajo, el menú principal taparía el de la última */
+.eliminar {
+  position: absolute;
+  top: 0;
+  right: 44px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--tlx-borde);
+  border-radius: var(--tlx-radio);
+  background-color: var(--tlx-fondo);
+  color: var(--tlx-peligro);
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .chip:not(.chip_activo):hover,
+  .eliminar:hover {
+    background-color: var(--tlx-fondo-gris);
+  }
+  .accion:hover {
+    text-decoration: underline;
+  }
+}

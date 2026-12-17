@@ -38,6 +38,7 @@ export function useNotifications() {
   const cargarNotificaciones = useCallback(
     async (pagina = 1) => {
       const solicitud = ++solicitudRef.current;
+      setError(null);
       try {
         const data = await apiGet<ApiResponsePaginado<Notificacion>>(
           fetchWithAuth,
@@ -65,6 +66,12 @@ export function useNotifications() {
     },
     [fetchWithAuth]
   );
+
+  // 🔁 Reintentar la primera página tras un error de carga
+  const recargar = useCallback(() => {
+    setLoading(true);
+    cargarNotificaciones(1);
+  }, [cargarNotificaciones]);
 
   // 🔎 Cambiar el filtro por tipo: reinicia la paginación desde la página 1
   const cambiarFiltro = useCallback(
@@ -106,20 +113,21 @@ export function useNotifications() {
 
   // 🔴 Eliminar notificación. Es un soft delete: un 404 significa que ya estaba
   // eliminada (otra pestaña, otro dispositivo o la limpieza) y se trata como éxito.
+  // Devuelve el mensaje de error, o `null` si ya no está en la lista.
   const eliminarNotificacion = useCallback(
-    async (id: string) => {
+    async (id: string): Promise<string | null> => {
       try {
         await apiDelete(fetchWithAuth, `/api/notificaciones/eliminar-notificacion/${id}`);
       } catch (err) {
         if (!isNotFound(err)) {
           const msg = getUserMessage(err, 'cargar_notificaciones');
           console.error(msg, err);
-          setError(msg);
-          return;
+          return msg;
         }
       }
       setNotificaciones((prev) => prev.filter((n) => n._id !== id));
       await refrescarNotificaciones();
+      return null;
     },
     [fetchWithAuth, refrescarNotificaciones]
   );
@@ -181,6 +189,7 @@ export function useNotifications() {
     procesandoMasivo,
     cambiarFiltro,
     cargarNotificaciones,
+    recargar,
     marcarComoLeida,
     marcarTodasLeidas,
     eliminarTodas,

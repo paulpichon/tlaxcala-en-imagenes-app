@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { obtenerImagenPerfilUsuario } from "@/lib/cloudinary/obtenerImagenPerfilUsuario";
 import { avatarMiniLoader } from "@/lib/cloudinary/cloudinaryLoader";
@@ -9,7 +9,7 @@ import { es } from "date-fns/locale";
 import { Notificacion } from "@/types/types";
 import { FiMoreVertical, FiTrash2, FiShield, FiHeart, FiLock, FiFlag, FiBell } from "react-icons/fi";
 import type { IconType } from "react-icons";
-import ToastGlobal from "../ToastGlobal";
+import estilos from "@/app/ui/notificaciones/Notificaciones.module.css";
 
 // Tipos 100% sistema (sin emisor): el `mensaje` ya es la frase completa y no se
 // antepone nombre. Cada uno lleva su icono en lugar del avatar.
@@ -24,13 +24,14 @@ const ICONOS_SISTEMA: Partial<Record<Notificacion["tipo"], { Icono: IconType; co
 interface Props {
   notif: Notificacion;
   onClick: (id: string, urlUsuario: string) => void;
-  onEliminar: (id: string) => Promise<void>; // 👈 obligatoria ahora
+  /** Elimina y avisa del resultado; si sale bien, la tarjeta se desmonta. */
+  onEliminar: (id: string) => Promise<void>;
 }
 
 export default function NotificacionItem({ notif, onClick, onEliminar }: Props) {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [eliminando, setEliminando] = useState(false);
-  const [toast, setToast] = useState<{ message: string; type: "success" | "danger" | "creacion" } | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   // Notificación de sistema (100% backend): sin identidad de emisor.
   // Ej.: 'posteo_eliminado_moderacion' y, desde la Fase 6, 'reporte_resuelto',
@@ -47,50 +48,62 @@ export default function NotificacionItem({ notif, onClick, onEliminar }: Props) 
   // así que el texto no usa `contador`.
   const esLike = notif.tipo === "like";
 
-  const handleEliminar = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (eliminando) return;
+  const nombre = [notif.emisor?.nombre_completo?.nombre, notif.emisor?.nombre_completo?.apellido]
+    .filter(Boolean)
+    .join(" ");
 
-    try {
-      setEliminando(true);
-      await onEliminar(notif._id); // 👈 usamos la función del padre
-
-      setToast({ message: "Notificación eliminada correctamente", type: "success" });
-    } catch (error) {
-      console.error("Error al eliminar:", error);
-      setToast({ message: "No se pudo eliminar la notificación", type: "danger" });
-    } finally {
-      setEliminando(false);
+  // El menú se cierra al tocar fuera o con Escape
+  useEffect(() => {
+    if (!menuAbierto) return;
+    const alTocar = (e: PointerEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenuAbierto(false);
+    };
+    const alPulsar = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
       setMenuAbierto(false);
-    }
+      menuRef.current?.querySelector("button")?.focus();
+    };
+    document.addEventListener("pointerdown", alTocar);
+    document.addEventListener("keydown", alPulsar);
+    return () => {
+      document.removeEventListener("pointerdown", alTocar);
+      document.removeEventListener("keydown", alPulsar);
+    };
+  }, [menuAbierto]);
+
+  const handleEliminar = async () => {
+    setEliminando(true);
+    await onEliminar(notif._id);
+    setEliminando(false);
+    setMenuAbierto(false);
   };
 
   return (
-    <>
-      <div
-        className={`list-group-item list-group-item-action d-flex align-items-center gap-3 position-relative ${
-          notif.notificacion_leida ? "bg-light text-muted" : "bg-white fw-semibold"
-        }`}
+    <div
+      className={`list-group-item ${estilos.tarjeta} ${notif.notificacion_leida ? "" : estilos.no_leida}`}
+    >
+      <button
+        type="button"
+        className={estilos.contenido}
         onClick={() => onClick(notif._id, notif.emisor?.url ?? "")}
-        style={{ cursor: "pointer" }}
       >
         {iconoSistema ? (
-          <div
+          <span
             className="d-flex align-items-center justify-content-center rounded-circle border bg-light flex-shrink-0"
             style={{ width: 50, height: 50, color: iconoSistema.color }}
             aria-hidden="true"
           >
             <iconoSistema.Icono size={24} />
-          </div>
+          </span>
         ) : (
-          <div className="position-relative flex-shrink-0" style={{ width: 50, height: 50 }}>
+          <span className="position-relative flex-shrink-0" style={{ width: 50, height: 50 }}>
             <Image
               src={obtenerImagenPerfilUsuario(notif.emisor)}
               loader={avatarMiniLoader}
-              alt={notif.emisor?.nombre_completo?.nombre ?? "Usuario"}
+              alt=""
               width={50}
               height={50}
-              className="rounded-circle border"
+              className="rounded-circle border object-fit-cover"
             />
             {/* Like agrupado: corazón sobre el avatar de la última persona. */}
             {esLike && (
@@ -102,64 +115,55 @@ export default function NotificacionItem({ notif, onClick, onEliminar }: Props) 
                 <FiHeart size={12} fill="currentColor" />
               </span>
             )}
-          </div>
+          </span>
         )}
 
-        <div className="flex-grow-1">
-          <p className="mb-1">
+        <span className="flex-grow-1" style={{ minWidth: 0 }}>
+          <span className={`d-block text-break mb-1 ${notif.notificacion_leida ? "" : "fw-semibold"}`}>
             {esSistema ? (
               notif.mensaje
             ) : (
               <>
-                <strong>{notif.emisor?.nombre_completo?.nombre}</strong> {notif.mensaje}
+                <strong>{nombre}</strong> {notif.mensaje}
               </>
             )}
-            {!notif.notificacion_leida && (
-              <span className="badge bg-danger ms-2 rounded-pill">No leído</span>
-            )}
-          </p>
-          <small className="text-muted">
+          </span>
+          <small className="text-secondary">
             {format(new Date(notif.createdAt), "d MMM, HH:mm", { locale: es })}
           </small>
-        </div>
+        </span>
 
-        {/* Botón de menú */}
-        <div className="ms-auto position-relative" onClick={(e) => e.stopPropagation()}>
+        {!notif.notificacion_leida && (
+          <span className={estilos.punto}>
+            <span className="visually-hidden">No leída</span>
+          </span>
+        )}
+      </button>
+
+      <div className={estilos.menu} ref={menuRef}>
+        <button
+          type="button"
+          className={estilos.opciones}
+          onClick={() => setMenuAbierto(!menuAbierto)}
+          disabled={eliminando}
+          aria-label="Opciones de notificación"
+          aria-expanded={menuAbierto}
+        >
+          <FiMoreVertical size={18} aria-hidden="true" />
+        </button>
+
+        {menuAbierto && (
           <button
-            className="btn btn-sm btn-light rounded-circle"
-            onClick={() => setMenuAbierto(!menuAbierto)}
+            type="button"
+            className={`${estilos.eliminar} shadow-sm`}
+            onClick={handleEliminar}
             disabled={eliminando}
-            title="Opciones"
           >
-            <FiMoreVertical />
+            <FiTrash2 size={16} aria-hidden="true" />
+            {eliminando ? "Eliminando..." : "Eliminar"}
           </button>
-
-          {menuAbierto && (
-            <div
-              className="position-absolute bg-white border rounded shadow-sm p-2"
-              style={{
-                right: 0,
-                top: "120%",
-                zIndex: 10,
-              }}
-            >
-              <button
-                onClick={handleEliminar}
-                disabled={eliminando}
-                className="btn btn-link text-danger w-100 d-flex align-items-center gap-2"
-                style={{ textDecoration: "none" }}
-                title="Eliminar notificación"
-              >
-                 {eliminando ? "Eliminando..." : <FiTrash2 style={{ fontSize: '20px'}} />}
-              </button>
-            </div>
-          )}
-        </div>
+        )}
       </div>
-
-      {toast && (
-        <ToastGlobal message={toast.message} type={toast.type} onClose={() => setToast(null)} />
-      )}
-    </>
+    </div>
   );
 }
