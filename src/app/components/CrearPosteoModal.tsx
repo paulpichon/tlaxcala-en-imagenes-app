@@ -1,23 +1,33 @@
 'use client';
 
 import Image from "next/image";
-import { FiCamera, FiEdit3, FiImage, FiLock, FiMapPin, FiNavigation, FiSmile, FiX } from "react-icons/fi";
+import { FiCamera, FiEdit3, FiImage, FiMapPin, FiNavigation, FiSmile, FiX } from "react-icons/fi";
 import { useCrearPosteo } from "../hooks/useCrearPosteo";
-import posteo from "../ui/posteos/CrearPosteoModal.module.css";
+import { useModal } from "../hooks/useModal";
+import formulario from "../ui/posteos/CrearPosteoModal.module.css";
+import perfil from "../ui/perfil/perfil.module.css";
+import ModalConfirmar from "./ModalConfirmar";
+import SelectorVisibilidad from "./posteo/SelectorVisibilidad";
+import UbicacionElegida from "./posteo/UbicacionElegida";
 import ToastGlobal from "./ToastGlobal";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { CrearPosteoModalProps } from "@/types/types";
 import ManualMunicipioSelector from "./ManualMunicipioSelector";
-import { MAX_TEXTO_POSTEO } from "@/lib/validaciones";
+import { ALLOWED_MIME_TYPES, MAX_TEXTO_POSTEO } from "@/lib/validaciones";
 import { AYUDA_ENLACE_MAPAS } from "@/lib/enlaces";
 import EmojiPicker from "./EmojiPicker";
 import { insertEmojiAtCursor } from "../lib/emoji";
+
+// Formatos exactos en lugar de image/*, para no ofrecer los que la app rechaza
+const FORMATOS = ALLOWED_MIME_TYPES.join(",");
 
 export default function CrearPosteoModal({ show, onClose, onPostCreated }: CrearPosteoModalProps) {
   const [toastMessage, setToastMessage] = useState("");
   const [toastType, setToastType] = useState<"success" | "danger" | "creacion">("creacion");
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const botonCerrar = useRef<HTMLButtonElement>(null);
+  const idTitulo = useId();
 
   // Hook con callback para el éxito
   const {
@@ -96,6 +106,8 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
   }, [toastMessage]);
 
   const handleClose = () => {
+    if (loading) return;
+    setShowEmojiPicker(false);
     if (file || texto.trim() !== "") {
       setShowConfirmDiscard(true);
     } else {
@@ -103,6 +115,13 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
       onClose();
     }
   };
+
+  useModal({
+    abierto: show,
+    onClose: handleClose,
+    escape: !showConfirmDiscard && !showEmojiPicker,
+    foco: botonCerrar,
+  });
 
   const confirmDiscard = () => {
     resetForm();
@@ -134,78 +153,93 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
       {/* ✅ El modal solo se renderiza cuando show = true */}
       {show && (
         <div
-          className="modal fade show d-block"
-          style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
+          className={`${perfil.lista_fondo} ${perfil.opciones_fondo}`}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) handleClose();
+          }}
         >
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content p-3">
-              <div className="modal-header">
-                <h5 className="modal-title">Crear publicación</h5>
-                <button type="button" className="btn-close" onClick={handleClose}></button>
-              </div>
+          <div
+            className={`${perfil.lista_modal} ${formulario.modal} shadow-lg`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={idTitulo}
+          >
+          <div
+            className={`${perfil.modal_encabezado} d-flex align-items-center justify-content-between ps-3 pe-1 py-1`}
+          >
+            <h2 id={idTitulo} className={`${perfil.modal_titulo} mb-0`}>Crear publicación</h2>
+            <button
+              ref={botonCerrar}
+              type="button"
+              className={perfil.modal_cerrar}
+              onClick={handleClose}
+              disabled={loading}
+              aria-label="Cerrar"
+            >
+              <FiX size={20} aria-hidden="true" />
+            </button>
+          </div>
 
-              <div className="modal-body text-center">
+              <div className={`${perfil.lista_cuerpo} p-3 text-center`}>
                 {!preview ? (
                   <>
+                    {/* Antes de su etiqueta, para marcarla al enfocarlo con el teclado */}
+                    <input
+                      type="file"
+                      id="imageInput"
+                      accept={FORMATOS}
+                      onChange={handleFileChange}
+                      className={formulario.archivo}
+                    />
                     <label
                       htmlFor="imageInput"
-                      className={`${posteo.uploadArea} w-100`}
+                      className={`${formulario.uploadArea} w-100`}
                       onDragOver={handleDragOver}
                       onDrop={handleDrop}
                     >
-                      <div className={posteo.uploadIcon}>📸</div>
-                      <div className={posteo.uploadText}>
+                      <FiCamera size={40} className={formulario.uploadIcon} aria-hidden="true" />
+                      <div className={formulario.uploadText}>
                         {isMobile ? "Toca para seleccionar o tomar foto" : "Arrastra tu imagen aquí"}
                       </div>
-                      <div className={posteo.uploadHint}>
+                      <div className={formulario.uploadHint}>
                         {isMobile
                           ? "Puedes usar tu cámara o galería"
                           : "o haz clic para seleccionar"}
                       </div>
                       <div className="mt-3">
-                        <span className={posteo.formatBadge}>JPG</span>
-                        <span className={posteo.formatBadge}>JPEG</span>
-                        <span className={posteo.formatBadge}>PNG</span>
-                        <span className={posteo.formatBadge}>WEBP</span>
+                        <span className={formulario.formatBadge}>JPG</span>
+                        <span className={formulario.formatBadge}>JPEG</span>
+                        <span className={formulario.formatBadge}>PNG</span>
+                        <span className={formulario.formatBadge}>WEBP</span>
                       </div>
                     </label>
 
-                    {/* Input de imagen */}
-                    <input
-                      type="file"
-                      id="imageInput"
-                      accept="image/*"
-                      onChange={handleFileChange}
-                      style={{ display: "none" }}
-                    />
-
                     {isMobile && (
-                      <div className={posteo.cameraButtons}>
-                        <label
-                          htmlFor="cameraInput"
-                          className={`${posteo.cameraBtn} ${posteo.primary}`}
-                        >
-                          <FiCamera /> Tomar foto
-                        </label>
-                        <label htmlFor="galleryInput" className={posteo.cameraBtn}>
-                          <FiImage /> Galería
-                        </label>
-
+                      <div className={formulario.cameraButtons}>
                         <input
                           type="file"
                           id="cameraInput"
                           accept="image/*"
                           capture="environment"
                           onChange={handleFileChange}
-                          style={{ display: "none" }}
+                          className={formulario.archivo}
                         />
+                        <label
+                          htmlFor="cameraInput"
+                          className={`${formulario.cameraBtn} ${formulario.primary}`}
+                        >
+                          <FiCamera aria-hidden="true" /> Tomar foto
+                        </label>
                         <input
                           type="file"
                           id="galleryInput"
-                          accept="image/*"
+                          accept={FORMATOS}
                           onChange={handleFileChange}
-                          style={{ display: "none" }}
+                          className={formulario.archivo}
                         />
+                        <label htmlFor="galleryInput" className={formulario.cameraBtn}>
+                          <FiImage aria-hidden="true" /> Galería
+                        </label>
                       </div>
                     )}
                   </>
@@ -215,15 +249,14 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
                     <div className="position-relative d-inline-block mb-4">
                       <Image
                         src={preview}
-                        alt="preview"
+                        alt="Vista previa de tu foto"
                         width={320}
                         height={320}
                         className="img-fluid rounded shadow-sm"
                       />
                       <button
                         type="button"
-                        className="btn btn-sm btn-light position-absolute top-0 end-0 m-2 rounded-circle shadow"
-                        style={{ opacity: 0.85 }}
+                        className={`${formulario.quitar_imagen} shadow-sm`}
                         onClick={handleRemoveImage}
                         aria-label="Quitar imagen"
                       >
@@ -235,12 +268,12 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
                     {/* 📍 SECCIÓN: UBICACIÓN      */}
                     {/* ========================== */}
 
-                    <div className="mt-4 border rounded p-3 mb-3 bg-light">
+                    <div className={`${formulario.seccion} p-3 mb-3`}>
                       <div className="d-flex flex-column align-items-center gap-2 mb-2">
-                        <h6 className="fw-bold mb-0">
-                          <FiMapPin size={18} style={{ color: "var(--tlx-beige)" }} className="me-1" />
+                        <h3 className={`${formulario.seccion_titulo} mb-2`}>
+                          <FiMapPin size={18} aria-hidden="true" />
                           Ubicación <small className="text-muted">(opcional)</small>
-                        </h6>
+                      </h3>
 
                         {/* Ícono de obtener ubicación (GPS) */}
                         {!ciudad && !loadingUbicacion && (
@@ -258,9 +291,9 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
                         {/* Botón para quitar ubicación */}
                         {(ciudad || municipioId) && (
                           <button
-                            onClick={eliminarUbicacion}
-                            type="button"
-                            className="btn btn-sm btn-outline-danger"
+                          type="button"
+                          onClick={eliminarUbicacion}
+                          className={`btn btn-sm btn-outline-danger ${formulario.boton_compacto}`}
                           >
                             Quitar
                           </button>
@@ -272,23 +305,13 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
                       )}
 
                       {ciudad && (
-                        <div className="alert alert-success py-2 px-3 mb-2">
-                          <strong>{ciudad}</strong>, {estado}, {pais}
-                          {/* Sugerencia del reverse geocoding (informativa;
-                              la localidad vigente es la del select) */}
-                          {lat && lng && localidadCercana && (
-                            <span className="d-block small mt-1">
-                              📍 Cerca de <strong>{localidadCercana.nombre}</strong> (~{Math.round(localidadCercana.distancia_metros)} m)
-                            </span>
-                          )}
-                          <div className="small mt-1">
-                            {lat && lng ? (
-                              <span className="text-success">✨ Detectada automáticamente</span>
-                            ) : (
-                              <span className="text-success">🖐️ Selección manual</span>
-                            )}
-                          </div>
-                        </div>
+                        <UbicacionElegida
+                          ciudad={ciudad}
+                          estado={estado}
+                          pais={pais}
+                          detectada={Boolean(lat && lng)}
+                          localidadCercana={localidadCercana}
+                        />
                       )}
 
                       {ubicacionError && (
@@ -322,11 +345,11 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
                     {/* 📝 SECCIÓN: DESCRIPCIÓN    */}
                     {/* ========================== */}
 
-                    <div className="border rounded p-3 mb-3 bg-light">
-                      <h6 className="fw-bold mb-2">
-                        <FiEdit3 size={18} style={{ color: "var(--tlx-beige)" }} className="me-1" />
+                    <div className={`${formulario.seccion} p-3 mb-3`}>
+                      <h3 className={`${formulario.seccion_titulo} mb-2`}>
+                        <FiEdit3 size={18} aria-hidden="true" />
                         Descripción <small className="text-muted">(opcional)</small>
-                      </h6>
+                      </h3>
 
                       <textarea
                         ref={textareaRef}
@@ -339,13 +362,12 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
                         aria-describedby="ayuda-enlace-mapas-crear"
                       />
                       <p id="ayuda-enlace-mapas-crear" className="small text-muted mb-0 mt-1">
-                        📍 {AYUDA_ENLACE_MAPAS}
+                        <FiMapPin size={14} aria-hidden="true" /> {AYUDA_ENLACE_MAPAS}
                       </p>
 
                       <button
                         type="button"
-                        className="btn btn-sm btn-link text-decoration-none p-0 mt-2 d-flex align-items-center gap-1"
-                        style={{ color: "var(--tlx-cafe-enlace)", fontSize: "0.85rem" }}
+                        className={formulario.boton_emoji}
                         onClick={() => setShowEmojiPicker((v) => !v)}
                         aria-label="Abrir selector de emojis"
                         aria-expanded={showEmojiPicker}
@@ -372,60 +394,28 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
                       </div>
                     </div>
 
-                    {/* ========================== */}
-                    {/* 🔐 SECCIÓN: VISIBILIDAD     */}
-                    {/* ========================== */}
-
-                    <div className="border rounded p-3 mb-3 bg-light">
-                      <h6 className="fw-bold mb-3">
-                        <FiLock size={18} style={{ color: "var(--tlx-beige)" }} className="me-1" />
-                        Visibilidad
-                      </h6>
-
-                      <div className="d-flex gap-3">
-                        {/* Público */}
-                        <div
-                          className={`p-3 rounded border flex-fill btn ${
-                            visibilidad === "publico" ? "border-tlx bg-white shadow-sm" : "bg-light"
-                          }`}
-                          onClick={() => setVisibilidad("publico")}
-                        >
-                          <div className="fw-bold">Público</div>
-                          <small className="text-muted">
-                            Aparecerá en el inicio de todos los usuarios y en tu perfil.
-                          </small>
-                        </div>
-
-                        {/* Solo perfil */}
-                        <div
-                          className={`p-3 rounded border flex-fill btn ${
-                            visibilidad === "perfil" ? "border-tlx bg-white shadow-sm" : "bg-light"
-                          }`}
-                          onClick={() => setVisibilidad("perfil")}
-                        >
-                          <div className="fw-bold">Solo perfil</div>
-                          <small className="text-muted">
-                            Solo se muestra en tu perfil; no aparece en el inicio.
-                          </small>
-                        </div>
-                      </div>
-                    </div>
+                    <SelectorVisibilidad valor={visibilidad} onCambiar={setVisibilidad} />
                   </>
                 )}
               </div>
 
-              <div className="modal-footer">
-                <button className="btn btn-secondary" onClick={handleClose}>
-                  Cancelar
-                </button>
-                <button
-                  className="btnPublicarDescartar"
-                  disabled={loading || !file}
-                  onClick={handleSubmit}
-                >
-                  {loading ? "Publicando..." : "Publicar"}
-                </button>
-              </div>
+            <div className={`${formulario.pie} d-flex justify-content-end gap-2 p-3`}>
+              <button
+                type="button"
+                className={`btn btn-outline-secondary ${perfil.boton_confirmar}`}
+                onClick={handleClose}
+                disabled={loading}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className={`btn btn-tlx ${formulario.publicar}`}
+                disabled={loading || !file}
+                onClick={handleSubmit}
+              >
+                {loading ? "Publicando..." : "Publicar"}
+              </button>
             </div>
           </div>
         </div>
@@ -456,38 +446,14 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
 
       {/* Confirmar descarte */}
       {showConfirmDiscard && (
-        <div
-          className="modal fade show d-block"
-          style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
+        <ModalConfirmar
+          titulo="Descartar publicación"
+          accion="Descartar"
+          onConfirmar={confirmDiscard}
+          onClose={() => setShowConfirmDiscard(false)}
         >
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">Descartar publicación</h5>
-              </div>
-              <div className="modal-body text-center">
-                <p>¿Seguro que quieres descartar este post?</p>
-                <p>Perderás la imagen y la descripción.</p>
-              </div>
-              <div className="modal-footer">
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => setShowConfirmDiscard(false)}
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="button"
-                  className="btnPublicarDescartar"
-                  onClick={confirmDiscard}
-                >
-                  Descartar
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+          ¿Seguro que quieres descartar esta publicación? Perderás la imagen y la descripción.
+        </ModalConfirmar>
       )}
     </>
   );

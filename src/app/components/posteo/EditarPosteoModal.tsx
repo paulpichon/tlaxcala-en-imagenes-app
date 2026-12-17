@@ -1,13 +1,12 @@
 // Funcion para editar un posteo
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useId, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import ToastGlobal from "../ToastGlobal";
 import { editarPosteoSchema, validarUbicacionPost } from "@/lib/validaciones";
-import { AnimatePresence, motion } from "framer-motion";
 import { ApiResponse, Posteo, SeleccionLocalidad, Visibilidad } from "@/types/types";
-import { FiEdit3, FiLock, FiMapPin, FiNavigation, FiSmile } from "react-icons/fi";
+import { FiEdit3, FiMapPin, FiNavigation, FiSmile, FiX } from "react-icons/fi";
 import { useObtenerUbicacion } from "@/app/hooks/useObtenerUbicacion";
 import ManualMunicipioSelector from "../ManualMunicipioSelector";
 import {
@@ -26,7 +25,12 @@ import { MAX_TEXTO_POSTEO } from "@/lib/validaciones";
 import { AYUDA_ENLACE_MAPAS } from "@/lib/enlaces";
 import EmojiPicker from "../EmojiPicker";
 import { insertEmojiAtCursor } from "@/app/lib/emoji";
-import styles from "@/app/ui/posteo/EditarPosteoModal.module.css";
+import { useModal } from "@/app/hooks/useModal";
+import formulario from "@/app/ui/posteos/CrearPosteoModal.module.css";
+import perfil from "@/app/ui/perfil/perfil.module.css";
+import ModalConfirmar from "../ModalConfirmar";
+import SelectorVisibilidad from "./SelectorVisibilidad";
+import UbicacionElegida from "./UbicacionElegida";
 
 // Ubicación normalizada para comparar el formulario contra lo guardado en el posteo
 type SnapshotUbicacion = {
@@ -134,6 +138,12 @@ export default function EditarPosteoModal({
   );
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const botonCerrar = useRef<HTMLButtonElement>(null);
+  const idTitulo = useId();
+  const [descartando, setDescartando] = useState(false);
+  // Entre guardar y cerrar se ve el aviso: no se admite otro guardado
+  const [guardado, setGuardado] = useState(false);
+  const ocupado = loading || guardado;
 
   const {
     lat,
@@ -206,6 +216,33 @@ export default function EditarPosteoModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [posteo]);
   
+  const hayCambios = () =>
+    texto !== (posteo?.texto || "") ||
+    visibilidad !== (posteo?.visibilidad ?? "publico") ||
+    !esMismaUbicacion(snapshotDesdePosteo(posteo?.ubicacion), {
+      municipioId,
+      ciudad,
+      estado,
+      pais,
+      localidadClave: localidad?.clave ?? null,
+      lat,
+      lng,
+    });
+
+  // Con cambios sin guardar se pregunta antes de cerrar
+  const cerrar = () => {
+    if (ocupado) return;
+    setShowEmojiPicker(false);
+    if (hayCambios()) setDescartando(true);
+    else onClose(false);
+  };
+  useModal({
+    abierto: isOpen,
+    onClose: cerrar,
+    escape: !descartando && !showEmojiPicker,
+    foco: botonCerrar,
+  });
+
   if (!isOpen || !posteo) return null;
 
   const validarTexto = () => {
@@ -342,6 +379,7 @@ export default function EditarPosteoModal({
           : "Publicación actualizada correctamente"
       );
       setToastType("success");
+      setGuardado(true);
 
       setTimeout(() => {
         onClose(true, posteoFinal);
@@ -381,47 +419,50 @@ export default function EditarPosteoModal({
 
   return (
     <>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            className={`position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-dark bg-opacity-75 ${styles.overlay}`}
-            style={{ zIndex: 2000 }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+        <div
+          className={`${perfil.lista_fondo} ${perfil.opciones_fondo}`}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) cerrar();
+          }}
+        >
+          <div
+            className={`${perfil.lista_modal} ${formulario.modal} shadow-lg`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={idTitulo}
           >
-            <motion.div
-              className={`bg-white rounded-4 shadow-lg p-3 p-md-4 ${styles.modal}`}
-              initial={{ scale: 0.9 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.9 }}
+          <div
+            className={`${perfil.modal_encabezado} d-flex align-items-center justify-content-between ps-3 pe-1 py-1`}
+          >
+            <h2 id={idTitulo} className={`${perfil.modal_titulo} mb-0`}>Editar publicación</h2>
+            <button
+              ref={botonCerrar}
+              type="button"
+              className={perfil.modal_cerrar}
+              onClick={cerrar}
+              disabled={ocupado}
+              aria-label="Cerrar"
             >
-              {/* Header */}
-              <div className="d-flex justify-content-between align-items-center mb-4">
-                <h5 className="mb-0">Editar publicación</h5>
-                <button
-                  type="button"
-                  className="btn-close"
-                  onClick={() => onClose(false)}
-                  disabled={loading}
-                ></button>
-              </div>
+              <FiX size={20} aria-hidden="true" />
+            </button>
+          </div>
 
-              <div className={styles.body}>
+              <div className={`${perfil.lista_cuerpo} p-3`}>
                 {/* ====================== */}
                 {/* 📍 SECCIÓN UBICACIÓN   */}
                 {/* ====================== */}
 
-                <div className="border rounded p-3 mb-3 bg-light">
+                <div className={`${formulario.seccion} p-3 mb-3`}>
                   <div className="d-flex flex-column align-items-center gap-2 mb-2">
-                    <h6 className="fw-bold mb-0">
-                      <FiMapPin size={18} style={{ color: "var(--tlx-beige)" }} className="me-1" />
+                    <h3 className={`${formulario.seccion_titulo} mb-2`}>
+                      <FiMapPin size={18} aria-hidden="true" />
                       Ubicación <small className="text-muted">(opcional)</small>
-                    </h6>
+                  </h3>
 
                     {/* Si no hay una ciudad seleccionada/detectada, mostrar botón de GPS */}
                     {!ciudad && !loadingUbicacion && (
                       <button
+                        type="button"
                         onClick={detectarUbicacion}
                         className="iconLocationBtn"
                         title="Detectar ubicación automáticamente"
@@ -434,8 +475,9 @@ export default function EditarPosteoModal({
                     {/* Si ya hay datos, mostrar botón de quitar */}
                     {(ciudad || municipioId) && (
                       <button
-                        onClick={eliminarUbicacion}
-                        className="btn btn-sm btn-outline-danger"
+                      type="button"
+                      onClick={eliminarUbicacion}
+                      className={`btn btn-sm btn-outline-danger ${formulario.boton_compacto}`}
                       >
                         Quitar
                       </button>
@@ -447,24 +489,13 @@ export default function EditarPosteoModal({
                   )}
 
                   {ciudad && (
-                    <div className="alert alert-success py-2 px-3 mb-2">
-                      <strong>{ciudad}</strong>, {estado}, {pais}
-                      {/* Sugerencia del reverse geocoding (informativa;
-                          la localidad vigente es la del select) */}
-                      {lat && lng && localidadCercana && (
-                        <span className="d-block small mt-1">
-                          📍 Cerca de <strong>{localidadCercana.nombre}</strong> (~{Math.round(localidadCercana.distancia_metros)} m)
-                        </span>
-                      )}
-                      <div className="small text-muted">
-                        {/* Lógica dinámica para el origen de la ubicación */}
-                        {lat && lng ? (
-                          <span className="text-success">✨ Detectada automáticamente</span>
-                        ) : (
-                          <span className="text-success">🖐️ Selección manual</span>
-                        )}
-                      </div>
-                    </div>
+                    <UbicacionElegida
+                      ciudad={ciudad}
+                      estado={estado}
+                      pais={pais}
+                      detectada={Boolean(lat && lng)}
+                      localidadCercana={localidadCercana}
+                    />
                   )}
 
                   {ubicacionError && (
@@ -496,11 +527,11 @@ export default function EditarPosteoModal({
                 {/* 📝 SECCIÓN DESCRIPCIÓN */}
                 {/* ====================== */}
 
-                <div className="border rounded p-3 mb-3 bg-light">
-                  <h6 className="text-center fw-bold mb-2">
-                    <FiEdit3 size={18} style={{ color: "var(--tlx-beige)" }} className="me-1" />
+                <div className={`${formulario.seccion} p-3 mb-3`}>
+                  <h3 className={`${formulario.seccion_titulo} mb-2`}>
+                    <FiEdit3 size={18} aria-hidden="true" />
                     Descripción <small className="text-muted">(opcional)</small>
-                  </h6>
+                  </h3>
 
                   <textarea
                     ref={textareaRef}
@@ -513,13 +544,12 @@ export default function EditarPosteoModal({
                     aria-describedby="ayuda-enlace-mapas-editar"
                   />
                   <p id="ayuda-enlace-mapas-editar" className="small text-muted mb-0 mt-1">
-                    📍 {AYUDA_ENLACE_MAPAS}
+                    <FiMapPin size={14} aria-hidden="true" /> {AYUDA_ENLACE_MAPAS}
                   </p>
 
                   <button
                     type="button"
-                    className="btn btn-sm btn-link text-decoration-none p-0 mt-2 d-flex align-items-center gap-1"
-                    style={{ color: "var(--tlx-cafe-enlace)", fontSize: "0.85rem" }}
+                    className={formulario.boton_emoji}
                     onClick={() => setShowEmojiPicker((v) => !v)}
                     aria-label="Abrir selector de emojis"
                     aria-expanded={showEmojiPicker}
@@ -546,67 +576,40 @@ export default function EditarPosteoModal({
                   </div>
                 </div>
 
-                {/* ====================== */}
-                {/* 🔐 SECCIÓN VISIBILIDAD   */}
-                {/* ====================== */}
-
-                <div className="border rounded p-3 mb-3 bg-light">
-                  <h6 className="text-center fw-bold mb-3">
-                    <FiLock size={18} style={{ color: "var(--tlx-beige)" }} className="me-1" />
-                    Visibilidad
-                  </h6>
-
-                  <div className="d-flex gap-3">
-                    {/* Público */}
-                    <div
-                      className={`p-3 rounded border flex-fill btn ${
-                        visibilidad === "publico" ? "border-tlx bg-white shadow-sm" : "bg-light"
-                      }`}
-                      onClick={() => setVisibilidad("publico")}
-                    >
-                      <div className="fw-bold">Público</div>
-                      <small className="text-muted">
-                        Aparecerá en el inicio de todos los usuarios y en tu perfil.
-                      </small>
-                    </div>
-
-                    {/* Solo perfil */}
-                    <div
-                      className={`p-3 rounded border flex-fill btn ${
-                        visibilidad === "perfil" ? "border-tlx bg-white shadow-sm" : "bg-light"
-                      }`}
-                      onClick={() => setVisibilidad("perfil")}
-                    >
-                      <div className="fw-bold">Solo perfil</div>
-                      <small className="text-muted">
-                        Solo se muestra en tu perfil; no aparece en el inicio.
-                      </small>
-                    </div>
-                  </div>
-                </div>
+                <SelectorVisibilidad valor={visibilidad} onCambiar={setVisibilidad} />
               </div>
 
-              {/* BOTONES */}
-              <div className="d-flex justify-content-end gap-2 pt-3">
-                <button
-                  className="btn btn-secondary"
-                  onClick={() => onClose(false)}
-                  disabled={loading}
-                >
-                  Cancelar
-                </button>
-                <button
-                  className="btnPublicarDescartar"
-                  disabled={loading}
-                  onClick={handleGuardar}
-                >
-                  {loading ? "Guardando..." : "Guardar"}
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <div className={`${formulario.pie} d-flex justify-content-end gap-2 p-3`}>
+              <button
+                type="button"
+                className={`btn btn-outline-secondary ${perfil.boton_confirmar}`}
+                onClick={cerrar}
+                disabled={ocupado}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className={`btn btn-tlx ${perfil.boton_confirmar}`}
+                disabled={ocupado}
+                onClick={handleGuardar}
+              >
+                {loading ? "Guardando..." : "Guardar"}
+              </button>
+            </div>
+          </div>
+        </div>
+
+      {descartando && (
+        <ModalConfirmar
+          titulo="Descartar cambios"
+          accion="Descartar"
+          onConfirmar={() => onClose(false)}
+          onClose={() => setDescartando(false)}
+        >
+          ¿Seguro que quieres salir sin guardar? Perderás los cambios que hiciste.
+        </ModalConfirmar>
+      )}
 
       {/* ✅ Toast siempre se renderiza fuera del modal */}
       <ToastGlobal

@@ -241,14 +241,14 @@ Plan elaborado a partir de las 14 capturas de escritorio en `imagenes_interfaz_t
   - `src/app/components/reportes/ModalReportePublicacion.tsx`
   - `src/app/ui/globals.css` (retirar `.btnPublicarDescartar` si queda sin uso)
 - **Cambios detallados:**
-  - [ ] Reemplazar emojis de interfaz por iconos Feather (`react-icons/fi`):
+  - [x] Reemplazar emojis de interfaz por iconos Feather (`react-icons/fi`):
     - En la zona de arrastrar imagen (`CrearPosteoModal.tsx:156`): cambiar `📸` y la animación `bounce` infinita por `<FiCamera size={40} />` en `var(--tlx-cafe-enlace)`.
     - En ubicación y ayuda de Google Maps (`CrearPosteoModal.tsx:281, 286, 288, 342` y `EditarPosteoModal.tsx:456, 462, 464, 516`): cambiar `📍`, `✨` y `🖐️` por `FiMapPin`, `FiNavigation` y `FiCheck`.
-  - [ ] Estandarizar botones de pie de modal:
+  - [x] Estandarizar botones de pie de modal:
     - Cambiar todos los `btn btn-secondary` de *"Cancelar"* a `btn btn-outline-secondary` (en `CrearPosteoModal`, submodal *Descartar*, `EditarPosteoModal` y `ModalReportePublicacion`).
     - Cambiar `.btnPublicarDescartar` por `btn btn-tlx` (con opacidad reducida clara cuando `disabled={!file || loading}` para que en `124646.png` se distinga que falta elegir imagen; en el submodal *Descartar*, usar `btn btn-danger`).
-  - [ ] Añadir `modal-dialog-scrollable` en `CrearPosteoModal.tsx:140`, cierre con `Escape`/backdrop (respetando la confirmación de descarte si hay archivo o texto), y restringir `accept="image/jpeg,image/png,image/webp"` en los inputs de archivo (salvo cámara móvil si requiere `image/*` en iOS).
-  - [ ] Convertir las opciones de *Visibilidad* (*Público* / *Solo perfil*) en `<button type="button" aria-pressed={...}>` reales con layout `flex-column flex-sm-row` para que no se aprieten a 360 px.
+  - [x] Añadir `modal-dialog-scrollable` en `CrearPosteoModal.tsx:140`, cierre con `Escape`/backdrop (respetando la confirmación de descarte si hay archivo o texto), y restringir `accept="image/jpeg,image/png,image/webp"` en los inputs de archivo (salvo cámara móvil si requiere `image/*` en iOS).
+  - [x] Convertir las opciones de *Visibilidad* (*Público* / *Solo perfil*) en `<button type="button" aria-pressed={...}>` reales con layout `flex-column flex-sm-row` para que no se aprieten a 360 px.
 - **Criterio de aceptación:** `CrearPosteoModal` y `EditarPosteoModal` no tienen emojis de interfaz ni botones grises `btn-secondary`, muestran *"Publicar"* claramente deshabilitado sin imagen y se desplazan sin cortarse a 360 px.
 
 ---

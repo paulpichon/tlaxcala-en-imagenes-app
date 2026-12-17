@@ -56,12 +56,19 @@ export default {
         await p.clic("Postear");
         const bloqueado = await p.evaluar(() => getComputedStyle(document.body).overflow);
         p.comprobar(bloqueado === "hidden", "el fondo se desplaza con «Crear publicación» abierto");
-        await p.evaluar(() => document.querySelector(".btn-close").focus());
-        const sombra = await p.evaluar(() => getComputedStyle(document.querySelector(".btn-close")).boxShadow);
-        p.comprobar(sombra.includes("235, 202, 154"), `foco sin el beige de marca en .btn-close: ${sombra}`);
+        const foco = await p.evaluar(() => {
+          const e = document.activeElement;
+          const cafe = document.body.appendChild(document.createElement("i"));
+          cafe.style.color = "var(--tlx-cafe-enlace)";
+          const s = getComputedStyle(e);
+          const r = { en: e.getAttribute("aria-label"), estilo: s.outlineStyle, deMarca: s.outlineColor === getComputedStyle(cafe).color };
+          cafe.remove();
+          return r;
+        });
+        p.comprobar(foco.en === "Cerrar" && foco.estilo !== "none" && foco.deMarca, `foco de «Cerrar»: ${JSON.stringify(foco)}`);
         await p.espera(300);
         await p.revisar("crear");
-        await p.evaluar(() => document.querySelector(".btn-close").click());
+        await p.evaluar(() => document.querySelector("[role=dialog] [aria-label=Cerrar]").click());
         await p.espera(300);
         const libre = await p.evaluar(() => document.body.style.overflow);
         p.comprobar(libre !== "hidden", "el fondo sigue bloqueado al cerrar «Crear publicación»");

@@ -1,78 +1,171 @@
-/* Estilos para el componente CrearPosteoModal.tsx */
-/* Componente para la creacion de posteos */
+/* Formularios de publicación: crear, editar y reportar.
+   El doble selector gana a .lista_modal (perfil.module.css) sin depender del orden de carga. */
+.modal.modal {
+  width: min(500px, 92vw);
+  max-height: 92vh;
+  max-height: 92dvh;
+}
+.pie {
+  flex-shrink: 0;
+  border-top: 1px solid var(--tlx-borde);
+}
+/* Claramente atenuado mientras falta elegir la foto */
+.publicar {
+  --bs-btn-disabled-opacity: 0.45;
+  min-height: 44px;
+}
+
+/* Elegir foto. El campo se oculta sin quitarlo del teclado; su etiqueta muestra el foco. */
+.archivo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.archivo:focus-visible + label {
+  outline: 2px solid var(--tlx-cafe-enlace);
+  outline-offset: 2px;
+}
 .uploadArea {
-    border: 2px dashed var(--tlx-beige);
-    border-radius: 16px;
-    padding: 60px 20px;
-    background: var(--tlx-beige-suave);
-    cursor: pointer;
-    transition: all 0.3s ease;
+  padding: 40px 20px;
+  border: 2px dashed var(--tlx-beige);
+  border-radius: var(--tlx-radio-tarjeta);
+  background: var(--tlx-beige-suave);
+  cursor: pointer;
+}
+.uploadIcon {
+  margin-bottom: 16px;
+  color: var(--tlx-cafe-enlace);
+}
+.uploadText {
+  margin-bottom: 8px;
+  font-size: var(--tlx-letra-md);
+  font-weight: 600;
+}
+.uploadHint {
+  color: var(--tlx-texto-secundario);
+  font-size: var(--tlx-letra-sm);
+}
+.formatBadge {
+  display: inline-block;
+  margin: 4px;
+  padding: 6px 12px;
+  border: 1px solid var(--tlx-beige);
+  border-radius: var(--tlx-radio-pildora);
+  background: var(--tlx-fondo);
+  color: var(--tlx-cafe-enlace);
+  font-size: var(--tlx-letra-xs);
+  font-weight: 600;
+}
+.cameraButtons {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.cameraBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 2px solid var(--tlx-beige);
+  border-radius: var(--tlx-radio);
+  background: var(--tlx-fondo);
+  color: var(--tlx-cafe-enlace);
+  font-weight: 600;
+  cursor: pointer;
+}
+.cameraBtn.primary {
+  background: var(--tlx-beige);
+  color: var(--tlx-cafe);
+}
+.quitar_imagen {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--tlx-fondo);
+}
+
+/* Secciones del formulario */
+.seccion {
+  border: 1px solid var(--tlx-borde);
+  border-radius: var(--tlx-radio);
+  background-color: var(--tlx-fondo-gris);
+}
+.seccion select {
+  min-height: 44px;
+}
+.seccion_titulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: var(--tlx-letra-base);
+  font-weight: 700;
+}
+.seccion_titulo svg {
+  color: var(--tlx-beige);
+}
+/* 34px a la vista y 44px al tacto */
+.boton_compacto,
+.boton_emoji {
+  position: relative;
+  min-height: 34px;
+}
+.boton_compacto::after,
+.boton_emoji::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.boton_emoji {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tlx-cafe-enlace);
+  font-size: var(--tlx-letra-sm);
+}
+.visibilidad {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid var(--tlx-borde);
+  border-radius: var(--tlx-radio);
+  background-color: transparent;
+  text-align: center;
+}
+/* Del mismo ancho cuando van en fila */
+@media (min-width: 576px) {
+  .visibilidad {
+    flex-basis: 0;
   }
+}
+.visibilidad_elegida {
+  border-color: var(--tlx-beige);
+  background-color: var(--tlx-fondo);
+  box-shadow: 0 0 0 1px var(--tlx-beige);
+}
+@media (hover: hover) {
   .uploadArea:hover {
-    border-color: var(--tlx-beige);
-    background: var(--tlx-beige-suave);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(235, 202, 154, 0.1);
+    border-color: var(--tlx-cafe-enlace);
   }
-  .uploadIcon {
-    font-size: 48px;
-    margin-bottom: 16px;
-    animation: bounce 2s infinite;
+  .cameraBtn:hover,
+  .visibilidad:hover {
+    border-color: var(--tlx-beige-hover);
   }
-  @keyframes bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-  }
-  .uploadText {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--tlx-texto);
-    margin-bottom: 8px;
-  }
-  .uploadHint {
-    font-size: 14px;
-    color: var(--tlx-texto-secundario);
-  }
-  .formatBadge {
-    display: inline-block;
-    padding: 6px 12px;
-    background: var(--tlx-fondo);
-    border: 1px solid var(--tlx-beige);
-    color: var(--tlx-cafe-enlace);
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    margin: 4px;
-  }
-  .cameraButtons {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    margin-top: 20px;
-  }
-  .cameraBtn {
-    padding: 12px 24px;
-    border: 2px solid var(--tlx-beige);
-    border-radius: 12px;
-    background: var(--tlx-fondo);
-    color: var(--tlx-cafe-enlace);
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .cameraBtn:hover {
-    background: var(--tlx-beige);
-    color: var(--tlx-cafe);
-    transform: translateY(-2px);
-  }
-  .primary {
-    background: var(--tlx-beige);
-    color: var(--tlx-cafe);
-  }
-  .primary:hover {
-    background: var(--tlx-beige);
-  }
-  
+}

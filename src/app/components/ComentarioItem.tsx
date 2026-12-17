@@ -9,7 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import { obtenerImagenPerfilUsuario } from "@/lib/cloudinary/obtenerImagenPerfilUsuario";
 import { avatarMiniLoader } from "@/lib/cloudinary/cloudinaryLoader";
 import TextoConEnlaces from "./TextoConEnlaces";
-import ModalEliminarComentario from "./ModalEliminarComentario";
+import ModalConfirmar from "./ModalConfirmar";
 import styles from "../ui/posteos/ComentariosModal.module.css";
 
 interface ComentarioItemProps {
@@ -91,11 +91,16 @@ export default function ComentarioItem({ comentario, onDelete, posteoAutorId }: 
       )}
 
       {confirmando && (
-        <ModalEliminarComentario
-          eliminando={deleting}
+        <ModalConfirmar
+          titulo="Eliminar comentario"
+          accion="Eliminar"
+          accionOcupado="Eliminando..."
+          ocupado={deleting}
           onConfirmar={handleDelete}
           onClose={() => setConfirmando(false)}
-        />
+        >
+          ¿Seguro que deseas eliminar este comentario? No se puede deshacer.
+        </ModalConfirmar>
       )}
     </div>
   );

@@ -74,6 +74,8 @@ export function useCrearPosteo(
     setEstado(null);
     setPais(null);
     setLocalidad(null);
+    setLat(null); // sin esto, la siguiente publicación enviaría las coordenadas de esta
+    setLng(null);
   };
 
   /*

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { FiCamera } from "react-icons/fi";
 import { useAuth } from "@/context/AuthContext";
 import { Posteo, ProgresoFundador as ProgresoFundadorTipo } from "@/types/types";
@@ -41,15 +41,6 @@ export default function ProgresoFundador({
   const [mostrarCrear, setMostrarCrear] = useState(false);
   /** El modal se monta la primera vez que se abre y luego se conserva (toast de éxito). */
   const [usado, setUsado] = useState(false);
-
-  // Igual que MenuPrincipal: bloquear el scroll del fondo con el modal abierto.
-  useEffect(() => {
-    if (!mostrarCrear) return;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "auto";
-    };
-  }, [mostrarCrear]);
 
   const abrirCrear = () => {
     setUsado(true);

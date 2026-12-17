@@ -188,23 +188,6 @@ button.opciones_menu:hover, button.opciones_menu:focus {
   border-radius: 0.5rem; /* opcional para que se vea más suave */
 }
 /* Botones modal confirmacion */
-/* btn cancelar */
-.btnPublicarDescartar {
-  cursor: pointer;
-  background-color: var(--tlx-beige);
-  color: var(--tlx-cafe);
-  transform: .3s ease-in-out;
-  border: none;
-  display: inline-block;
-  width: 100px;
-  height: 38px;
-  border-radius: 5px;
-}
-.btnPublicarDescartar:hover {
-  background-color: var(--tlx-beige-hover);
-  color: var(--tlx-cafe);
-  border: 1px solid var(--tlx-beige);
-}
 /*
 *
 *   Fin Menu inferior
@@ -239,8 +222,9 @@ button.opciones_menu:hover, button.opciones_menu:focus {
   background: var(--tlx-beige);
   border: none;
   border-radius: 999px;
+  min-height: 44px;
   padding: 8px 16px;
-  font-size: 14px;
+  font-size: var(--tlx-letra-sm);
   font-weight: 600;
   color: var(--tlx-cafe);
   cursor: pointer;
@@ -248,12 +232,14 @@ button.opciones_menu:hover, button.opciones_menu:focus {
   transition: background 0.2s ease, transform 0.1s ease;
 }
 
-.iconLocationBtn:hover {
-  background: #e2b579;
+@media (hover: hover) {
+  .iconLocationBtn:hover {
+    background: var(--tlx-beige-hover);
+  }
 }
 
 .iconLocationBtn:active {
-  background: #d4a866;
+  background: var(--tlx-beige-hover);
   transform: scale(0.97);
 }
 

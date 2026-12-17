@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { motion, AnimatePresence } from "framer-motion";
-import { FiFlag } from "react-icons/fi";
+import { FiFlag, FiX } from "react-icons/fi";
 import { useAuth } from "@/context/AuthContext";
 import { CATEGORIAS_REPORTE, reporteSchema, ReporteFormData } from "@/lib/validaciones";
 import {
@@ -14,7 +13,10 @@ import {
   getUserMessage,
 } from "@/lib/apiClient";
 import { ReporteResponse } from "@/types/types";
+import { useModal } from "@/app/hooks/useModal";
 import estilos from "@/app/ui/reportes/reporte.module.css";
+import formulario from "@/app/ui/posteos/CrearPosteoModal.module.css";
+import perfil from "@/app/ui/perfil/perfil.module.css";
 
 interface ModalReportePublicacionProps {
   isOpen: boolean;
@@ -58,30 +60,10 @@ export default function ModalReportePublicacion({
     defaultValues: { categoria: undefined, descripcion: "" },
   });
 
-  // Sin scroll del fondo. Si ya lo bloquea `ImageModal` no se toca: al reportar se
-  // desmontan a la vez y restaurar "hidden" dejaba el perfil sin desplazamiento.
-  useEffect(() => {
-    if (!isOpen || document.body.style.overflow === "hidden") return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [isOpen]);
-
-  // Escape cierra el modal, salvo mientras se envía el reporte.
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !isSubmitting) {
-        onFinish(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, isSubmitting, onFinish]);
+  const cerrar = () => {
+    if (!isSubmitting) onFinish(false);
+  };
+  useModal({ abierto: isOpen, onClose: cerrar });
 
   // Autofocus en el primer radio al abrir (mejora la navegación por teclado).
   useEffect(() => {
@@ -128,51 +110,43 @@ export default function ModalReportePublicacion({
     }
   };
 
+  if (!isOpen) return null;
+
   return (
-    <>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
+        <div
+          className={`${perfil.lista_fondo} ${perfil.opciones_fondo}`}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) cerrar();
+          }}
+        >
+          <div
+            className={`${perfil.lista_modal} ${formulario.modal} shadow-lg`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="reporte-titulo"
-            className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-dark bg-opacity-75"
-            style={{ zIndex: 2000 }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => {
-              if (!isSubmitting) onFinish(false);
-            }}
           >
-            <motion.div
-              className="bg-white rounded-4 p-4 shadow-lg"
-              style={{ maxWidth: 500, width: "90%", maxHeight: "90vh", overflowY: "auto" }}
-              initial={{ scale: 0.9 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.9 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Header */}
-              <div className="d-flex justify-content-between align-items-center mb-3">
-                <h5 id="reporte-titulo" className="mb-0">
-                  <FiFlag size={20} className="me-2 text-danger" style={{ verticalAlign: "-2px" }} />
-                  Reportar publicación
-                </h5>
-                <button
-                  type="button"
-                  className="btn-close"
-                  onClick={() => onFinish(false)}
-                  disabled={isSubmitting}
-                  aria-label="Cerrar"
-                />
-              </div>
+            <div className={`${perfil.modal_encabezado} d-flex align-items-center justify-content-between ps-3 pe-1 py-1`}>
+              <h2 id="reporte-titulo" className={`${perfil.modal_titulo} d-flex align-items-center gap-2 mb-0`}>
+                <FiFlag size={18} className="text-danger" aria-hidden="true" />
+                Reportar publicación
+              </h2>
+              <button
+                type="button"
+                className={perfil.modal_cerrar}
+                onClick={cerrar}
+                disabled={isSubmitting}
+                aria-label="Cerrar"
+              >
+                <FiX size={20} aria-hidden="true" />
+              </button>
+            </div>
 
+            <div className={`${perfil.lista_cuerpo} p-3`}>
               <p className="text-muted small mb-3">
                 Tu reporte es anónimo. La publicación se ocultará para ti.
               </p>
 
-              <form onSubmit={handleSubmit(onSubmit)} noValidate>
+              <form id="form-reporte" onSubmit={handleSubmit(onSubmit)} noValidate>
                 {/* Categorías */}
                 <fieldset disabled={isSubmitting}>
                   <legend className="visually-hidden">Motivo del reporte</legend>
@@ -230,30 +204,29 @@ export default function ModalReportePublicacion({
                     {serverError}
                   </div>
                 )}
-
-                {/* Botones */}
-                <div className="d-flex justify-content-end gap-2">
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => onFinish(false)}
-                    disabled={isSubmitting}
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="submit"
-                    className="btn btn-danger"
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? "Enviando..." : "Enviar reporte"}
-                  </button>
-                </div>
               </form>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+            </div>
+
+            {/* Fuera del formulario para que quede fijo al desplazar el cuerpo */}
+            <div className={`${formulario.pie} d-flex justify-content-end gap-2 p-3`}>
+              <button
+                type="button"
+                className={`btn btn-outline-secondary ${perfil.boton_confirmar}`}
+                onClick={cerrar}
+                disabled={isSubmitting}
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                form="form-reporte"
+                className={`btn btn-danger ${perfil.boton_confirmar}`}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Enviando..." : "Enviar reporte"}
+              </button>
+            </div>
+          </div>
+        </div>
   );
 }

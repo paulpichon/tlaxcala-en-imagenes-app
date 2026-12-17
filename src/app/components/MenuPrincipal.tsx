@@ -53,17 +53,6 @@ export default function MenuPrincipal({ onPostCreated }: Props) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Bloquear el scroll con «Crear publicación» abierto. Al cerrar se restaura el valor
-  // previo, para no desbloquear el fondo de otro modal.
-  useEffect(() => {
-    if (!showCrearPost) return;
-    const overflowPrevio = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = overflowPrevio;
-    };
-  }, [showCrearPost]);
-
   return (
     <nav role="navigation">
       <ul className="nav justify-content-center menu_inferior_lateral">
