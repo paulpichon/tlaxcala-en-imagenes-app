@@ -10,7 +10,7 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## 2026-12-17 · Reporte «No es una imagen de Tlaxcala» y nota de moderación
 
-Parte de la app de un cambio en tres repositorios (backend `36e0d45` y `574050f`, panel y app). Spec: `SPECS/SPECS-FRONTEND-APP-NO-TLAXCALA-NOTA-RESOLUCION.md`. **Sin desplegar:** la app debe salir después del backend y su migración de prioridades, porque un backend anterior responde `422` a la categoría nueva.
+Parte de la app de un cambio en tres repositorios (backend `36e0d45` y `574050f`, panel y app). Spec: `SPECS/SPECS-FRONTEND-APP-NO-TLAXCALA-NOTA-RESOLUCION.md`. Desplegado a producción hasta `6561ee1` el 2026-12-17, después del backend y su migración de prioridades, y probado de punta a punta.
 
 ### Añadido
 

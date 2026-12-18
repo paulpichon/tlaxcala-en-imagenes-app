@@ -1,14 +1,17 @@
 ---
 title: "Categoría «No es una imagen de Tlaxcala» y nota de moderación en notificaciones"
 type: plan
-status: working
+status: completed
 created: "2026-12-12"
+completed: "2026-12-17"
 expires: "2027-03-12"
 related: "login-autenticacion/engineering/working/implementation-plans/2026-12-12-plan-backend-motivo-no-tlaxcala-y-nota-resolucion.md"
 branch: desarrollo
 ---
 
 # Plan app: categoría `no_es_tlaxcala` y nota de moderación
+
+> **Completado el 2026-12-17.** Implementado en `1f46f6e` (A, B, C), `592f2c6` (B7 del contrato API) y `6561ee1` (documentación); desplegado a producción después del backend y probado de punta a punta. Cambios respecto de este plan: la tercera forma del mensaje (con «Otro», la nota es el motivo) y `scroll-margin-top` en las anclas. Ver `SPECS/SPECS-FRONTEND-APP-NO-TLAXCALA-NOTA-RESOLUCION.md` y la entrada del 2026-12-17 en `CHANGELOG.md`.
 
 Parte de la app de un cambio en tres repos. El backend es la fuente de verdad del
 contrato (plan del backend en `related`); el panel tiene su propio plan en
