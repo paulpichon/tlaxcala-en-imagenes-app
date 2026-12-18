@@ -242,6 +242,18 @@ Plan: `reports/plans/2026-12-10-plan-feed-siguiendo.md`.
   - Estado vacío (`EstadoVacioSiguiendo`): el backend responde igual (`data: []`) si no sigue a nadie o si sus cuentas no tienen posteos. Se distingue con el `FollowContext` y, si no basta, con `totalSeguidos` del perfil propio (solo al aparecer el estado vacío). Muestra `SugerenciasSeguir`, pero «A quién seguir» no va a mitad de esta vista.
   - Al dejar de seguir a alguien desde esta vista, sus posteos se quedan hasta recargar o cambiar de pestaña.
 
+## Feed de `/inicio`: volver al mismo punto
+
+- **Caché en memoria** (`src/lib/cacheFeed.ts`): al volver de una publicación con «Atrás» o «Adelante», o al cambiar de pestaña, el feed recupera sus posteos y su scroll sin pedirlos otra vez.
+  - Es una variable del módulo en la pestaña del navegador: no va al servidor ni a `localStorage`/`sessionStorage` y se pierde al recargar. Hay una entrada por vista (`inicio:todos`, `inicio:siguiendo`).
+  - Topes: `MAX_POSTEOS_CACHE` (100) y `TTL_CACHE_FEED_MS` (10 min). Con más posteos o pasado ese tiempo, el feed empieza de cero.
+  - Solo se restaura tras `popstate` o `marcarCambioDePestana()`. Un enlace a `/inicio`, como el del menú o el `router.push` tras reportar, carga desde el principio.
+- **`useInfinitePosts(url, { claveCache })`:** solo para feeds que ocupan la página entera, porque usa el scroll de `window`. Guarda al desmontar en un `useLayoutEffect`, cuya limpieza corre antes de que Next lleve la página nueva arriba. Restaura con `behavior: "instant"`: Bootstrap pone `scroll-behavior: smooth` y si no, el feed se recorre desde arriba.
+- **Mantener la caché al día:** un cambio a un posteo fuera del feed llama a `actualizarPosteoEnFeeds` o `quitarPosteoDeFeeds`, que actualizan la caché y los feeds montados. Ya lo hacen `useLikes`, `useComentarios` (`totalComentarios`), `FavoritoContext` y `ModalOpcionesPublicacion` (eliminar, reportar, editar y activar comentarios). Una acción nueva sobre posteos debe hacerlo también.
+  - `borrarFeeds()` vacía la caché. Lo llama `useCrearPosteo` al publicar y `AuthContext` en un efecto sobre `user.uid` (cerrar sesión o cambiar de cuenta). Va en un efecto para correr después de la última vez que el feed se guarda.
+  - Los seguimientos no necesitan aviso: `FollowContext` ya manda sobre `isFollowing`.
+- Probado con `.claude/skills/verificar-pantalla/escenarios/inicio-cache.mjs`.
+
 ## Error Handling
 
 - **All API calls must go through `src/lib/apiClient.ts`** (`apiGet`, `apiPost`, `apiPut`, `apiPatch`, `apiDelete`). Raw `fetch` is only allowed inside `fetchWithAuth`.

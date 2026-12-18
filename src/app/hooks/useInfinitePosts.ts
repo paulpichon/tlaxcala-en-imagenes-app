@@ -1,14 +1,41 @@
 import { ApiResponsePaginado, Posteo } from "@/types/types";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { apiGet, getUserMessage } from "@/lib/apiClient";
+import {
+  guardarFeed,
+  leerFeed,
+  suscribirFeed,
+  vieneDeCambioDePestana,
+  vieneDeHistorialOPestana,
+  type EstadoFeedGuardado,
+} from "@/lib/cacheFeed";
 
-export function useInfinitePosts(initialUrl: string) {
-  const { fetchWithAuth } = useAuth();
-  const [posts, setPosts] = useState<Posteo[]>([]);
-  const [nextUrl, setNextUrl] = useState<string | null>(initialUrl);
+interface OpcionesInfinitePosts {
+  /**
+   * Clave de la caché en memoria (`src/lib/cacheFeed.ts`). Con ella, al volver
+   * con «Atrás» o al cambiar de pestaña se restauran los posteos y el scroll.
+   * Solo para feeds que ocupan la página entera (usa el scroll de `window`).
+   */
+  claveCache?: string;
+}
+
+export function useInfinitePosts(initialUrl: string, { claveCache }: OpcionesInfinitePosts = {}) {
+  const { fetchWithAuth, user } = useAuth();
+  const uid = user?.uid;
+
+  // Se decide una sola vez, al montar: se restaura solo al volver con el
+  // historial o al cambiar de pestaña (un enlace a /inicio empieza de cero).
+  const [restaurado] = useState<EstadoFeedGuardado | null>(() =>
+    claveCache && uid && vieneDeHistorialOPestana() ? leerFeed(claveCache, uid) : null
+  );
+
+  const [posts, setPosts] = useState<Posteo[]>(() => restaurado?.posts ?? []);
+  const [nextUrl, setNextUrl] = useState<string | null>(() =>
+    restaurado ? restaurado.nextUrl : initialUrl
+  );
   const [loading, setLoading] = useState(false);
-  const [finished, setFinished] = useState(false);
+  const [finished, setFinished] = useState(() => restaurado?.finished ?? false);
   const [error, setError] = useState<string | null>(null);
 
   const clearError = useCallback(() => setError(null), []);
@@ -88,6 +115,52 @@ export function useInfinitePosts(initialUrl: string) {
     },
     []
   );
+
+  // Cambios hechos fuera de este feed (like en el detalle, comentario, edición…)
+  useEffect(() => {
+    if (!claveCache) return;
+    return suscribirFeed((cambio, postId) => {
+      setPosts((prev) =>
+        prev.some((p) => p._id === postId)
+          ? prev.flatMap((p) => {
+              if (p._id !== postId) return [p];
+              const nuevo = cambio(p);
+              return nuevo ? [nuevo] : [];
+            })
+          : prev
+      );
+    });
+  }, [claveCache]);
+
+  // Valores al día para guardarlos al desmontar
+  const estadoRef = useRef({ posts, nextUrl, finished });
+  useEffect(() => {
+    estadoRef.current = { posts, nextUrl, finished };
+  }, [posts, nextUrl, finished]);
+  const scrollRef = useRef(0);
+
+  // Layout effect: su limpieza corre antes de que Next lleve la página nueva
+  // arriba, así que se guarda el scroll real y no un 0.
+  useLayoutEffect(() => {
+    if (!claveCache || !uid) return;
+
+    // `instant`: Bootstrap pone `scroll-behavior: smooth` y si no, se vería
+    // el feed recorrerse desde arriba durante casi un segundo.
+    if (restaurado) window.scrollTo({ top: restaurado.scrollY, behavior: "instant" });
+    else if (vieneDeCambioDePestana()) window.scrollTo({ top: 0, behavior: "instant" });
+
+    scrollRef.current = window.scrollY;
+    const alDesplazar = () => {
+      scrollRef.current = window.scrollY;
+    };
+    window.addEventListener("scroll", alDesplazar, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", alDesplazar);
+      guardarFeed(claveCache, { uid, ...estadoRef.current, scrollY: scrollRef.current });
+    };
+    // Solo al montar y desmontar: `restaurado` no cambia después del montaje
+  }, [claveCache, uid]);
 
   // Intersection Observer para scroll infinito
   useEffect(() => {

@@ -4,6 +4,7 @@ import { useCallback, useRef, useState, type KeyboardEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import PublicacionUsuario, { type VistaFeed } from "./PublicacionUsuario";
 import estilos from "@/app/ui/inicio/pestanas.module.css";
+import { marcarCambioDePestana } from "@/lib/cacheFeed";
 
 const PESTANAS: { vista: VistaFeed; etiqueta: string }[] = [
   { vista: "todos", etiqueta: "Todos" },
@@ -36,8 +37,10 @@ export default function FeedInicio() {
       const query = params.toString();
       // History API nativa: Next sincroniza `useSearchParams` sin pedir la página
       // al servidor. `replace`: el botón «Atrás» no recorre las pestañas.
+      // El scroll no se toca aquí: el feed guarda el de esta pestaña al desmontarse
+      // y la otra vuelve a donde se quedó (o arriba si no hay nada guardado).
+      marcarCambioDePestana();
       window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
-      window.scrollTo({ top: 0 });
     },
     [vista, searchParams]
   );

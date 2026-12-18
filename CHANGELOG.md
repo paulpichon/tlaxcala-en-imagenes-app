@@ -8,6 +8,18 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## 2026-12-17 · Feed «Siguiendo» y volver al mismo punto del feed (sin desplegar)
+
+Fase 2 del plan `reports/plans/2026-12-10-plan-feed-siguiendo.md`. Usa `GET /api/posteos?siguiendo=true` (backend `a683e78`, ya en producción). Probado en Chrome a 360, 390, 768 y 1280 px con la API simulada; falta probarlo en un iPhone.
+
+### Añadido
+
+- **Pestañas «Todos / Siguiendo» en `/inicio`** (`3ecc727`). «Siguiendo» muestra solo las publicaciones de las cuentas que sigues y se abre con `?vista=siguiendo`. «Todos» sigue siendo la vista por defecto.
+- **Estado vacío de «Siguiendo»** (`3ecc727`): distingue «Aún no sigues a nadie» de «Todavía no hay publicaciones» y muestra sugerencias de a quién seguir. Tras seguir a alguien desde ahí, «Ver sus publicaciones» recarga el feed.
+- **Volver al mismo punto del feed:** al regresar de una publicación con «Atrás», o al cambiar de pestaña, el feed aparece donde te quedaste, sin volver a cargarse. Se guarda en la memoria de la pestaña, hasta 100 publicaciones y 10 minutos. Los «Me gusta», comentarios, favoritos, ediciones y eliminaciones hechos mientras tanto se ven al volver.
+
+---
+
 ## 2026-12-17 · Reporte «No es una imagen de Tlaxcala» y nota de moderación
 
 Parte de la app de un cambio en tres repositorios (backend `36e0d45` y `574050f`, panel y app). Spec: `SPECS/SPECS-FRONTEND-APP-NO-TLAXCALA-NOTA-RESOLUCION.md`. Desplegado a producción hasta `6561ee1` el 2026-12-17, después del backend y su migración de prioridades, y probado de punta a punta.

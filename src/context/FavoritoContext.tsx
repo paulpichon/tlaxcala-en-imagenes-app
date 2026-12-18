@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useState, ReactNode } from "rea
 import { useAuth } from "@/context/AuthContext";
 import { apiPost, apiDelete, ApiErrorCode, getUserMessage, isApiErrorCode, isNotFound } from "@/lib/apiClient";
 import ToastGlobal from "@/app/components/ToastGlobal";
+import { actualizarPosteoEnFeeds } from "@/lib/cacheFeed";
 
 interface FavoritoContextType {
   favoritosMap: Record<string, boolean>;
@@ -60,6 +61,8 @@ export function FavoritoProvider({ children }: { children: ReactNode }) {
     }
 
     setFavoritosMap((prev) => ({ ...prev, [posteoId]: nuevo }));
+    // Este provider vive en cada layout: el feed de /inicio guardado no ve su mapa
+    actualizarPosteoEnFeeds(posteoId, { isFavorito: nuevo });
     return nuevo;
   };
 

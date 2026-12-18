@@ -22,6 +22,7 @@ import {
   ApiErrorCode,
 } from '@/lib/apiClient';
 import { darDeBajaPushDelDispositivo } from '@/lib/dispositivos';
+import { borrarFeeds } from '@/lib/cacheFeed';
 
 const AuthContext = createContext<IAuthContext | undefined>(undefined);
 
@@ -187,6 +188,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const cierreForzado = useRef(false);
 
   const clearError = useCallback(() => setError(null), []);
+
+  // El feed de /inicio guardado en memoria (`cacheFeed`) es de una cuenta: se
+  // borra al cerrar sesión o cambiar de cuenta. Va en un efecto porque corre
+  // después de que el feed se desmonte y se guarde por última vez.
+  const uidActual = user?.uid;
+  useEffect(() => {
+    borrarFeeds();
+  }, [uidActual]);
 
   const clearMotivoCierreSesion = useCallback(() => {
     setMotivoCierreSesion(null);

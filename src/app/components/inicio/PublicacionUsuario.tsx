@@ -44,6 +44,8 @@ export default function PublicacionUsuario({
     removePost,
   } = useInfinitePosts(
     `${process.env.NEXT_PUBLIC_API_URL}/api/posteos${esSiguiendo ? "?siguiendo=true" : ""}`,
+    // Al volver de una publicación o de la otra pestaña, mismo punto del scroll
+    { claveCache: `inicio:${vista}` },
   );
 
   const [toast, setToast] = useState<{ message: string; type?: "success" | "danger" | "creacion" } | null>(null);

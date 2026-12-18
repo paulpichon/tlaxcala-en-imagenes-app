@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { apiPost, getUserMessage } from "@/lib/apiClient";
+import { actualizarPosteoEnFeeds } from "@/lib/cacheFeed";
 
 type LikeState = {
   count: number;
@@ -28,11 +29,13 @@ export function useLikes(
       // comparar una cadena no contractual. Un 200 significa que el toggle se
       // aplicó, así que se invierte el estado local (ver `docs/api/likes.md`).
       await apiPost<unknown>(fetchWithAuth, `/api/likes/${postId}/like`);
-      setLikeState((prev) =>
-        prev.hasLiked
-          ? { count: Math.max(prev.count - 1, 0), hasLiked: false }
-          : { count: prev.count + 1, hasLiked: true }
-      );
+      // `loading` impide un segundo toque, así que `likeState` está al día
+      const siguiente = likeState.hasLiked
+        ? { count: Math.max(likeState.count - 1, 0), hasLiked: false }
+        : { count: likeState.count + 1, hasLiked: true };
+      setLikeState(siguiente);
+      // El feed de /inicio guardado debe verlo al volver (like en el detalle o el perfil)
+      actualizarPosteoEnFeeds(postId, { likesCount: siguiente.count, hasLiked: siguiente.hasLiked });
     } catch (err) {
       const msg = getUserMessage(err, 'like');
       console.error(msg, err);

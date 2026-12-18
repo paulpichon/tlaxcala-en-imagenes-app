@@ -10,6 +10,13 @@ import {
   isNotFound,
   getUserMessage,
 } from "@/lib/apiClient";
+import { actualizarPosteoEnFeeds } from "@/lib/cacheFeed";
+
+// Suma al contador del posteo en el feed de /inicio guardado
+const sumarComentariosEnFeeds = (postId: string, delta: number) =>
+  actualizarPosteoEnFeeds(postId, (p) => ({
+    totalComentarios: Math.max(0, (p.totalComentarios ?? p.comentariosCount ?? 0) + delta),
+  }));
 
 export function useComentarios(postId: string) {
   const { fetchWithAuth, user } = useAuth();
@@ -123,6 +130,7 @@ export function useComentarios(postId: string) {
           .filter((c) => c._id !== realId)
           .map((c) => (c._id === tempId ? { ...c, _id: realId, createdAt } : c))
       );
+      sumarComentariosEnFeeds(postId, 1);
 
       return true;
     } catch (err) {
@@ -140,6 +148,7 @@ export function useComentarios(postId: string) {
       await apiDelete(fetchWithAuth, `/api/comentarios/${commentId}`);
       setComentarios((prev) => prev.filter((c) => c._id !== commentId));
       setTotal((prev) => Math.max(0, prev - 1));
+      sumarComentariosEnFeeds(postId, -1);
       return true;
     } catch (err) {
       const msg = getUserMessage(err, 'eliminar_comentario');

@@ -16,6 +16,7 @@ import {
   ApiErrorCode,
 } from "@/lib/apiClient";
 import { invalidarCatalogos } from "@/lib/catalogos";
+import { borrarFeeds } from "@/lib/cacheFeed";
 import { sumarPosteoFundador } from "@/lib/fundadores";
 
 export function useCrearPosteo(
@@ -210,6 +211,9 @@ export function useCrearPosteo(
       // con /me (el backend es quien cuenta los posteos válidos).
       if (user?.fundador) updateUser({ fundador: sumarPosteoFundador(user.fundador) });
       void refrescarUsuario();
+
+      // El feed de /inicio guardado no tiene el posteo nuevo: se vuelve a cargar
+      borrarFeeds();
 
       resetForm();
       onSuccess?.();

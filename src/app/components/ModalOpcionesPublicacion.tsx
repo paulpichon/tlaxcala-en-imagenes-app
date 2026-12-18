@@ -15,6 +15,7 @@ import { apiDelete, apiPut, isNotFound, getUserMessage } from "@/lib/apiClient";
 import { FiLock, FiFlag, FiEyeOff, FiX } from "react-icons/fi";
 import Spinner from "./spinner";
 import ModalReportePublicacion from "./reportes/ModalReportePublicacion";
+import { actualizarPosteoEnFeeds, quitarPosteoDeFeeds } from "@/lib/cacheFeed";
 
 interface ModalOpcionesPublicacionProps extends PropsModalOpcionesPublicacion {
   onPostDeleted?: (postId: string) => void;
@@ -156,6 +157,8 @@ const ModalOpcionesPublicacion: React.FC<ModalOpcionesPublicacionProps> = ({
       setShowConfirmDelete(false);
       onClose?.();
       onPostDeleted?.(selectedImage._id);
+      // También del feed de /inicio guardado (se borre desde el detalle o el perfil)
+      quitarPosteoDeFeeds(selectedImage._id);
       // Usuario Fundador: el conteo baja antes del cierre. Se pide a /me en
       // lugar de restar localmente (un posteo oculto por moderación no contaba).
       void refrescarUsuario();
@@ -163,6 +166,7 @@ const ModalOpcionesPublicacion: React.FC<ModalOpcionesPublicacionProps> = ({
       const msg = getUserMessage(err, 'eliminar_posteo');
       console.error(msg, err);
       if (isNotFound(err)) {
+        quitarPosteoDeFeeds(selectedImage._id);
         setToast({ message: "La publicación ya no existe", type: "danger" });
       } else {
         setToast({ message: msg, type: "danger" });
@@ -190,6 +194,7 @@ const ModalOpcionesPublicacion: React.FC<ModalOpcionesPublicacionProps> = ({
         comentariosActivos: data.data.comentariosActivos,
       };
       onPostUpdated?.(posteoActualizado);
+      actualizarPosteoEnFeeds(selectedImage._id, { comentariosActivos: data.data.comentariosActivos });
       setToast({
         message: data.msg || "Comentarios actualizados",
         type: "success",
@@ -413,6 +418,10 @@ const ModalOpcionesPublicacion: React.FC<ModalOpcionesPublicacionProps> = ({
 
             if (updated && posteoActualizado) {
               onPostUpdated?.(posteoActualizado);
+              // Solo los campos editables: los contadores del feed guardado son
+              // tan nuevos como los de este posteo o más.
+              const { texto, ubicacion, visibilidad, fecha_actualizacion } = posteoActualizado;
+              actualizarPosteoEnFeeds(posteoActualizado._id, { texto, ubicacion, visibilidad, fecha_actualizacion });
               // Tras un guardado exitoso se cierra también el modal de opciones:
               // los cambios quedan visibles detrás y se evita reabrir "Editar"
               // con snapshots intermedias desactualizadas.
@@ -444,6 +453,7 @@ const ModalOpcionesPublicacion: React.FC<ModalOpcionesPublicacionProps> = ({
               // El toast de confirmación lo muestra el dueño de la lista
               // (feed / grid de perfil), que sobrevive al desmontaje del modal.
               onPostReported?.(selectedImage._id);
+              quitarPosteoDeFeeds(selectedImage._id);
               onClose();
             }
           }}

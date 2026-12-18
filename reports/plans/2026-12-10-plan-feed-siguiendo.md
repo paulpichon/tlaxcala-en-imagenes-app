@@ -34,5 +34,6 @@ Usa `GET /api/posteos?siguiendo=true` (backend `a683e78`, en producción desde e
 - [x] Dejar de seguir desde esta vista: los posteos se quedan hasta recargar o cambiar de pestaña, para que el feed no se mueva bajo el dedo.
 - [x] El bloque «A quién seguir» no va a mitad de esta vista.
 - [x] Probado en Chrome a 360, 390, 768 y 1280 px con la API simulada (`.claude/skills/verificar-pantalla/escenarios/inicio-siguiendo.mjs`).
-- [ ] Probar en un iPhone (barra fija y pestañas).
+- [x] Añadido después: cada pestaña y la vuelta desde una publicación conservan los posteos y el scroll (`src/lib/cacheFeed.ts`; 100 posteos y 10 min como máximo).
+- [ ] Probar en un iPhone: barra fija, pestañas y volver al mismo punto. En la PWA instalada, comprobar si hay gesto para volver desde el detalle.
 - [ ] Desplegar (el backend ya está en producción).
