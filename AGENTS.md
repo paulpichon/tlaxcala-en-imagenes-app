@@ -253,6 +253,7 @@ Plan: `reports/plans/2026-12-10-plan-feed-siguiendo.md`.
   - `borrarFeeds()` vacía la caché. Lo llama `useCrearPosteo` al publicar y `AuthContext` en un efecto sobre `user.uid` (cerrar sesión o cambiar de cuenta). Va en un efecto para correr después de la última vez que el feed se guarda.
   - Los seguimientos no necesitan aviso: `FollowContext` ya manda sobre `isFollowing`.
 - Probado con `.claude/skills/verificar-pantalla/escenarios/inicio-cache.mjs`.
+- **Verificado en iPhone** (2026-12-17, PWA instalada): pestañas, barra fija y vuelta al mismo punto. En la PWA no hay botón «Atrás», pero el gesto de deslizar desde el borde dispara `popstate` y restaura el feed, así que el detalle no necesita un botón «Volver».
 
 ## Error Handling
 

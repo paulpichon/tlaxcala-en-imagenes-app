@@ -1,7 +1,8 @@
 ---
 title: "Feed «Siguiendo» y descubrimiento de cuentas"
 type: plan
-status: working
+status: completed
+completed: "2026-12-17"
 created: "2026-12-10"
 expires: "2027-03-10"
 related: "login-autenticacion/engineering/working/implementation-plans/2026-12-10-plan-feed-siguiendo.md"
@@ -21,7 +22,7 @@ Espejo del plan del backend (fuente de verdad: análisis, datos y decisiones): `
 - [x] **«A quién seguir»** (`SugerenciasSeguir`) en `/inicio`, después del tercer posteo, en todos los tamaños. Usa `GET /api/followers/sugerencias`. Si falla o llega vacío, no se muestra.
 - [x] **`FollowContext`:** un fallo al seguir muestra un aviso (antes solo se registraba en consola), `onToggle` solo se llama si el cambio se guardó y el mapa se limpia al cambiar de cuenta sin recargar.
 - [x] Probado en Chrome a 360, 390, 768 y 1280 px con un backend local.
-- [ ] Probar en un iPhone.
+- [x] Probado en un iPhone con la PWA instalada el 2026-12-17, en la misma pantalla `/inicio` que la Fase 2.
 - [x] Desplegar **después** del backend (incluida en `main`).
 
 ## Fase 2 — Pestaña «Siguiendo» (implementada y desplegada el 2026-12-17)
@@ -35,5 +36,5 @@ Usa `GET /api/posteos?siguiendo=true` (backend `a683e78`, en producción desde e
 - [x] El bloque «A quién seguir» no va a mitad de esta vista.
 - [x] Probado en Chrome a 360, 390, 768 y 1280 px con la API simulada (`.claude/skills/verificar-pantalla/escenarios/inicio-siguiendo.mjs`).
 - [x] Añadido después: cada pestaña y la vuelta desde una publicación conservan los posteos y el scroll (`src/lib/cacheFeed.ts`; 100 posteos y 10 min como máximo).
-- [ ] Probar en un iPhone: barra fija, pestañas y volver al mismo punto. En la PWA instalada, comprobar si hay gesto para volver desde el detalle.
+- [x] Probado en un iPhone con la PWA instalada el 2026-12-17: barra fija, pestañas y volver al mismo punto. El gesto de deslizar desde el borde vuelve del detalle al feed, así que no hace falta un botón «Volver».
 - [x] Desplegada a producción el 2026-12-17 hasta `0808713`, después del backend.

@@ -10,7 +10,7 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## 2026-12-17 · Feed «Siguiendo» y volver al mismo punto del feed
 
-Fase 2 del plan `reports/plans/2026-12-10-plan-feed-siguiendo.md`. Usa `GET /api/posteos?siguiendo=true` (backend `a683e78`). Desplegado a producción hasta `0808713` el 2026-12-17, después del backend. Probado en Chrome a 360, 390, 768 y 1280 px con la API simulada; falta probarlo en un iPhone.
+Fase 2 del plan `reports/plans/2026-12-10-plan-feed-siguiendo.md`. Usa `GET /api/posteos?siguiendo=true` (backend `a683e78`). Desplegado a producción hasta `0808713` el 2026-12-17, después del backend. Probado en Chrome a 360, 390, 768 y 1280 px con la API simulada y en un iPhone con la PWA instalada, donde el gesto de deslizar desde el borde vuelve del detalle al feed.
 
 ### Añadido
 
@@ -117,7 +117,7 @@ Mejoras visuales, de uso y correcciones en el perfil, desplegadas a producción:
 
 ## 2026-12-10 · «Seguir» a la vista y «A quién seguir»
 
-Facilita descubrir cuentas, paso previo al feed «Siguiendo» (`ca3f604`). **Pendiente:** desplegar, siempre después del backend (`acaa7ae`), y probar en un iPhone. Plan: `reports/plans/2026-12-10-plan-feed-siguiendo.md`.
+Facilita descubrir cuentas, paso previo al feed «Siguiendo» (`ca3f604`). Desplegada después del backend (`acaa7ae`) y probada en un iPhone el 2026-12-17. Plan: `reports/plans/2026-12-10-plan-feed-siguiendo.md`.
 
 ### Añadido
 
