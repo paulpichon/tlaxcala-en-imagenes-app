@@ -24,12 +24,15 @@ Espejo del plan del backend (fuente de verdad: análisis, datos y decisiones): `
 - [ ] Probar en un iPhone.
 - [ ] Desplegar **después** del backend.
 
-## Fase 2 — Pestaña «Siguiendo» (pendiente)
+## Fase 2 — Pestaña «Siguiendo» (implementada el 2026-12-17; sin desplegar)
 
-Requiere `GET /api/posteos?siguiendo=true` en el backend.
+Usa `GET /api/posteos?siguiendo=true` (backend `a683e78`, en producción desde el 2026-12-17; contrato en la sección 5 del plan del backend).
 
-- [ ] Pestañas «Todos / Siguiendo» en `/inicio`, con `?vista=siguiendo` en la URL. «Todos» es la vista por defecto y sigue incluyendo a las cuentas seguidas.
-- [ ] `useInfinitePosts` solo toma la URL inicial: remontar el feed con una `key` distinta por vista.
-- [ ] Estado vacío: explicar que aún no sigue a nadie y mostrar `SugerenciasSeguir`. Si sigue a alguien pero no hay posteos, decirlo con otro texto.
-- [ ] Decidir qué pasa al dejar de seguir a alguien desde esta vista (propuesta: conservar sus posteos hasta recargar).
-- [ ] No mostrar el bloque «A quién seguir» a mitad de esta vista.
+- [x] Pestañas «Todos / Siguiendo» en `/inicio` (`FeedInicio`), con `?vista=siguiendo` en la URL. «Todos» es la vista por defecto y sigue incluyendo a las cuentas seguidas. El cambio usa `history.replaceState` (sin pedir la página al servidor y sin llenar el historial). La barra va fija bajo el `HeaderSuperior` y sigue el patrón de pestañas de WAI-ARIA, con navegación por flechas.
+- [x] `useInfinitePosts` solo toma la URL inicial: el feed se remonta con `key` por vista. La URL inicial lleva `?siguiendo=true` y después se sigue `pagination.next` tal cual.
+- [x] Estado vacío (`EstadoVacioSiguiendo`): el backend responde igual en los dos casos. Se distinguen con el `FollowContext` y, si no basta, con `totalSeguidos` de `GET /api/usuarios/:url` del perfil propio (solo al aparecer el estado vacío). Si esa consulta falla, se muestra un texto neutro. Siempre se muestra `SugerenciasSeguir` y, tras seguir a alguien desde ahí, «Ver sus publicaciones» recarga el feed.
+- [x] Dejar de seguir desde esta vista: los posteos se quedan hasta recargar o cambiar de pestaña, para que el feed no se mueva bajo el dedo.
+- [x] El bloque «A quién seguir» no va a mitad de esta vista.
+- [x] Probado en Chrome a 360, 390, 768 y 1280 px con la API simulada (`.claude/skills/verificar-pantalla/escenarios/inicio-siguiendo.mjs`).
+- [ ] Probar en un iPhone (barra fija y pestañas).
+- [ ] Desplegar (el backend ya está en producción).

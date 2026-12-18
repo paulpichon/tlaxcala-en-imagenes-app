@@ -236,6 +236,11 @@ Plan: `reports/plans/2026-12-10-plan-feed-siguiendo.md`.
 - **`SugerenciasSeguir`:** va en `/inicio` después del tercer posteo (o al final si hay menos), con `GET /api/followers/sugerencias`.
   - Es contenido secundario: si carga, falla o llega vacío, no muestra nada.
   - Se pide una sola vez al montar, para que las tarjetas no cambien de lugar al seguir a alguien.
+- **Pestaña «Siguiendo»** (`FeedInicio`, Fase 2; backend `a683e78`):
+  - `/inicio` tiene las pestañas «Todos / Siguiendo». «Siguiendo» se marca con `?vista=siguiendo`, que se cambia con `history.replaceState` (sin pedir la página al servidor). «Todos» es la vista por defecto y también incluye a las cuentas seguidas.
+  - La URL inicial lleva `GET /api/posteos?siguiendo=true`; después se sigue `pagination.next` tal cual, que ya conserva el filtro. `useInfinitePosts` solo toma la URL inicial: el feed se remonta con `key` por vista.
+  - Estado vacío (`EstadoVacioSiguiendo`): el backend responde igual (`data: []`) si no sigue a nadie o si sus cuentas no tienen posteos. Se distingue con el `FollowContext` y, si no basta, con `totalSeguidos` del perfil propio (solo al aparecer el estado vacío). Muestra `SugerenciasSeguir`, pero «A quién seguir» no va a mitad de esta vista.
+  - Al dejar de seguir a alguien desde esta vista, sus posteos se quedan hasta recargar o cambiar de pestaña.
 
 ## Error Handling
 

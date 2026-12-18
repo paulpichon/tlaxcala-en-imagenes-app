@@ -1,9 +1,11 @@
 import { Metadata } from "next";
+import { Suspense } from "react";
 
 // Componentes
 import MenuPrincipal from "../components/MenuPrincipal";
 import HeaderSuperior from "../components/HeaderSuperior";
-import PublicacionUsuario from "../components/inicio/PublicacionUsuario";
+import FeedInicio from "../components/inicio/FeedInicio";
+import Spinner from "../components/spinner";
 import NuevosUsuariosRegistrados from "../components/NuevosUsuariosRegistrados";
 import Publicidad from "../components/Publicidad";
 import FooterSugerencias from "../components/FooterSugerencias";
@@ -93,10 +95,17 @@ export default function Inicio() {
             <div className="contenedor_contenido_principal" role="main">
               {/* Usuario Fundador: destino de los avisos de arranque y recordatorio */}
               <ProgresoFundador mostrarSiEsFundador={false} className="px-3 pt-3" />
-              {/* El margen de las tarjetas va aquí: la columna central no tiene padding */}
-              <div className="px-2 px-md-3">
-                <PublicacionUsuario />
-              </div>
+              {/* Pestañas «Todos / Siguiendo» (`?vista=siguiendo`). `useSearchParams`
+                  necesita un Suspense para que la página se siga generando estática. */}
+              <Suspense
+                fallback={
+                  <div className="d-flex justify-content-center py-5">
+                    <Spinner />
+                  </div>
+                }
+              >
+                <FeedInicio />
+              </Suspense>
             </div>
           </div>
 

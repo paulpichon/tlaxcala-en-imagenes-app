@@ -6,6 +6,7 @@ import { FiInbox } from "react-icons/fi";
 import Spinner from "../spinner";
 import PosteoCard from "../PosteoCard";
 import SugerenciasSeguir from "./SugerenciasSeguir";
+import EstadoVacioSiguiendo from "./EstadoVacioSiguiendo";
 import ToastGlobal from "../ToastGlobal";
 import { Posteo } from "@/types/types";
 import { MENSAJE_REPORTE_EXITOSO } from "@/lib/validaciones";
@@ -13,7 +14,25 @@ import { MENSAJE_REPORTE_EXITOSO } from "@/lib/validaciones";
 // «A quién seguir» va después de este número de posteos (o al final si hay menos)
 const POSTEOS_ANTES_DE_SUGERENCIAS = 3;
 
-export default function PublicacionUsuario() {
+export type VistaFeed = "todos" | "siguiendo";
+
+/**
+ * Feed infinito de `/inicio`. Con `vista="siguiendo"` pide solo las cuentas
+ * seguidas (`?siguiendo=true`); después sigue `pagination.next` tal cual, que ya
+ * conserva el filtro. Quien lo usa lo remonta con una `key` al cambiar de vista.
+ *
+ * Al dejar de seguir a alguien desde «Siguiendo», sus posteos se quedan hasta
+ * recargar (decisión de la Fase 2): quitarlos movería el feed bajo el dedo.
+ */
+export default function PublicacionUsuario({
+  vista = "todos",
+  onRecargar,
+}: {
+  vista?: VistaFeed;
+  /** Remonta el feed (lo usa el estado vacío de «Siguiendo» tras seguir a alguien). */
+  onRecargar?: () => void;
+}) {
+  const esSiguiendo = vista === "siguiendo";
   const {
     posts,
     loading,
@@ -24,7 +43,7 @@ export default function PublicacionUsuario() {
     updatePost,
     removePost,
   } = useInfinitePosts(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/posteos`,
+    `${process.env.NEXT_PUBLIC_API_URL}/api/posteos${esSiguiendo ? "?siguiendo=true" : ""}`,
   );
 
   const [toast, setToast] = useState<{ message: string; type?: "success" | "danger" | "creacion" } | null>(null);
@@ -60,6 +79,11 @@ export default function PublicacionUsuario() {
     );
   }
 
+  // «Siguiendo» vacío: no sigue a nadie o sus cuentas no tienen posteos visibles
+  if (esSiguiendo && !loading && posts.length === 0 && finished) {
+    return <EstadoVacioSiguiendo onRecargar={onRecargar ?? (() => window.location.reload())} />;
+  }
+
   // No hay posts en toda la BD
   if (!loading && posts.length === 0 && finished) {
     return (
@@ -75,7 +99,10 @@ export default function PublicacionUsuario() {
     );
   }
 
-  const indiceSugerencias = Math.min(POSTEOS_ANTES_DE_SUGERENCIAS, posts.length) - 1;
+  // En «Siguiendo» no va «A quién seguir» a mitad del feed (solo en el estado vacío)
+  const indiceSugerencias = esSiguiendo
+    ? -1
+    : Math.min(POSTEOS_ANTES_DE_SUGERENCIAS, posts.length) - 1;
 
   return (
     <>
