@@ -37,7 +37,7 @@ Montaje: `models/server.js:135`. Modelo: `models/ReportePosteo.js` (índice úni
 | Ubicación | Campo | Tipo | Requerido | Validación exacta |
 |---|---|---|---|---|
 | params | `posteoId` | ObjectId | Sí | `isMongoId()`; `"El posteoId debe ser válido"` → 422 |
-| body | `categoria` | string | Sí | `notEmpty()` + `isIn([...])`. Valores: `contenido_inapropiado` (1), `contenido_ofensivo` (2), `acoso_bullying` (3), `suplantacion_identidad` (4), `informacion_falsa` (5), `spam` (6), `otro` (7). Mensaje: `"La categoria es obligatoria: [contenido_inapropiado, …, otro]"` |
+| body | `categoria` | string | Sí | `notEmpty()` + `isIn([...])`. Valores: `contenido_inapropiado` (1), `contenido_ofensivo` (2), `acoso_bullying` (3), `suplantacion_identidad` (4), `informacion_falsa` (5), `spam` (6), `no_es_tlaxcala` (7, «No es una imagen de Tlaxcala»), `otro` (8, siempre último). Mensaje: `"La categoria es obligatoria: [contenido_inapropiado, …, no_es_tlaxcala, otro]"` |
 | body | `descripcion` | string | Condicional | Opcional salvo `categoria: 'otro'`. `isString()`, `trim()`, `length <= 200` (UTF-16). Mensaje: `"La descripcion debe ser texto de maximo 200 caracteres"` |
 | body | `descripcion` (regla `otro`) | string | Sí si `otro` | `"La descripcion es obligatoria cuando la categoria es \"otro\""` (`routes/reportes.js:30-36`) |
 
@@ -72,7 +72,7 @@ No devuelve reportero ni autor (anonimato).
 | 401 | `UNAUTHORIZED` | Authentication Required | "No hay token en la petición" / "Token no válido" | `middlewares/validar-jwt-cookies-sesion.js:60,34` |
 | 401 / 403 / 500 | `SESSION_REVOKED` · `ACCOUNT_RESTRICTED` · `FORBIDDEN` · `INTERNAL_ERROR` | — | Errores comunes de la sesión (sesión cerrada o vencida, cuenta restringida o no activada, fallo de BD): ver [README § Errores comunes de la sesión de usuario](README.md#errores-comunes-de-la-sesión-de-usuario) | `middlewares/validar-jwt-cookies-sesion.js:38,46,48-49,67-68` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "El posteoId debe ser válido" | `routes/reportes.js:17` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | `La categoria es obligatoria: [contenido_inapropiado, contenido_ofensivo, acoso_bullying, suplantacion_identidad, informacion_falsa, spam, otro]` | `routes/reportes.js:19-21` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | `La categoria es obligatoria: [contenido_inapropiado, contenido_ofensivo, acoso_bullying, suplantacion_identidad, informacion_falsa, spam, no_es_tlaxcala, otro]` | `routes/reportes.js:21-23` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La descripcion debe ser texto de maximo 200 caracteres" | `routes/reportes.js:25-29` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | `La descripcion es obligatoria cuando la categoria es "otro"` | `routes/reportes.js:30-36` |
 | 404 | `NOT_FOUND` | Resource Not Found | `El posteo con ID: <id> …` (eliminado, inexistente u oculto para no-autores) | `helpers/validar-id-posteo.js:19,23,30` |

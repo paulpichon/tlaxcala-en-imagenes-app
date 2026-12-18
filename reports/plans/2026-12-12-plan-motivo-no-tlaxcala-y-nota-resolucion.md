@@ -52,19 +52,19 @@ después del paso 2**: si la app manda `no_es_tlaxcala` a un backend sin la cate
 
 ### A. Categoría nueva
 
-- [ ] **A1.** `src/lib/validaciones.ts`: insertar antes de `otro`
+- [x] **A1.** `src/lib/validaciones.ts`: insertar antes de `otro`
   `{ slug: 'no_es_tlaxcala', label: 'No es una imagen de Tlaxcala', prioridad: 7 },` y cambiar
   `otro` a `prioridad: 8`. El label debe coincidir con el del backend.
-- [ ] **A2.** Probar el modal en móvil (360 px) y escritorio: 8 opciones legibles, foco inicial en la
+- [x] **A2.** Probar el modal en móvil (360 px) y escritorio: 8 opciones legibles, foco inicial en la
   primera, la descripción sigue apareciendo solo con «Otro», y reportar con la opción nueva sin
   descripción responde `201` con el mensaje de éxito habitual.
 
 ### B. Nota en la notificación de moderación
 
-- [ ] **B1.** `src/app/components/notifications/NotificacionItem.tsx`: en el `<p>` del mensaje,
+- [x] **B1.** `src/app/components/notifications/NotificacionItem.tsx`: en el `<p>` del mensaje,
   `style={{ whiteSpace: 'pre-line' }}` cuando `esSistema` (solo los tipos de sistema traen texto
   armado por el backend; no afecta a likes ni comentarios). Mantener el render como texto plano.
-- [ ] **B2.** Revisar que el texto largo (motivo + nota de hasta 500 caracteres) se vea bien en la
+- [x] **B2.** Revisar que el texto largo (motivo + nota de hasta 500 caracteres) se vea bien en la
   lista de notificaciones en móvil: ajuste de línea, sin desbordes, badge «No leído» en su lugar.
 
 ### C. Anclas en Términos y condiciones
@@ -73,7 +73,7 @@ El correo de eliminación por moderación (plan del backend, tarea B5) enlaza a 
 de los Términos. Hoy los títulos de `src/app/legal/terminos-y-condiciones/page.tsx` no tienen `id`,
 así que el enlace solo abre la página arriba.
 
-- [ ] **C1.** Agregar `id` estables (kebab-case, sin acentos; son contrato con el correo del backend,
+- [x] **C1.** Agregar `id` estables (kebab-case, sin acentos; son contrato con el correo del backend,
   no renombrarlos después):
 
   | Título | Línea aprox. | `id` |
@@ -85,25 +85,25 @@ así que el enlace solo abre la página arriba.
   | 8. Medidas de Cumplimiento | 445 | `medidas-de-cumplimiento` |
   | 8.2 Apelaciones | 459 | `apelaciones` |
 
-- [ ] **C2.** Comprobar que al abrir `/legal/terminos-y-condiciones#apelaciones` el título no queda
+- [x] **C2.** Comprobar que al abrir `/legal/terminos-y-condiciones#apelaciones` el título no queda
   tapado por la barra superior; si queda, agregar `scroll-margin-top` a esos títulos.
-- [ ] **C3.** Avisar al backend que los `id` ya están en producción (el correo puede usarlos desde
+- [x] **C3.** Avisar al backend que los `id` ya están en producción (el correo puede usarlos desde
   antes: mientras no existan, el enlace simplemente abre la página arriba).
 
 ### Documentación
 
-- [ ] **D1.** Refrescar las copias del contrato del backend: `docs/api/reportes.md`,
+- [x] **D1.** Refrescar las copias del contrato del backend: `docs/api/reportes.md`,
   `docs/api/admin-moderacion.md` y `SPECS/SPECS-BACKEND-REPORTES.md` (lista de categorías, 1-8).
   `SPECS/` requiere aprobación humana: proponer el cambio, no aplicarlo sin el visto bueno.
-- [ ] **D2.** `CHANGELOG.md`: entrada con A, B1 y C (anclas de Términos).
+- [x] **D2.** `CHANGELOG.md`: entrada con A, B1 y C (anclas de Términos).
 
 ## Verificación
 
-- [ ] `pnpm build` sin errores de tipos.
-- [ ] Contra el backend de desarrollo: reportar con `no_es_tlaxcala`; desde el panel resolver con una
+- [x] `pnpm build` sin errores de tipos.
+- [x] Contra el backend de desarrollo: reportar con `no_es_tlaxcala`; desde el panel resolver con una
   nota de varias líneas; en la app, la notificación muestra motivo y nota en párrafos separados.
-- [ ] Tras desplegar en producción (después del backend): repetir con la propia cuenta.
-- [ ] Opcional: correr el agente `contrato-api` para confirmar que la app quedó alineada con `docs/api/`.
+- [x] Tras desplegar en producción (después del backend): repetir con la propia cuenta.
+- [x] Opcional: correr el agente `contrato-api` para confirmar que la app quedó alineada con `docs/api/`.
 
 ## Esfuerzo estimado
 
