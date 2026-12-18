@@ -8,6 +8,30 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## 2026-12-17 · Reporte «No es una imagen de Tlaxcala» y nota de moderación
+
+Parte de la app de un cambio en tres repositorios (backend `36e0d45` y `574050f`, panel y app). Spec: `SPECS/SPECS-FRONTEND-APP-NO-TLAXCALA-NOTA-RESOLUCION.md`. **Sin desplegar:** la app debe salir después del backend y su migración de prioridades, porque un backend anterior responde `422` a la categoría nueva.
+
+### Añadido
+
+- **Motivo de reporte «No es una imagen de Tlaxcala»** (`no_es_tlaxcala`, prioridad 7), sin descripción obligatoria. «Otro» sigue al final y pasa a prioridad 8 (`1f46f6e`).
+- **Anclas en los Términos y condiciones** que enlaza el correo de eliminación por moderación: `contenido-del-usuario`, `apelaciones`, `enfoque-de-contenido`, `conducta-del-usuario`, `monitoreo-y-moderacion` y `medidas-de-cumplimiento`. Son contrato con el backend: no renombrarlas (`1f46f6e`).
+
+### Cambiado
+
+- **Aviso de publicación eliminada por moderación:** la nota que escribe el equipo de moderación se muestra en un párrafo aparte. En «Otro», la nota es el motivo y ya no aparece la etiqueta «Otro» (`1f46f6e`).
+
+### Corregido
+
+- **Notificaciones:** marcar como leída una notificación que ya se había eliminado en otro dispositivo mostraba un error. Ahora simplemente desaparece de la lista (`592f2c6`).
+
+### Documentación
+
+- `docs/api/reportes.md`, `docs/api/admin-moderacion.md` y `SPECS/SPECS-BACKEND-REPORTES.md`: 8 categorías, `nota` al resolver y formas del mensaje al autor. Se tomaron del código del backend, porque sus documentos aún no lo recogen.
+- Contrato API del 2026-12-17 con nota de corrección: A3 era un falso positivo y B7 quedó corregido.
+
+---
+
 ## 2026-12-16 · Interfaz unificada en toda la app
 
 Inicio, publicaciones, comentarios, notificaciones, favoritos y configuración siguen ahora el mismo estándar visual y se adaptan mejor al móvil. Desplegado a producción hasta `d6b1b82` y probado en un iPhone. Plan: `reports/plans/2026-12-16-plan-mejoras-interfaz-tlaxapp.md`.

@@ -15,7 +15,7 @@ Especificación de la **Fase 1** de la función "Reportar una publicación". Con
 |---|---|
 | Endpoint | `POST /api/reportes/:posteoId` |
 | Autenticación | Requerida (`verificarTokenSesion`) |
-| Motivos (categorías) | 7 predefinidos + texto opcional (obligatorio en "otro") |
+| Motivos (categorías) | 8 predefinidos + texto opcional (obligatorio en "otro") |
 | Efecto inmediato | El posteo se oculta del feed, del perfil y de la lista de favoritos **solo para el reportante** |
 | Ocultamiento | **Permanente** — no se revierte aunque moderación descarte el reporte |
 | Autor del posteo | No recibe notificación del reporte ni conoce al reportante |
@@ -38,7 +38,8 @@ Las categorías tienen una **prioridad fija** (1 = más grave) que se guarda den
 | 4 | `suplantacion_identidad` | Suplantación de identidad | 4 |
 | 5 | `informacion_falsa` | Información falsa | 5 |
 | 6 | `spam` | Spam o publicidad no autorizada | 6 |
-| 7 | `otro` | Otro | 7 |
+| 7 | `no_es_tlaxcala` | No es una imagen de Tlaxcala | 7 |
+| 8 | `otro` | Otro | 8 |
 
 > **Nota de priorización dinámica (Fase 2):** la prioridad actual es **fija por categoría**. La calificación dinámica (volumen de reportes del mismo posteo, antigüedad, recurrencia del autor, impacto, recategorización manual) se implementará en la Fase 2, junto con el panel de moderación. El modelo y sus índices (`estatus + prioridad + createdAt`, `posteoId + estatus`) quedan preparados para eso sin migración.
 
@@ -52,7 +53,7 @@ Las categorías tienen una **prioridad fija** (1 = más grave) que se guarda den
 
 | Campo | Tipo | Obligatorio | Reglas |
 |---|---|---|---|
-| `categoria` | String | Sí | Una de las 7 slugs de la tabla |
+| `categoria` | String | Sí | Una de las 8 slugs de la tabla |
 | `descripcion` | String | Condicional | Debe ser **texto** (max 200 caracteres en unidades de código UTF-16, igual que el `maxlength` del modelo); **obligatoria si `categoria === 'otro'`** (`422` si falta o queda vacía tras `trim`). Valores `null`/`''`/ausentes con otra categoría se normalizan a `null` en la BD. |
 
 **Respuestas:**
@@ -90,7 +91,7 @@ El solo hecho de **existir** un `ReportePosteo` (activo, `isDeleted: false`) del
 
 - **No** se genera notificación (in-app ni correo) al autor al momento de reportar.
 - El reportante **no** es expuesto en ninguna respuesta de la Fase 1.
-- Fase 2: si la moderación **elimina** el posteo, el autor verá un mensaje genérico — "Tu publicación fue eliminada por infringir las normas: [categoría]" — sin mención del reporte ni del reportante.
+- Fase 2: si la moderación **elimina** el posteo, el autor verá un mensaje genérico — "Tu publicación fue eliminada por infringir las normas: [categoría]" — sin mención del reporte ni del reportante. Desde el 2026-12-17 el moderador puede agregar una nota (obligatoria en `otro`, donde sustituye a la etiqueta). Formato del `mensaje`: `docs/api/admin-moderacion.md`, «resolver».
 
 ---
 
@@ -101,8 +102,8 @@ El solo hecho de **existir** un `ReportePosteo` (activo, `isDeleted: false`) del
 | `reporteroId` | ObjectId ref `Usuario` | Quién reporta |
 | `posteoId` | ObjectId ref `Posteo` | Posteo reportado |
 | `autorId` | ObjectId ref `Usuario` | Autor del posteo (denormalizado) |
-| `categoria` | String enum 7 slugs | Motivo |
-| `prioridad` | Number enum 1-7 | Derivada de la categoría |
+| `categoria` | String enum 8 slugs | Motivo |
+| `prioridad` | Number enum 1-8 | Derivada de la categoría |
 | `descripcion` | String (max 200, trim) | `null` salvo "otro" |
 | `estatus` | String enum `pendiente/resuelto/descartado` | default `pendiente` (Fase 2) |
 | `resueltoPor` / `resueltoAt` | ObjectId / Date | `null` (Fase 2) |
@@ -134,7 +135,7 @@ El solo hecho de **existir** un `ReportePosteo` (activo, `isDeleted: false`) del
 ### 8.1 Flujo del formulario de reporte
 
 1. Botón "Reportar" en el posteo (feed, perfil, detalle o favoritos). En los posteos **propios** el botón debe ocultarse o deshabilitarse: el backend responde `409` "No puedes reportar tu propia publicación".
-2. Modal/formulario con las **7 categorías** (usar los `slug` como valor y los `label` como texto visible). Si la categoría es `otro`, mostrar un `textarea` **obligatorio** (máx. 200 caracteres); en las demás, opcional.
+2. Modal/formulario con las **8 categorías** (usar los `slug` como valor y los `label` como texto visible). Si la categoría es `otro`, mostrar un `textarea` **obligatorio** (máx. 200 caracteres); en las demás, opcional.
 3. Enviar `POST /api/reportes/:posteoId` con `{ categoria, descripcion? }`.
 
 ### 8.2 Tras un `201` exitoso

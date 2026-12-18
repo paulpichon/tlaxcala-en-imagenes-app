@@ -168,8 +168,9 @@ Sin `msg`.
 | Ubicación | Campo | Tipo | Requerido | Validación exacta |
 |---|---|---|---|---|
 | params | `id` | ObjectId | Sí | `isMongoId()`; `"El ID del reporte no es valido"` → 422 |
+| body | `nota` | string \| null | Solo si el reporte es `otro` | Texto de 10 a 500 caracteres (`NOTA_RESOLUCION_MIN`/`MAX` en `models/ReportePosteo.js:12-13`), con `trim`; vacía equivale a sin nota. Un reporte `otro` sin nota → 422 `La nota es obligatoria al resolver un reporte de categoria "otro"` (`field: 'nota'`) |
 
-Sin body.
+Body opcional: `{ "nota": "…" }` (backend `574050f`). La nota la escribe el moderador y la recibe el **autor** en el correo y en la notificación in-app. Nunca es la `descripcion` del reportante.
 
 ### Ejemplo de request
 ```http
@@ -203,6 +204,10 @@ Origin: https://admin.tlaxapp.example
 - **Los efectos externos ocurren después de la respuesta** (`responder` en `:414`; `trasResponder` en `:416`): un fallo de SMTP o de push no cambia el `200`, no revierte la moderación y no llega al `catch` del controlador.
 - Aviso al reportante (`notificarResultadoReporte`, `:343-356`): `Notificacion.tipo: 'reporte_resuelto'`, `mensaje: "Gracias por tu reporte. Revisamos la publicación y tomamos medidas."`, push genérico con `tag: 'reporte'`, **sin correo**, **sin `referencia`**, sin categoría ni datos del autor ni de otros reporteros. **No es silenciable** (el tipo no tiene clave de preferencia).
 - Tras el 200, refresca la cola: el reporte ya no aparece.
+- **`mensaje` de `posteo_eliminado_moderacion`** (`helpers/aviso-eliminacion-moderacion.js`). El push no cambia: sigue siendo genérico. El texto puede traer `\n\n`; la app lo muestra completo con `white-space: pre-line` y no lo parsea.
+  - Sin nota: `Tu publicacion fue eliminada por infringir nuestras normas de contenido: <etiqueta>`
+  - Con nota: `…: <etiqueta>.\n\nDetalle del equipo de moderación: <nota>`
+  - Categoría `otro` (siempre con nota): `Tu publicacion fue eliminada por infringir nuestras normas de contenido.\n\nMotivo, según el equipo de moderación: <nota>`. La etiqueta «Otro» no aparece.
 
 ---
 
@@ -290,7 +295,7 @@ Cookie: adminAccessToken=…
 {
   "success": true,
   "msg": "Reporte recategorizado",
-  "data": { "categoria": "otro", "prioridad": 7, "descripcion": "Contenido con datos personales de terceros" }
+  "data": { "categoria": "otro", "prioridad": 8, "descripcion": "Contenido con datos personales de terceros" }
 }
 ```
 Si no se envió `descripcion`, `data` solo trae `categoria` y `prioridad`.

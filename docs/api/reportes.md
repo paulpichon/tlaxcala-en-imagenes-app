@@ -12,7 +12,7 @@ Montaje: `models/server.js:135`. Modelo: `models/ReportePosteo.js` (índice úni
 
 ## [POST] /api/reportes/:posteoId
 
-**Descripción:** Registra un reporte del usuario autenticado sobre un posteo ajeno. Guarda la categoría, su prioridad (1–7) denormalizada y una descripción opcional (obligatoria en `otro`). El posteo deja de aparecer en el feed del reportero.
+**Descripción:** Registra un reporte del usuario autenticado sobre un posteo ajeno. Guarda la categoría, su prioridad (1–8) denormalizada y una descripción opcional (obligatoria en `otro`). El posteo deja de aparecer en el feed del reportero.
 **Archivo de ruta:** `routes/reportes.js:13`
 **Controlador:** `controllers/reportes.js` — `reportarPosteo` (línea 12)
 
