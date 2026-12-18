@@ -8,9 +8,9 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
-## 2026-12-17 · Feed «Siguiendo» y volver al mismo punto del feed (sin desplegar)
+## 2026-12-17 · Feed «Siguiendo» y volver al mismo punto del feed
 
-Fase 2 del plan `reports/plans/2026-12-10-plan-feed-siguiendo.md`. Usa `GET /api/posteos?siguiendo=true` (backend `a683e78`, ya en producción). Probado en Chrome a 360, 390, 768 y 1280 px con la API simulada; falta probarlo en un iPhone.
+Fase 2 del plan `reports/plans/2026-12-10-plan-feed-siguiendo.md`. Usa `GET /api/posteos?siguiendo=true` (backend `a683e78`). Desplegado a producción hasta `0808713` el 2026-12-17, después del backend. Probado en Chrome a 360, 390, 768 y 1280 px con la API simulada; falta probarlo en un iPhone.
 
 ### Añadido
 

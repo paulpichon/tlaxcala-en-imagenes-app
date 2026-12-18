@@ -14,7 +14,7 @@ Espejo del plan del backend (fuente de verdad: análisis, datos y decisiones): `
 
 **Resumen:** no hay forma de ver juntos los posteos de las cuentas que uno sigue. Como solo el 24 % de las cuentas activas sigue a alguien, primero se facilita seguir (Fase 1) y después se agrega el feed filtrado (Fase 2).
 
-## Fase 1 — Descubrir a quién seguir (implementada el 2026-12-10, `ca3f604`; sin desplegar)
+## Fase 1 — Descubrir a quién seguir (implementada el 2026-12-10, `ca3f604`; desplegada)
 
 - [x] **«Seguir» en cada tarjeta** (`PosteoCard`, feed y detalle). Aparece si no se seguía al autor al cargar o si se dejó de seguir en esta sesión; al tocarlo pasa a «Siguiendo». No sale en posteos propios ni sin sesión. El menú de opciones conserva su botón.
 - [x] **Variante `compacto` de `FollowButton`** (píldora con área táctil de 44 px).
@@ -22,9 +22,9 @@ Espejo del plan del backend (fuente de verdad: análisis, datos y decisiones): `
 - [x] **`FollowContext`:** un fallo al seguir muestra un aviso (antes solo se registraba en consola), `onToggle` solo se llama si el cambio se guardó y el mapa se limpia al cambiar de cuenta sin recargar.
 - [x] Probado en Chrome a 360, 390, 768 y 1280 px con un backend local.
 - [ ] Probar en un iPhone.
-- [ ] Desplegar **después** del backend.
+- [x] Desplegar **después** del backend (incluida en `main`).
 
-## Fase 2 — Pestaña «Siguiendo» (implementada el 2026-12-17; sin desplegar)
+## Fase 2 — Pestaña «Siguiendo» (implementada y desplegada el 2026-12-17)
 
 Usa `GET /api/posteos?siguiendo=true` (backend `a683e78`, en producción desde el 2026-12-17; contrato en la sección 5 del plan del backend).
 
@@ -36,4 +36,4 @@ Usa `GET /api/posteos?siguiendo=true` (backend `a683e78`, en producción desde e
 - [x] Probado en Chrome a 360, 390, 768 y 1280 px con la API simulada (`.claude/skills/verificar-pantalla/escenarios/inicio-siguiendo.mjs`).
 - [x] Añadido después: cada pestaña y la vuelta desde una publicación conservan los posteos y el scroll (`src/lib/cacheFeed.ts`; 100 posteos y 10 min como máximo).
 - [ ] Probar en un iPhone: barra fija, pestañas y volver al mismo punto. En la PWA instalada, comprobar si hay gesto para volver desde el detalle.
-- [ ] Desplegar (el backend ya está en producción).
+- [x] Desplegada a producción el 2026-12-17 hasta `0808713`, después del backend.
