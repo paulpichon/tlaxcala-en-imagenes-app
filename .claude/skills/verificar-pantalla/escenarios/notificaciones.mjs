@@ -110,6 +110,21 @@ export default {
         await p.revisar("vacia");
       },
     },
+    // Marcar como leída una que ya no existe (404): se quita sin mostrar error
+    leidaInexistente: {
+      anchos: [360],
+      api: { "PATCH /api/notificaciones/marcar-notificacion-leida/:id": { estado: 404, error: { code: "NOT_FOUND", status: 404 } } },
+      async pasos(p) {
+        await p.evaluar(() =>
+          [...document.querySelectorAll(".list-group-item")].find((x) => x.innerText.includes("fue eliminada por incumplir")).querySelector("button, [role=button]")?.click()
+          ?? [...document.querySelectorAll(".list-group-item")].find((x) => x.innerText.includes("fue eliminada por incumplir")).click());
+        await p.espera(600);
+        p.comprobar((await tarjetas(p)) === 6, "la notificación inexistente sigue en la lista");
+        p.comprobar(!(await p.hayTexto("fue eliminada por incumplir")), "sigue visible la notificación inexistente");
+        p.comprobar(!(await p.evaluar(() => Boolean(document.querySelector(".alert-danger, [role=alert]")))), "muestra un error por un 404");
+        await p.revisar("tras-404");
+      },
+    },
     filtros: {
       anchos: [360, 1280],
       async pasos(p) {

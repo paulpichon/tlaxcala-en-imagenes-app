@@ -103,12 +103,20 @@ export function useNotifications() {
 
         setTotalNoLeidas((prev: number) => Math.max(prev - 1, 0));
       } catch (err) {
+        // Un 404 significa que la notificación ya no existe (eliminada en otra
+        // pestaña, otro dispositivo o por la limpieza): igual que al eliminar,
+        // no es un error. Se quita de la lista y se resincroniza el contador.
+        if (isNotFound(err)) {
+          setNotificaciones((prev) => prev.filter((n) => n._id !== id));
+          await refrescarNotificaciones();
+          return;
+        }
         const msg = getUserMessage(err, 'cargar_notificaciones');
         console.error(msg, err);
         setError(msg);
       }
     },
-    [fetchWithAuth, notificaciones, setTotalNoLeidas]
+    [fetchWithAuth, notificaciones, setTotalNoLeidas, refrescarNotificaciones]
   );
 
   // 🔴 Eliminar notificación. Es un soft delete: un 404 significa que ya estaba
