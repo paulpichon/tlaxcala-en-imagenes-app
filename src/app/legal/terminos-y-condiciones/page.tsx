@@ -255,7 +255,7 @@ export default function TerminosCondicionesServicio() {
                   <li>Reportar contenido inapropiado para cuidar la comunidad</li>
                 </ul>
 
-                <h3>2.1 Enfoque de contenido</h3>
+                <h3 id="enfoque-de-contenido">2.1 Enfoque de contenido</h3>
                 <p>
                   <strong>Enfoque de contenido.</strong> TlaxApp está pensada para compartir fotografías,
                   experiencias, lugares y contenido local de Tlaxcala. Actualmente no está orientada
@@ -294,7 +294,7 @@ export default function TerminosCondicionesServicio() {
                 </p>
 
                 {/* Sección 4: Conducta del Usuario */}
-                <h2>4. Conducta del Usuario</h2>
+                <h2 id="conducta-del-usuario">4. Conducta del Usuario</h2>
 
                 <h3>4.1 Uso Aceptable</h3>
                 <p>
@@ -357,7 +357,7 @@ export default function TerminosCondicionesServicio() {
                 </ul>
 
                 {/* Sección 5: Contenido del Usuario */}
-                <h2>5. Contenido del Usuario</h2>
+                <h2 id="contenido-del-usuario">5. Contenido del Usuario</h2>
 
                 <h3>5.1 Propiedad del Contenido</h3>
                 <p>
@@ -395,7 +395,7 @@ export default function TerminosCondicionesServicio() {
                   <li>Cumplir con las leyes de derechos de imagen aplicables</li>
                 </ul>
 
-                <h3>5.4 Monitoreo y Moderación</h3>
+                <h3 id="monitoreo-y-moderacion">5.4 Monitoreo y Moderación</h3>
                 <p>
                   No tenemos la obligación de monitorear el contenido publicado por los usuarios, pero 
                   nos reservamos el derecho de:
@@ -442,7 +442,7 @@ export default function TerminosCondicionesServicio() {
                 </p>
 
                 {/* Sección 8: Medidas de Cumplimiento */}
-                <h2>8. Medidas de Cumplimiento</h2>
+                <h2 id="medidas-de-cumplimiento">8. Medidas de Cumplimiento</h2>
 
                 <h3>8.1 Violaciones</h3>
                 <p>Si violas estas Condiciones, podemos tomar una o más de las siguientes acciones:</p>
@@ -456,7 +456,7 @@ export default function TerminosCondicionesServicio() {
                   <li>Reportar actividades ilegales a las autoridades competentes</li>
                 </ul>
 
-                <h3>8.2 Apelaciones</h3>
+                <h3 id="apelaciones">8.2 Apelaciones</h3>
                 <p>
                   Si consideras que una acción tomada contra tu cuenta fue injusta, puedes apelar 
                   contactando a nuestro equipo de soporte con:

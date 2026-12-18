@@ -54,6 +54,12 @@
   margin-bottom: 0.5rem;
 }
 
+/* Secciones con ancla (p. ej. #apelaciones, enlazada desde el correo de
+   moderación): un respiro arriba para que el título no quede pegado al borde. */
+.contenido [id] {
+  scroll-margin-top: 1rem;
+}
+
 /* Listas */
 .contenido ul {
   padding-left: 1.2rem;

@@ -119,7 +119,13 @@ export default function NotificacionItem({ notif, onClick, onEliminar }: Props) 
         )}
 
         <span className="flex-grow-1" style={{ minWidth: 0 }}>
-          <span className={`d-block text-break mb-1 ${notif.notificacion_leida ? "" : "fw-semibold"}`}>
+          {/* Los avisos de sistema pueden traer saltos de línea (p. ej. la nota del
+              equipo de moderación en `posteo_eliminado_moderacion`): `pre-line` los
+              respeta. Sigue siendo texto plano de React, nunca HTML. */}
+          <span
+            className={`d-block text-break mb-1 ${notif.notificacion_leida ? "" : "fw-semibold"}`}
+            style={esSistema ? { whiteSpace: "pre-line" } : undefined}
+          >
             {esSistema ? (
               notif.mensaje
             ) : (

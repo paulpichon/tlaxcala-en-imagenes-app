@@ -246,7 +246,8 @@ export const CATEGORIAS_REPORTE = [
   { slug: 'suplantacion_identidad', label: 'Suplantación de identidad', prioridad: 4 },
   { slug: 'informacion_falsa', label: 'Información falsa', prioridad: 5 },
   { slug: 'spam', label: 'Spam o publicidad no autorizada', prioridad: 6 },
-  { slug: 'otro', label: 'Otro', prioridad: 7 },
+  { slug: 'no_es_tlaxcala', label: 'No es una imagen de Tlaxcala', prioridad: 7 },
+  { slug: 'otro', label: 'Otro', prioridad: 8 },
 ] as const;
 
 export type CategoriaReporteSlug = (typeof CATEGORIAS_REPORTE)[number]['slug'];
