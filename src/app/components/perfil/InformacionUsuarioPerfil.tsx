@@ -15,6 +15,8 @@ import { FiCamera, FiEdit2, FiMapPin } from "react-icons/fi";
 import FollowingModal from "./FollowingModal";
 import ProgresoFundador from "../fundadores/ProgresoFundador";
 import InsigniaFundadorUsuario from "../fundadores/InsigniaFundadorUsuario";
+import BotonBeneficiosFundador from "../fundadores/BotonBeneficiosFundador";
+import { tieneInsigniaFundador } from "@/lib/fundadores";
 
 interface Props {
   usuario: UsuarioPerfil;
@@ -134,9 +136,13 @@ export default function InformacionUsuarioPerfil({ usuario, totalPosteos, onPost
               </div>
 
               {isOwnProfile ? (
-                <Link href="/configuracion/editar-perfil" className={perfil.btn_accion_perfil}>
-                  <FiEdit2 size={14} aria-hidden="true" /> Editar perfil
-                </Link>
+                <div className="d-flex gap-2">
+                  <Link href="/configuracion/editar-perfil" className={perfil.btn_accion_perfil}>
+                    <FiEdit2 size={14} aria-hidden="true" /> Editar perfil
+                  </Link>
+                  {/* Fase 8: solo en el perfil propio y con la insignia */}
+                  {tieneInsigniaFundador(usuario.insignias) && <BotonBeneficiosFundador />}
+                </div>
               ) : (
                 <FollowButton
                   userId={usuario._id}

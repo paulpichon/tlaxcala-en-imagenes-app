@@ -26,6 +26,10 @@ export const ApiErrorCode = {
   FORBIDDEN: 'FORBIDDEN',
   // 403 por cuenta restringida (estatus 2 o 3). Se decide por code, no por detail.
   ACCOUNT_RESTRICTED: 'ACCOUNT_RESTRICTED',
+  // 403 de una función en prueba solo para Usuarios Fundadores (trae
+  // `insignia: "fundador"`). No es de sesión: nunca dispara renovarSesion()
+  // ni cierra la sesión. Ver `esInsigniaRequerida` y `SoloFundadores`.
+  INSIGNIA_REQUIRED: 'INSIGNIA_REQUIRED',
   NOT_FOUND: 'NOT_FOUND',
   CONFLICT: 'CONFLICT',
   VALIDATION_FAILED: 'VALIDATION_FAILED',
@@ -146,6 +150,15 @@ export function isTokenExpired(err: unknown): boolean {
 export function isForbidden(err: unknown): boolean {
   return isApiErrorCode(err, ApiErrorCode.FORBIDDEN);
 }
+
+/** `403 INSIGNIA_REQUIRED`: la función solo está disponible para Usuarios Fundadores. */
+export function esInsigniaRequerida(err: unknown): boolean {
+  return isApiErrorCode(err, ApiErrorCode.INSIGNIA_REQUIRED);
+}
+
+/** Texto del `403 INSIGNIA_REQUIRED` (§3 del contrato de beneficios de fundadores). */
+export const MENSAJE_SOLO_FUNDADORES =
+  'Esta función está disponible por ahora solo para Usuarios Fundadores.';
 
 export function isAuthError(err: unknown): boolean {
   const code = getApiErrorCode(err);
@@ -293,6 +306,8 @@ export function getUserMessage(err: unknown, operacion: Operacion): string {
   if (isNotFound(err)) {
     return 'El recurso al que intentas acceder ya no existe o fue eliminado.';
   }
+  // Función en prueba para fundadores: mensaje propio, nunca el genérico ni el `detail`.
+  if (esInsigniaRequerida(err)) return MENSAJE_SOLO_FUNDADORES;
   if (isRateLimit(err)) {
     // FLOOD_BLOCKED: límite por IP/red compartida, no por actividad del usuario.
     if (isApiErrorCode(err, ApiErrorCode.FLOOD_BLOCKED)) {

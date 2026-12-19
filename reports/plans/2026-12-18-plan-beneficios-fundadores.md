@@ -45,53 +45,62 @@ Independientes entre sí salvo donde se indica.
 
 ### A. Cliente del endpoint
 
-- [ ] **A1.** `src/lib/apiClient.ts`: agregar `INSIGNIA_REQUIRED` a `ApiErrorCode`, con comentario: es un
+- [x] **A1.** `src/lib/apiClient.ts`: agregar `INSIGNIA_REQUIRED` a `ApiErrorCode`, con comentario: es un
   `403` que **no** es de sesión y nunca dispara `renovarSesion()`.
-- [ ] **A2.** Función `obtenerGrupoFundadores()` (junto a las demás llamadas de la app, p. ej. en
+- [x] **A2.** Función `obtenerGrupoFundadores()` (junto a las demás llamadas de la app, p. ej. en
   `src/lib/actions.ts` o un módulo nuevo `src/lib/fundadoresApi.ts`): `GET /api/usuarios/fundadores/grupo`
   con `credentials: 'include'`. Devuelve `{ url, plataforma }` o `null` ante `404`, `403 INSIGNIA_REQUIRED`,
   `429` o `500` (en esos casos el botón se oculta). Los `401` siguen el manejo normal de sesión.
-- [ ] **A3.** El enlace vive solo en memoria (estado del componente). Nada de `localStorage`,
+- [x] **A3.** El enlace vive solo en memoria (estado del componente). Nada de `localStorage`,
   `sessionStorage`, caché del service worker ni logs (§2 del contrato).
 
 ### B. Bloque «Beneficios de Usuario Fundador» (depende de A2)
 
-- [ ] **B1.** Componente `src/app/components/fundadores/BeneficiosFundador.tsx`, con el estilo de las
+> **Cambio de diseño (2026-12-18, pedido por producto):** la tarjeta ocupaba demasiado en el perfil. Se
+> reemplazó por un botón «Beneficios» junto a «Editar perfil» (`BotonBeneficiosFundador.tsx`) que abre
+> `ModalBeneficiosFundador.tsx`. El enlace se pide al abrir el modal, no al montar el perfil, y los textos
+> no nombran WhatsApp. «Ver mis beneficios» (D1) abre ese mismo modal. B1–B5 describen el diseño original.
+
+- [x] **B1.** Componente `src/app/components/fundadores/BeneficiosFundador.tsx`, con el estilo de las
   tarjetas de fundadores existentes (`ProgresoFundador`).
-- [ ] **B2.** Montarlo en `InformacionUsuarioPerfil.tsx` solo con
+- [x] **B2.** Montarlo en `InformacionUsuarioPerfil.tsx` solo con
   `isOwnProfile && tieneInsigniaFundador(usuario.insignias)`.
-- [ ] **B3.** Al montarse pide el enlace una sola vez (no al tocar el botón: Safari en iOS bloquea
+- [x] **B3.** Al montarse pide el enlace una sola vez (no al tocar el botón: Safari en iOS bloquea
   `window.open` tras un `await`). Con enlace: `<a href target="_blank" rel="noopener noreferrer">`
   «Unirme al grupo» con icono de WhatsApp. Sin enlace: «Muy pronto» en lugar del botón.
-- [ ] **B4.** Textos del contrato (§4): grupo («Tu número solo lo ve el equipo de TlaxApp»), funciones
+- [x] **B4.** Textos del contrato (§4): grupo («Tu número solo lo ve el equipo de TlaxApp»), funciones
   nuevas e Instagram (con permiso, solo con el nombre de usuario de TlaxApp). La redacción final la
   aprueba producto.
-- [ ] **B5.** Mientras carga, un esqueleto del mismo alto para que el perfil no salte.
-- [ ] **B6.** Construir la interfaz siguiendo la skill `estandar-diseno` y comprobarla con
+- [x] **B5.** Mientras carga, un esqueleto del mismo alto para que el perfil no salte.
+- [x] **B6.** Construir la interfaz siguiendo la skill `estandar-diseno` y comprobarla con
   `verificar-pantalla` (360, 390, 768 y 1280 px) antes del commit.
 
 ### C. Funciones en prueba para fundadores (independiente; sin uso hasta que exista una función)
 
-- [ ] **C1.** Componente `SoloFundadores` (o hook `useSoloFundadores`) en
+- [x] **C1.** Componente `SoloFundadores` (o hook `useSoloFundadores`) en
   `src/app/components/fundadores/`: renderiza su contenido solo con `tieneInsigniaFundador(user.insignias)`;
   opcionalmente, una etiqueta «Nuevo · Solo fundadores».
-- [ ] **C2.** Helper para tratar el `403 INSIGNIA_REQUIRED` en las llamadas de una función en prueba:
+- [x] **C2.** Helper para tratar el `403 INSIGNIA_REQUIRED` en las llamadas de una función en prueba:
   mensaje «Esta función está disponible por ahora solo para Usuarios Fundadores», sin cerrar sesión ni
   mostrar el error genérico.
-- [ ] **C3.** Documentar en el propio componente cómo se usa y cómo se retira al liberar la función
+- [x] **C3.** Documentar en el propio componente cómo se usa y cómo se retira al liberar la función
   para todos (quitar el envoltorio; el backend quita el middleware).
 
 ### D. Modal y documentación
 
-- [ ] **D1.** `ModalQueEsFundador.tsx`: si a un fundador le sirve, enlazar «Ver mis beneficios» al
+- [x] **D1.** `ModalQueEsFundador.tsx`: si a un fundador le sirve, enlazar «Ver mis beneficios» al
   perfil propio. Sin cambiar la lista de beneficios (es promesa pública; cambiarla exige aprobación).
-- [ ] **D2.** `reports/plans/2026-11-30-plan-usuarios-fundadores-backend.md`: en F5, apuntar a este plan.
-- [ ] **D3.** Copia del contrato en `SPECS/` (requiere aprobación humana: proponer, no aplicar sin visto bueno).
-- [ ] **D4.** `CHANGELOG.md`: entrada con A, B y C.
+- [x] **D2.** `reports/plans/2026-11-30-plan-usuarios-fundadores-backend.md`: en F5, apuntar a este plan.
+- [x] **D3.** Copia del contrato en `SPECS/` (aprobada el 2026-12-18; idéntica a la del backend).
+- [x] **D4.** `CHANGELOG.md`: entrada con A, B y C.
 
 ## Verificación
 
-- [ ] `pnpm build` sin errores de tipos ni de lint.
+- [x] `pnpm build` sin errores de tipos ni de lint.
+- [x] Con la API simulada (`.claude/skills/verificar-pantalla/escenarios/beneficios-fundador.mjs`, 2026-12-18):
+  modal con grupo, «Muy pronto» (`404`), `403 INSIGNIA_REQUIRED`, carga, cierre con X, fondo y `Escape`,
+  una sola petición por visita, cuenta sin insignia, perfil ajeno y «Ver mis beneficios». El enlace no
+  queda en `localStorage` ni `sessionStorage`.
 - [ ] Contra el backend de desarrollo, con una cuenta **fundadora**:
   - sin `FUNDADORES_GRUPO_URL` → el bloque aparece con «Muy pronto»;
   - con la variable → el botón abre WhatsApp en otra pestaña;

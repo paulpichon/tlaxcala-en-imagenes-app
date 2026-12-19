@@ -8,6 +8,18 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ---
 
+## 2026-12-18 · Beneficios de los Usuarios Fundadores (Fase 8) — sin desplegar
+
+Plan `reports/plans/2026-12-18-plan-beneficios-fundadores.md`. Contrato: `login-autenticacion/docs/specs/SPECS-FRONTEND-APP-BENEFICIOS-FUNDADORES.md`. Usa `GET /api/usuarios/fundadores/grupo` (backend `715c5b5`, `91a120b` y `cbf266e`). Se despliega después del backend. Probado en Chrome a 360, 390, 768 y 1280 px con la API simulada; falta probarlo con una cuenta fundadora real y en un iPhone.
+
+### Añadido
+
+- **Botón «Beneficios»** junto a «Editar perfil», solo en el perfil propio y con la insignia. Abre un modal con los beneficios: «Unirme al grupo» de la Comunidad de Usuarios Fundadores, probar primero las funciones nuevas y aparecer en el Instagram de TlaxApp. Los textos no nombran la plataforma del grupo, por si cambia. El enlace se pide al abrir el modal, una sola vez por visita al perfil, y solo vive en memoria. Si el grupo aún no está configurado, o la petición falla, se muestra «Muy pronto» en lugar del botón.
+- **«Ver mis beneficios»** en el modal «¿Qué es un Usuario Fundador?» para quien tiene la insignia: abre el mismo modal de beneficios.
+- **Funciones en prueba para fundadores:** `SoloFundadores`, `useEsFundador` y `EtiquetaSoloFundadores` (sin uso hasta que exista una función). `403 INSIGNIA_REQUIRED` en `apiClient.ts` (`esInsigniaRequerida`, `MENSAJE_SOLO_FUNDADORES`): no cierra la sesión y `getUserMessage` muestra «Esta función está disponible por ahora solo para Usuarios Fundadores».
+
+---
+
 ## 2026-12-17 · Feed «Siguiendo» y volver al mismo punto del feed
 
 Fase 2 del plan `reports/plans/2026-12-10-plan-feed-siguiendo.md`. Usa `GET /api/posteos?siguiendo=true` (backend `a683e78`). Desplegado a producción hasta `0808713` el 2026-12-17, después del backend. Probado en Chrome a 360, 390, 768 y 1280 px con la API simulada y en un iPhone con la PWA instalada, donde el gesto de deslizar desde el borde vuelve del detalle al feed.

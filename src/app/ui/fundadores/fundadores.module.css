@@ -184,3 +184,86 @@
 .enlace_que_es:focus-visible {
   color: #3d2a08;
 }
+
+/* Modal «Beneficios de Usuario Fundador» (Fase 8) */
+.icono_beneficio {
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+  color: var(--tlx-cafe-enlace);
+}
+
+/* Mismo alto con esqueleto, botón o «Muy pronto»: el modal no salta al cargar */
+.zona_boton_grupo {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 0.5rem;
+}
+
+.boton_grupo {
+  min-height: 44px;
+  font-size: var(--tlx-letra-sm);
+  font-weight: 600;
+}
+
+.esqueleto_boton {
+  display: inline-block;
+  width: 170px;
+  max-width: 100%;
+  height: 44px;
+  border-radius: var(--tlx-radio);
+  overflow: hidden;
+}
+
+.esqueleto_boton > span {
+  display: block;
+  background-color: var(--tlx-beige);
+}
+
+.muy_pronto {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 0.75rem;
+  border: 1px dashed var(--tlx-beige);
+  border-radius: var(--tlx-radio-pildora);
+  color: var(--tlx-texto-secundario);
+  font-size: var(--tlx-letra-sm);
+  font-weight: 600;
+}
+
+.nota {
+  font-size: var(--tlx-letra-xs);
+  color: var(--tlx-texto-secundario);
+}
+
+/* Etiqueta «Nuevo · Solo fundadores» de una función en prueba (`SoloFundadores`) */
+.etiqueta_solo_fundadores {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid var(--tlx-beige);
+  border-radius: var(--tlx-radio-pildora);
+  background-color: var(--tlx-beige-suave);
+  color: var(--tlx-cafe);
+  font-size: var(--tlx-letra-xs);
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.25rem 0.5rem;
+  white-space: nowrap;
+}
+
+/* «Ver mis beneficios» del modal */
+.enlace_beneficios {
+  min-height: 44px; /* zona táctil */
+  font-size: var(--tlx-letra-sm);
+  font-weight: 600;
+}
+
+/* Botón «Beneficios» del perfil propio: mismo hover que «Editar perfil» */
+@media (hover: hover) {
+  .boton_beneficios:hover {
+    border-color: var(--tlx-beige);
+    background-color: var(--tlx-beige-suave);
+  }
+}

@@ -1,9 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ProgresoFundador } from "@/types/types";
-import { formatearCierreFundadores, formatearEntregaFundadores } from "@/lib/fundadores";
+import { useAuth } from "@/context/AuthContext";
+import {
+  formatearCierreFundadores,
+  formatearEntregaFundadores,
+  tieneInsigniaFundador,
+} from "@/lib/fundadores";
 import InsigniaFundador from "./InsigniaFundador";
+import ModalBeneficiosFundador, { type PedidoGrupo } from "./ModalBeneficiosFundador";
 import estilos from "@/app/ui/fundadores/fundadores.module.css";
 
 interface Props {
@@ -23,10 +29,17 @@ interface Props {
  */
 export default function ModalQueEsFundador({ show, onClose, fundador }: Props) {
   const botonCerrar = useRef<HTMLButtonElement>(null);
+  const { user } = useAuth();
+  const [verBeneficios, setVerBeneficios] = useState(false);
+  const pedidoRef = useRef<PedidoGrupo>(null);
+  const cerrarBeneficios = useCallback(() => {
+    setVerBeneficios(false);
+    onClose();
+  }, [onClose]);
 
   // Escape cierra, foco inicial en «Entendido» y sin scroll del fondo (como los demás modales).
   useEffect(() => {
-    if (!show) return;
+    if (!show || verBeneficios) return; // con los beneficios abiertos manda ese modal
     botonCerrar.current?.focus();
     const alPresionar = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -43,9 +56,12 @@ export default function ModalQueEsFundador({ show, onClose, fundador }: Props) {
       document.removeEventListener("keydown", alPresionar);
       document.body.style.overflow = overflowPrevio;
     };
-  }, [show, onClose]);
+  }, [show, verBeneficios, onClose]);
 
   if (!show) return null;
+  if (verBeneficios) {
+    return <ModalBeneficiosFundador onClose={cerrarBeneficios} pedidoRef={pedidoRef} />;
+  }
 
   // Sin datos de la campaña (sin sesión) no se escribe la meta a mano: texto general.
   let comoSeObtiene: string;
@@ -121,6 +137,17 @@ export default function ModalQueEsFundador({ show, onClose, fundador }: Props) {
                 sugerencias.
               </li>
             </ul>
+
+            {/* Fase 8: a un fundador con sesión le abre sus beneficios en lugar de este modal */}
+            {tieneInsigniaFundador(user?.insignias) && (
+              <button
+                type="button"
+                className={`btn btn-link p-0 ${estilos.enlace_beneficios}`}
+                onClick={() => setVerBeneficios(true)}
+              >
+                Ver mis beneficios
+              </button>
+            )}
           </div>
 
           <div className="modal-footer">

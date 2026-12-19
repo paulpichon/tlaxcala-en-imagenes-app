@@ -234,6 +234,8 @@ Commit `c2e0ad4` (2026-12-01): `enlace?: string` en `Notificacion` (`types.ts`);
 
 ### F5 — Beneficios de los fundadores (después del 14 dic, Fase 8 del backend)
 
+> **Reemplazado (2026-12-18)** por `reports/plans/2026-12-18-plan-beneficios-fundadores.md`, con el contrato `login-autenticacion/docs/specs/SPECS-FRONTEND-APP-BENEFICIOS-FUNDADORES.md`. Lo que sigue queda como esbozo histórico.
+
 1. **Probar primero las funciones nuevas**: una función en prueba se muestra solo con `tieneInsigniaFundador(user.insignias)` (`src/lib/fundadores.ts`); el backend la protege con `requiereInsignia('fundador')` (`403` con `code` propio). Tras 1–2 semanas se libera para todos. Staging queda solo para QA interna.
 2. **Bloque «Beneficios de Usuario Fundador»** en el perfil propio, visible solo con la insignia: botón para unirse al grupo (el enlace lo da un endpoint privado del backend, nunca va en el código del frontend) y recordatorio del permiso para Instagram.
 3. Grupo: Comunidad de WhatsApp con grupo de avisos (oculta los teléfonos entre miembros; verificar al crearla) o Telegram. Ingreso con aprobación.
@@ -251,7 +253,7 @@ Commit `c2e0ad4` (2026-12-01): `enlace?: string` en `Notificacion` (`types.ts`);
 
 **Fuera del código:** anuncio de fundadores en Instagram (14–15 dic) y plataforma del grupo (ver «Decisiones abiertas»).
 
-**Fase 8 (F5):** sin empezar en ningún repo. Dos de los cuatro beneficios del modal («probar primero» y el grupo directo) son una promesa pública que aún no se cumple.
+**Fase 8 (F5):** en curso desde el 2026-12-18 (backend en `desarrollo`; app según `reports/plans/2026-12-18-plan-beneficios-fundadores.md`). Dos de los cuatro beneficios del modal («probar primero» y el grupo directo) son una promesa pública que aún no se cumple.
 
 ## Decisiones abiertas
 
