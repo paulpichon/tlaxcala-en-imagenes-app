@@ -220,9 +220,13 @@ Plan: `reports/plans/2026-11-30-plan-usuarios-fundadores-backend.md`. Contrato: 
   - Junto a un nombre se usa `InsigniaFundadorUsuario`, siempre **fuera** del `<Link>` (es un botón). Sin la insignia no muestra nada.
   - El dibujo existe dos veces: `SelloFundador` (SVG en línea) y `public/assets/insignias/insignia-fundador.svg`. Si cambia uno, cambiar el otro.
 - **`ModalQueEsFundador`:** si la campaña está cerrada, o si no hay sesión, explica en pasado cómo se obtenía la insignia.
-- **Beneficios:** los que lista `ModalQueEsFundador` son una promesa pública. No cambiarlos sin aprobación humana. «Probar primero» y el grupo directo todavía no existen en el producto (Fase 8 del backend, sin empezar):
-  - Una función en prueba se muestra solo si `tieneInsigniaFundador(user.insignias)`. El backend la protege con `requiereInsignia('fundador')`, que responde `403` con un `code` propio.
-  - El enlace del grupo nunca va en el código del frontend. Lo entrega un endpoint privado.
+- **Beneficios:** los que lista `ModalQueEsFundador` son una promesa pública. No cambiarlos sin aprobación humana.
+- **Botón «Beneficios» y su modal** (Fase 8; contrato: `SPECS/SPECS-FRONTEND-APP-BENEFICIOS-FUNDADORES.md`, copia del que vive en el backend; plan: `reports/plans/2026-12-18-plan-beneficios-fundadores.md`):
+  - `BotonBeneficiosFundador` va junto a «Editar perfil», solo con `isOwnProfile && tieneInsigniaFundador(usuario.insignias)`. Abre `ModalBeneficiosFundador`, que también se abre con «Ver mis beneficios» en `ModalQueEsFundador`. No volver a ponerlo como tarjeta fija en el perfil: estorbaba (decisión del 2026-12-18).
+  - El enlace del grupo lo da `GET /api/usuarios/fundadores/grupo` (`obtenerGrupoFundadores`, `src/lib/fundadoresApi.ts`). Se pide al abrir el modal, nunca al tocar «Unirme al grupo» (Safari en iOS bloquea abrir otra pestaña tras un `await`), y `pedidoRef` evita repetirlo al reabrir (límite de 10 / 15 min).
+  - El enlace vive solo en memoria: nunca en el código, el almacenamiento del navegador, la caché del service worker ni los logs. Sin enlace (`404`, `403`, `429`, `5xx` o host no permitido) se muestra «Muy pronto».
+  - Los textos no nombran la plataforma del grupo (hoy WhatsApp), porque puede cambiar. Un host nuevo se agrega en el backend y en `HOSTS_GRUPO`.
+- **Funciones en prueba para fundadores:** todavía no hay ninguna. Se envuelven en `SoloFundadores` (su comentario explica cómo usarlo y retirarlo). El backend las protege con `requiereInsignia('fundador')`, que responde `403 INSIGNIA_REQUIRED`: no es un error de sesión, y `getUserMessage` ya da su mensaje.
 
 ## Seguir y «A quién seguir»
 
