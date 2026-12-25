@@ -103,6 +103,12 @@
   border-radius: var(--tlx-radio);
   background-color: var(--tlx-fondo-gris);
 }
+/* Recibe el foco desde el recordatorio de ubicación: el anillo indica dónde seguir */
+.seccion_enfocable:focus {
+  outline: none;
+  border-color: var(--tlx-beige);
+  box-shadow: 0 0 0 0.25rem var(--tlx-foco);
+}
 .seccion select {
   min-height: 44px;
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   posteoSchema,
   posteoBaseSchema,
@@ -38,6 +38,11 @@ export function useCrearPosteo(
   const [showConfirmDiscard, setShowConfirmDiscard] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [isMobile, setIsMobile] = useState(false);
+  // Recordatorio de ubicación: se muestra una sola vez por publicación
+  const [recordandoUbicacion, setRecordandoUbicacion] = useState(false);
+  const yaSeRecordo = useRef(false);
+  // Un segundo toque antes de que se pinte «Publicando...» no publica otra vez
+  const enviando = useRef(false);
 
   /*
   ─────────────────────────────────────
@@ -68,8 +73,11 @@ export function useCrearPosteo(
     setTexto("");
     setVisibilidad("publico");
     setErrors([]);
+    setRecordandoUbicacion(false);
+    yaSeRecordo.current = false;
 
     // Reset ubicación
+    setUbicacionError(null);
     setMunicipioId(null);
     setCiudad(null);
     setEstado(null);
@@ -117,6 +125,7 @@ export function useCrearPosteo(
     obtenerUbicacion,
     loadingUbicacion,
     ubicacionError,
+    setUbicacionError,
     municipioId,
     ciudad,
     estado,
@@ -154,7 +163,8 @@ export function useCrearPosteo(
   📤 ENVIAR FORMULARIO (CREAR POSTEO)
   ─────────────────────────────────────
   */
-  const handleSubmit = async () => {
+  const publicar = async (sinUbicacion: boolean) => {
+    if (enviando.current) return;
     try {
       // Validación completa antes de enviar
       posteoSchema.parse({ texto, file, visibilidad });
@@ -172,6 +182,13 @@ export function useCrearPosteo(
 
       if (!file) return;
 
+      if (!sinUbicacion && !municipioId && visibilidad === "publico" && !yaSeRecordo.current) {
+        yaSeRecordo.current = true;
+        setRecordandoUbicacion(true);
+        return;
+      }
+
+      enviando.current = true;
       setLoading(true);
 
       const formData = new FormData();
@@ -179,20 +196,19 @@ export function useCrearPosteo(
       formData.append("texto", texto);
       formData.append("visibilidad", visibilidad);
 
-      // Ubicación opcional
-      if (municipioId) formData.append("municipio", municipioId);
-      if (ciudad) formData.append("ciudad", ciudad);
-      if (estado) formData.append("estado", estado);
-      if (pais) formData.append("pais", pais);
-      // Localidad INEGI (4 dígitos). Requiere municipio; el backend resuelve
-      // y valida el nombre contra la colección Municipio.
-      if (municipioId && localidad) {
-        formData.append("localidadClave", localidad.clave);
+      // Ubicación opcional. Sin municipio no se envía nada: si el GPS dio
+      // coordenadas fuera de Tlaxcala, la persona no las ve y no deben guardarse.
+      if (municipioId && !sinUbicacion) {
+        formData.append("municipio", municipioId);
+        if (ciudad) formData.append("ciudad", ciudad);
+        if (estado) formData.append("estado", estado);
+        if (pais) formData.append("pais", pais);
+        // Localidad INEGI (4 dígitos); el backend resuelve y valida el nombre
+        // contra la colección Municipio.
+        if (localidad) formData.append("localidadClave", localidad.clave);
+        if (lat) formData.append("lat", String(lat));
+        if (lng) formData.append("lng", String(lng));
       }
-
-      // 🆕 Agregamos las coordenadas si existen
-      if (lat) formData.append("lat", String(lat));
-      if (lng) formData.append("lng", String(lng));
 
       const data = await apiPost<ApiResponse<{ posteo: Posteo }>>(fetchWithAuth, "/api/posteos", formData);
 
@@ -234,8 +250,16 @@ export function useCrearPosteo(
         setErrors([getUserMessage(err, 'crear_posteo')]);
       }
     } finally {
+      enviando.current = false;
       setLoading(false);
     }
+  };
+
+  const handleSubmit = () => publicar(false);
+
+  const publicarSinUbicacion = () => {
+    setRecordandoUbicacion(false);
+    return publicar(true);
   };
 
   /*
@@ -260,6 +284,9 @@ export function useCrearPosteo(
     processFile,
     handleSubmit,
     resetForm,
+    recordandoUbicacion,
+    cerrarRecordatorio: () => setRecordandoUbicacion(false),
+    publicarSinUbicacion,
 
     // ubicación
     detectarUbicacion,

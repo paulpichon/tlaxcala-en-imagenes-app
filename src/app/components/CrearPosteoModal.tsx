@@ -28,6 +28,8 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const botonCerrar = useRef<HTMLButtonElement>(null);
   const idTitulo = useId();
+  const seccionUbicacion = useRef<HTMLDivElement>(null);
+  const [irAUbicacion, setIrAUbicacion] = useState(false);
 
   // Hook con callback para el éxito
   const {
@@ -45,7 +47,10 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
     processFile,
     handleSubmit,
     resetForm,
-  
+    recordandoUbicacion,
+    cerrarRecordatorio,
+    publicarSinUbicacion,
+
     // 🌍 ubicación
     detectarUbicacion,
     lat,
@@ -119,9 +124,22 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
   useModal({
     abierto: show,
     onClose: handleClose,
-    escape: !showConfirmDiscard && !showEmojiPicker,
+    escape: !showConfirmDiscard && !showEmojiPicker && !recordandoUbicacion,
     foco: botonCerrar,
   });
+
+  // En un efecto: al cerrarse, el aviso devuelve el foco a «Publicar» y esto debe ir después
+  useEffect(() => {
+    if (!irAUbicacion) return;
+    setIrAUbicacion(false);
+    seccionUbicacion.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    seccionUbicacion.current?.focus({ preventScroll: true });
+  }, [irAUbicacion]);
+
+  const agregarUbicacion = () => {
+    cerrarRecordatorio();
+    setIrAUbicacion(true);
+  };
 
   const confirmDiscard = () => {
     resetForm();
@@ -268,24 +286,40 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
                     {/* 📍 SECCIÓN: UBICACIÓN      */}
                     {/* ========================== */}
 
-                    <div className={`${formulario.seccion} p-3 mb-3`}>
+                    <div
+                      ref={seccionUbicacion}
+                      className={`${formulario.seccion} ${formulario.seccion_enfocable} p-3 mb-3`}
+                      role="group"
+                      aria-labelledby={`${idTitulo}-ubicacion`}
+                      tabIndex={-1}
+                    >
                       <div className="d-flex flex-column align-items-center gap-2 mb-2">
-                        <h3 className={`${formulario.seccion_titulo} mb-2`}>
-                          <FiMapPin size={18} aria-hidden="true" />
-                          Ubicación <small className="text-muted">(opcional)</small>
-                      </h3>
+                        <div>
+                          <h3 id={`${idTitulo}-ubicacion`} className={`${formulario.seccion_titulo} mb-1`}>
+                            <FiMapPin size={18} aria-hidden="true" />
+                            <span>¿Dónde tomaste la foto? <small className="text-muted">(opcional)</small></span>
+                          </h3>
+                          <p className="small text-muted mb-0">
+                            Ayuda a que más personas descubran ese lugar
+                          </p>
+                        </div>
 
-                        {/* Ícono de obtener ubicación (GPS) */}
+                        {/* El GPS da el lugar actual de la persona, no el de la foto */}
                         {!ciudad && !loadingUbicacion && (
-                          <button
-                            onClick={detectarUbicacion}
-                            className="iconLocationBtn"
-                            type="button" // Siempre define el tipo en botones dentro de forms
-                            title="Detectar ubicación automáticamente"
-                          >
-                            <FiNavigation size={16} />
-                            Detectar mi ubicación
-                          </button>
+                          <div className="my-2">
+                            <button
+                              onClick={detectarUbicacion}
+                              className="iconLocationBtn"
+                              type="button"
+                              aria-describedby={`${idTitulo}-gps`}
+                            >
+                              <FiNavigation size={18} aria-hidden="true" />
+                              Estoy aquí ahora
+                            </button>
+                            <p id={`${idTitulo}-gps`} className="small text-muted mb-0 mt-1">
+                              Usa el lugar donde estás en este momento. Si tomaste la foto en otro lado, elige el municipio.
+                            </p>
+                          </div>
                         )}
 
                         {/* Botón para quitar ubicación */}
@@ -314,9 +348,9 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
                         />
                       )}
 
-                      {ubicacionError && (
-                        <div className="alert alert-warning py-2 px-3 mb-2">
-                          No se pudo detectar la ubicación automáticamente
+                      {ubicacionError && !municipioId && (
+                        <div className="alert alert-warning py-2 px-3 mb-2" role="alert">
+                          No pudimos detectarla. Elige el municipio aquí abajo
                         </div>
                       )}
 
@@ -324,6 +358,8 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
                       <ManualMunicipioSelector
                         municipio={municipioId}
                         localidadClave={localidad?.clave ?? null}
+                        etiqueta="Elegir municipio"
+                        opcionVacia="Sin municipio"
                         onSelect={(id, data, localidadSel) => {
                           // Cambiar de municipio abandona el GPS detectado
                           // (las coordenadas corresponden al municipio anterior).
@@ -443,6 +479,19 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
         type={toastType}
         onClose={() => setToastMessage("")}
       />
+
+      {/* Recordar la ubicación antes de publicar */}
+      {recordandoUbicacion && (
+        <ModalConfirmar
+          titulo="¿Dónde tomaste esta foto?"
+          accion="Agregar ubicación"
+          onConfirmar={agregarUbicacion}
+          onClose={cerrarRecordatorio}
+          alternativa={{ texto: "Publicar sin ubicación", onElegir: publicarSinUbicacion }}
+        >
+          Agrega el municipio para que otros conozcan el lugar
+        </ModalConfirmar>
+      )}
 
       {/* Confirmar descarte */}
       {showConfirmDiscard && (

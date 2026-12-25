@@ -1,7 +1,7 @@
 // Selector en cascada: municipio (por _id) → localidades INEGI (por claveMunicipio)
 // El formulario sólo envía la clave de la localidad; el nombre lo resuelve el backend.
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import {
   Municipio,
@@ -15,10 +15,14 @@ import { getMunicipios, getLocalidades } from "@/lib/catalogos";
 // - municipio: id (_id) del municipio seleccionado actualmente (string o null)
 // - localidadClave: clave INEGI de la localidad seleccionada (string o null)
 // - seleccionarUbicacion: (idMunicipio, datosUbicacion, localidad) al cambiar cualquier select
+// - etiqueta: nombre visible del select de municipio (sin ella, el texto genérico)
+// - opcionVacia: texto de la opción sin municipio
 export default function ManualMunicipioSelector({
   municipio,
   localidadClave = null,
   onSelect,
+  etiqueta,
+  opcionVacia = "No seleccionar",
 }: {
   municipio: string | null;
   localidadClave?: string | null;
@@ -27,7 +31,10 @@ export default function ManualMunicipioSelector({
     data: DatosUbicacion,
     localidad: SeleccionLocalidad | null
   ) => void;
+  etiqueta?: string;
+  opcionVacia?: string;
 }) {
+  const idMunicipio = useId();
   const { fetchWithAuth } = useAuth();
 
   // Estado para lista de municipios (cacheada en src/lib/catalogos.ts)
@@ -117,17 +124,22 @@ export default function ManualMunicipioSelector({
 
   return (
     <div className="text-center">
-      <small className="text-muted">Selección de ubicación manual</small>
+      {etiqueta ? (
+        <label htmlFor={idMunicipio} className="fw-semibold">{etiqueta}</label>
+      ) : (
+        <small className="text-muted">Selección de ubicación manual</small>
+      )}
 
       <div className="row g-2 mt-1">
         <div className="col-12 col-sm-6">
           <select
             className="form-select"
-            aria-label="Seleccionar municipio"
+            id={idMunicipio}
+            aria-label={etiqueta ? undefined : "Seleccionar municipio"}
             value={municipio || ""}
             onChange={({ target }) => handleMunicipioChange(target.value || null)}
           >
-            <option value="">No seleccionar</option>
+            <option value="">{opcionVacia}</option>
             {municipios.map((m) => (
               <option key={m._id} value={m._id}>
                 {m.nombreMunicipio}

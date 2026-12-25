@@ -93,6 +93,7 @@ export function useObtenerUbicacion() {
     obtenerUbicacion,
     loadingUbicacion,
     ubicacionError,
+    setUbicacionError,
 
     municipioId,
     ciudad,

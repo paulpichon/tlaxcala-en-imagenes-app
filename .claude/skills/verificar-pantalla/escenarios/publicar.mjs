@@ -53,6 +53,48 @@ async function comprobarCaja(p, nombre) {
 }
 const bajarCuerpo = (p) => p.evaluar(() => { const c = [...document.querySelectorAll("[role=dialog]")].at(-1).children[1]; c.scrollTop = c.scrollHeight; });
 
+const elegirMunicipio = (p, valor) =>
+  p.evaluar((v) => {
+    const s = document.querySelector("[role=dialog] select");
+    s.value = v;
+    s.dispatchEvent(new Event("change", { bubbles: true }));
+  }, valor);
+/** La API simulada no lee FormData: los campos de cada envío se apuntan en window.__envios. */
+const apuntarEnvios = (p) =>
+  p.evaluar(() => {
+    window.__envios = [];
+    const original = window.fetch;
+    window.fetch = (u, o) => {
+      if (o?.body instanceof FormData) window.__envios.push(Object.fromEntries([...o.body].filter(([, v]) => typeof v === "string")));
+      return original(u, o);
+    };
+  });
+const envios = (p) => p.evaluar(() => window.__envios);
+const AVISO = "¿Dónde tomaste esta foto?";
+/** Crear con una foto ya elegida; el GPS simulado cuenta cuántas veces se pide. */
+const prepararCrear = async (p, gps = "negado") => {
+  await p.evaluar((modo) => {
+    window.__gps = 0;
+    navigator.geolocation.getCurrentPosition = (ok, mal) => {
+      window.__gps++;
+      if (modo === "negado") mal({ code: 1, message: "User denied Geolocation" });
+      else ok({ coords: { latitude: 19.04, longitude: -98.2 } });
+    };
+  }, gps);
+  await apuntarEnvios(p);
+  await abrirCrear(p);
+  await p.espera(200);
+  await elegirFoto(p);
+  await p.espera(500);
+  p.comprobar((await p.evaluar(() => window.__gps)) === 0, "pide el GPS sin tocar el botón");
+};
+const verSeccion = (p) => p.evaluar(() => document.querySelector("[role=dialog] select").scrollIntoView({ block: "end" }));
+const publicado = async (p) => {
+  await p.espera(1900);
+  p.comprobar((await dialogos(p)) === 0 && (await scrollLibre(p)) && (await p.hayTexto("se creó con éxito")), "no termina de publicar");
+};
+const sinLugar = (e) => !["municipio", "ciudad", "estado", "pais", "localidadClave", "lat", "lng"].some((c) => c in e);
+
 const abrirCrear = (p) => p.evaluar(() => document.querySelector("[aria-label=Postear]").click());
 const abrirOpcion = async (p, opcion) => {
   await p.evaluar(() => document.querySelector(".card [aria-label='Opciones de la publicación']").click());
@@ -103,7 +145,7 @@ export default {
         await p.evaluar(() => {
           navigator.geolocation.getCurrentPosition = (ok) => ok({ coords: { latitude: 19.41, longitude: -98.14 } });
         });
-        await pulsar(p, "Detectar mi ubicación");
+        await pulsar(p, "Estoy aquí ahora");
         await p.espera(600);
         p.comprobar((await p.hayTexto("Detectada automáticamente")) && (await p.hayTexto("Cerca de")), "no muestra la ubicación detectada");
         await escribir(p, "Una foto de prueba");
@@ -149,6 +191,8 @@ export default {
         });
         await pulsar(p, "Publicar");
         await p.espera(200);
+        await pulsar(p, "Publicar sin ubicación");
+        await p.espera(200);
         await p.tecla("Escape");
         await p.espera(100);
         p.comprobar((await dialogos(p)) === 1, "se puede cerrar mientras publica");
@@ -158,11 +202,155 @@ export default {
         p.comprobar((await dialogos(p)) === 0 && (await scrollLibre(p)) && (await p.hayTexto("se creó con éxito")), "no termina de publicar");
       },
     },
+    "recordatorio-agregar": {
+      async pasos(p) {
+        await prepararCrear(p);
+        await verSeccion(p);
+        await p.revisar("seccion");
+        await bajarCuerpo(p);
+        await pulsar(p, "Publicar");
+        await p.espera(300);
+        p.comprobar((await dialogos(p)) === 2 && (await p.hayTexto(AVISO)), "no recuerda la ubicación");
+        await p.revisar("aviso");
+        await pulsar(p, "Agregar ubicación");
+        await p.espera(300);
+        const f = await p.evaluar(() => {
+          const r = document.activeElement.getBoundingClientRect();
+          const c = document.querySelector("[role=dialog]").children[1].getBoundingClientRect();
+          return { grupo: document.activeElement.getAttribute("role"), texto: document.activeElement.innerText.slice(0, 40), visible: r.top >= c.top - 1 && r.top < c.bottom - 100 };
+        });
+        p.comprobar((await dialogos(p)) === 1 && f.grupo === "group" && f.texto.includes("¿Dónde tomaste la foto?") && f.visible, `no lleva a la sección: ${JSON.stringify(f)}`);
+        await p.revisar("tras-agregar");
+        await elegirMunicipio(p, "m5");
+        await p.espera(400);
+        await pulsar(p, "Publicar");
+        await p.espera(200);
+        const e = await envios(p);
+        p.comprobar(e.length === 1 && e[0].municipio === "m5" && e[0].ciudad === "Apizaco" && !("lat" in e[0]) && !("localidadClave" in e[0]), `envío: ${JSON.stringify(e)}`);
+        await publicado(p);
+      },
+    },
+    "recordatorio-sin": {
+      async pasos(p) {
+        await prepararCrear(p);
+        await pulsar(p, "Publicar");
+        await p.espera(200);
+        // Dos toques seguidos, antes de que React vuelva a pintar
+        await p.evaluar(() => {
+          const b = [...document.querySelectorAll("[role=dialog] button")].find((x) => x.innerText === "Publicar sin ubicación");
+          b.click();
+          b.click();
+        });
+        await p.espera(200);
+        const e = await envios(p);
+        p.comprobar(e.length === 1 && sinLugar(e[0]), `envío: ${JSON.stringify(e)}`);
+        await publicado(p);
+      },
+    },
+    "recordatorio-una-vez": {
+      anchos: [390],
+      api: { "POST /api/posteos": { estado: 500, error: { code: "INTERNAL_ERROR", status: 500 } } },
+      async pasos(p) {
+        await prepararCrear(p);
+        for (const [nombre, cerrar] of [["Escape", () => p.tecla("Escape")], ["la X", () => pulsar(p, "Cerrar")], ["el fondo", () => tocarFondo(p)]]) {
+          await pulsar(p, "Publicar");
+          await p.espera(200);
+          p.comprobar(await p.hayTexto(AVISO), `foto nueva: no recuerda (${nombre})`);
+          await cerrar();
+          await p.espera(300);
+          p.comprobar((await dialogos(p)) === 1 && !(await p.hayTexto("Descartar publicación")) && !(await scrollLibre(p)) && (await envios(p)).length === 0, `${nombre} debe cerrar solo el aviso`);
+          // Cambiar de foto vuelve a permitir el recordatorio
+          await pulsar(p, "Quitar imagen");
+          await p.espera(200);
+          await elegirFoto(p);
+          await p.espera(400);
+        }
+        await pulsar(p, "Publicar");
+        await p.espera(200);
+        await p.tecla("Escape");
+        await pulsar(p, "Publicar");
+        await p.espera(500);
+        p.comprobar((await envios(p)).length === 1 && !(await p.hayTexto(AVISO)), "insiste por segunda vez");
+        // Tras un fallo se puede reintentar, sin otro aviso
+        await pulsar(p, "Publicar");
+        await p.espera(500);
+        p.comprobar((await envios(p)).length === 2 && (await dialogos(p)) === 1, "tras un fallo no deja reintentar");
+      },
+    },
+    "con-municipio": {
+      async pasos(p) {
+        await prepararCrear(p);
+        await elegirMunicipio(p, "m33");
+        await p.espera(400);
+        await verSeccion(p);
+        await p.revisar("elegido");
+        await pulsar(p, "Publicar");
+        await p.espera(200);
+        const e = await envios(p);
+        p.comprobar(!(await p.hayTexto(AVISO)) && e.length === 1 && e[0].municipio === "m33", `envío: ${JSON.stringify(e)}`);
+        await publicado(p);
+      },
+    },
+    "solo-perfil": {
+      async pasos(p) {
+        await prepararCrear(p);
+        await p.evaluar(() => document.querySelectorAll("[role=dialog] [aria-pressed]")[1].click());
+        await p.espera(200);
+        await pulsar(p, "Publicar");
+        await p.espera(200);
+        const e = await envios(p);
+        p.comprobar(!(await p.hayTexto(AVISO)) && e.length === 1 && e[0].visibilidad === "perfil" && sinLugar(e[0]), `envío: ${JSON.stringify(e)}`);
+        await publicado(p);
+      },
+    },
+    "gps-negado": {
+      async pasos(p) {
+        await prepararCrear(p);
+        await pulsar(p, "Estoy aquí ahora");
+        await p.espera(400);
+        p.comprobar(await p.hayTexto("No pudimos detectarla. Elige el municipio aquí abajo"), "no avisa del fallo del GPS");
+        await verSeccion(p);
+        await p.revisar("fallo");
+        await comprobarCaja(p, "gps negado");
+        await elegirMunicipio(p, "m5");
+        await p.espera(400);
+        p.comprobar(!(await p.hayTexto("No pudimos detectarla")) && (await p.hayTexto("Selección manual")), "el fallo sigue tras elegir el municipio");
+        // Una foto nueva no hereda el aviso de fallo
+        await pulsar(p, "Quitar");
+        await pulsar(p, "Estoy aquí ahora");
+        await p.espera(300);
+        await pulsar(p, "Quitar imagen");
+        await p.espera(200);
+        await elegirFoto(p);
+        await p.espera(400);
+        p.comprobar(!(await p.hayTexto("No pudimos detectarla")), "la foto nueva hereda el fallo del GPS");
+      },
+    },
+    "gps-fuera": {
+      anchos: [390],
+      api: { "POST /api/ubicacion/reverse": { estado: 404, error: { code: "NOT_FOUND", status: 404 } } },
+      async pasos(p) {
+        await prepararCrear(p, "fuera");
+        await pulsar(p, "Estoy aquí ahora");
+        await p.espera(500);
+        p.comprobar(await p.hayTexto("No pudimos detectarla"), "fuera de Tlaxcala no avisa");
+        await pulsar(p, "Publicar");
+        await p.espera(200);
+        p.comprobar(await p.hayTexto(AVISO), "coordenadas sin municipio deben contar como sin ubicación");
+        await pulsar(p, "Publicar sin ubicación");
+        await p.espera(200);
+        const e = await envios(p);
+        p.comprobar(e.length === 1 && sinLugar(e[0]), `envía el lugar sin que se vea: ${JSON.stringify(e)}`);
+        await publicado(p);
+      },
+    },
     editar: {
       async pasos(p) {
         enviados = [];
         await abrirOpcion(p, "Editar");
         await comprobarCaja(p, "editar");
+        for (const t of ["Detectar mi ubicación", "Selección de ubicación manual"]) p.comprobar(await p.hayTexto(t), `editar cambió: falta «${t}»`);
+        p.comprobar(!(await p.hayTexto("Estoy aquí ahora")), "editar muestra textos de crear");
         await p.tecla("Escape");
         await p.espera(300);
         p.comprobar((await dialogos(p)) === 1, "sin cambios, Escape debe cerrar solo la edición");

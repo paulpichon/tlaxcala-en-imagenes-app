@@ -9,17 +9,22 @@ import perfil from "../ui/perfil/perfil.module.css";
 interface Props {
   titulo: string;
   children: ReactNode;
-  /** Texto del botón destructivo, y el que muestra mientras `ocupado`. */
+  /** Texto del botón de la acción, y el que muestra mientras `ocupado`. */
   accion: string;
   accionOcupado?: string;
   ocupado?: boolean;
   onConfirmar: () => void;
   onClose: () => void;
+  /**
+   * Para elegir entre dos caminos en lugar de confirmar algo destructivo: `accion`
+   * pasa a ser el botón principal y esta opción ocupa el lugar de «Cancelar».
+   */
+  alternativa?: { texto: string; onElegir: () => void };
 }
 
 /**
- * Confirmación de una acción destructiva. Se monta solo mientras está abierta y en
- * `body`, porque se abre encima de otros modales y desde listas con desplazamiento.
+ * Confirmación de una acción, destructiva salvo que haya `alternativa`. Se monta solo
+ * mientras está abierta y en `body`, porque se abre encima de otros modales y desde listas con desplazamiento.
  */
 export default function ModalConfirmar({
   titulo,
@@ -29,6 +34,7 @@ export default function ModalConfirmar({
   ocupado = false,
   onConfirmar,
   onClose,
+  alternativa,
 }: Props) {
   const botonCerrar = useRef<HTMLButtonElement>(null);
   const idTitulo = useId();
@@ -65,24 +71,45 @@ export default function ModalConfirmar({
         </div>
         <div className="p-4 text-center">
           <p className="mb-4">{children}</p>
-          <div className="d-flex gap-2">
-            <button
-              type="button"
-              className={`btn btn-outline-secondary flex-fill ${perfil.boton_confirmar}`}
-              onClick={cerrar}
-              disabled={ocupado}
-            >
-              Cancelar
-            </button>
-            <button
-              type="button"
-              className={`btn btn-danger flex-fill ${perfil.boton_confirmar}`}
-              onClick={onConfirmar}
-              disabled={ocupado}
-            >
-              {ocupado ? accionOcupado : accion}
-            </button>
-          </div>
+          {alternativa ? (
+            <div className="d-flex flex-column gap-2">
+              <button
+                type="button"
+                className={`btn btn-tlx ${perfil.boton_confirmar}`}
+                onClick={onConfirmar}
+                disabled={ocupado}
+              >
+                {ocupado ? accionOcupado : accion}
+              </button>
+              <button
+                type="button"
+                className={`btn btn-outline-secondary ${perfil.boton_confirmar}`}
+                onClick={alternativa.onElegir}
+                disabled={ocupado}
+              >
+                {alternativa.texto}
+              </button>
+            </div>
+          ) : (
+            <div className="d-flex gap-2">
+              <button
+                type="button"
+                className={`btn btn-outline-secondary flex-fill ${perfil.boton_confirmar}`}
+                onClick={cerrar}
+                disabled={ocupado}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className={`btn btn-danger flex-fill ${perfil.boton_confirmar}`}
+                onClick={onConfirmar}
+                disabled={ocupado}
+              >
+                {ocupado ? accionOcupado : accion}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>,
