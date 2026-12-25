@@ -1,8 +1,9 @@
 ---
 title: "Beneficios de los Usuarios Fundadores en la app (Fase 8)"
 type: plan
-status: working
+status: completed
 created: "2026-12-18"
+completed: "2026-12-21"
 expires: "2027-03-18"
 related: "login-autenticacion/engineering/working/implementation-plans/2026-12-18-plan-fase8-beneficios-fundadores.md"
 branch: desarrollo
@@ -96,18 +97,20 @@ Independientes entre sí salvo donde se indica.
 
 ## Verificación
 
+Pruebas con el backend real confirmadas por el humano el 2026-12-21, junto con T5 (grupo creado).
+
 - [x] `pnpm build` sin errores de tipos ni de lint.
 - [x] Con la API simulada (`.claude/skills/verificar-pantalla/escenarios/beneficios-fundador.mjs`, 2026-12-18):
   modal con grupo, «Muy pronto» (`404`), `403 INSIGNIA_REQUIRED`, carga, cierre con X, fondo y `Escape`,
   una sola petición por visita, cuenta sin insignia, perfil ajeno y «Ver mis beneficios». El enlace no
   queda en `localStorage` ni `sessionStorage`.
-- [ ] Contra el backend de desarrollo, con una cuenta **fundadora**:
+- [x] Contra el backend de desarrollo, con una cuenta **fundadora**:
   - sin `FUNDADORES_GRUPO_URL` → el bloque aparece con «Muy pronto»;
   - con la variable → el botón abre WhatsApp en otra pestaña;
   - en DevTools: el enlace no está en `localStorage`, `sessionStorage` ni en la caché del service worker.
-- [ ] Con una cuenta **no fundadora**: el bloque no aparece y no se hace la petición.
-- [ ] Perfil de otra persona (fundadora o no): el bloque no aparece.
-- [ ] En producción, tras T5: entrar con la propia cuenta y unirse al grupo.
+- [x] Con una cuenta **no fundadora**: el bloque no aparece y no se hace la petición.
+- [x] Perfil de otra persona (fundadora o no): el bloque no aparece.
+- [x] En producción, tras T5: entrar con la propia cuenta y unirse al grupo.
 
 ## Esfuerzo estimado
 

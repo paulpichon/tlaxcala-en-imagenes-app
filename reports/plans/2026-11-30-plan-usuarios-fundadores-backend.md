@@ -11,7 +11,7 @@ related: "login-autenticacion/engineering/working/implementation-plans/2026-11-3
 
 Espejo del plan del backend: `login-autenticacion/engineering/working/implementation-plans/2026-11-30-plan-usuarios-fundadores.md` (fuente de verdad). Contrato para el frontend: `login-autenticacion/docs/specs/SPECS-FRONTEND-USUARIOS-FUNDADORES.md`. Este documento refleja el impacto y las tareas del frontend. Se actualiza al terminar cada fase del backend.
 
-Última actualización: **2026-12-14** (otorgamiento hecho desde el panel; insignia y aviso verificados en producción; campaña retirada del backend con `7e5d6fe` y `16cc766`, y del panel con `e6b9e93`; tarjetas de la campaña ocultas en el frontend con `3056fe5`). Quedan la Fase 8 (beneficios) y una limpieza menor del frontend: ver «Después del otorgamiento».
+Última actualización: **2026-12-21** (Fase 8 hecha en la app: T3, T4 y pruebas reales). Anterior: **2026-12-14** (otorgamiento hecho desde el panel; insignia y aviso verificados en producción; campaña retirada del backend con `7e5d6fe` y `16cc766`, y del panel con `e6b9e93`; tarjetas de la campaña ocultas en el frontend con `3056fe5`). Queda una limpieza menor del frontend: ver «Después del otorgamiento».
 
 ## Regla
 
@@ -46,7 +46,7 @@ Orden de ejecución ajustado el 2026-12-01: el correo de campaña (Fase 3) va an
 | 6 | 5 | `insignias` en `GET /api/usuarios/:url` y en el autor de los posteos | Hecha 2 dic; despliegue 5–9 dic | ✅ Hecha (`6261ad8`, corrección `069b16c`, `docs/api` en `3dc7c53`), contrato confirmado; ✅ desplegada a producción el 2026-12-04 (backend `main` = `5647e37`) | **F2**: insignia visible, desplegada después del backend (frontend `main` = `7fcf517`). |
 | 7 | 7 | Módulo «Campañas» en el panel: vista previa, prueba, envío en segundo plano con progreso y botón «Otorgar insignias» | 5–9 dic | ✅ **En producción**: backend el 2026-12-07 (`5fb1e01`) y panel el 2026-12-08 (`adb65b2`), probado con el envío de prueba a la cuenta propia. Alcance: recordatorio y otorgamiento. ✅ Recordatorio enviado el 2026-12-10 (79 de 79). ✅ Otorgamiento el 2026-12-14. `fundadores` se quitó del registro ese mismo día (backend `7e5d6fe`, panel `e6b9e93`): el módulo queda genérico y sin campañas | Ninguno (es del panel de administración). |
 | 8 | 6 | Spec para el frontend, `docs/api/`, README, CHANGELOG, AGENTS | 14–15 dic | 🟡 Documentación completa y retiro hecho el 2026-12-14 (`fundadores` ya no está registrada; `docs/api`, Postman y CHANGELOG al día en `f08134b`). Falta en el backend: cerrar las casillas de la Fase 6 en su plan y actualizar la tabla de estados de `SPECS-FRONTEND-USUARIOS-FUNDADORES.md` con el comportamiento posterior al cierre (hallazgo N2 de `reports/api-contract/2026-12-14_12-00-00_contrato-api.md`) | Contrato final: `/me` sigue trayendo `fundador` (con `abierto: false`) e `insignias`; perfil y posteos sin cambios. |
-| 9 | 8 | Beneficios en el producto: middleware `requiereInsignia` («probar primero») y endpoint privado con el enlace del grupo | Después del 14 dic | ⏳ Pendiente | **F5** (ver abajo). |
+| 9 | 8 | Beneficios en el producto: middleware `requiereInsignia` («probar primero») y endpoint privado con el enlace del grupo | Después del 14 dic | ✅ Hecho el 18 dic | **F5** (ver abajo), hecha el 18 dic (`0f7d266`). |
 
 > **Desplegado a producción el 2026-12-01.** Backend `main` = `1ed4466` (Fases 0–3b, variante `meta_cumplida`, `Notificacion.enlace`); frontend `main` = `bfab70b` (F1, F3, textos de la tarjeta y modal «¿Qué es un Usuario Fundador?»). Antes se probó en staging (Render): el progreso en `/inicio` y en el perfil funciona. Los ensayos de los scripts corrieron sin errores desde la Console de App Platform contra la BD real. Desde este despliegue la tarjeta de la campaña es visible en producción.
 >
@@ -253,7 +253,7 @@ Commit `c2e0ad4` (2026-12-01): `enlace?: string` en `Notificacion` (`types.ts`);
 
 **Fuera del código:** anuncio de fundadores en Instagram (14–15 dic) y plataforma del grupo (ver «Decisiones abiertas»).
 
-**Fase 8 (F5):** en curso desde el 2026-12-18 (backend en `desarrollo`; app según `reports/plans/2026-12-18-plan-beneficios-fundadores.md`). Dos de los cuatro beneficios del modal («probar primero» y el grupo directo) son una promesa pública que aún no se cumple.
+**Fase 8 (F5):** hecha en la app (`0f7d266`, plan `reports/plans/2026-12-18-plan-beneficios-fundadores.md`), con el grupo creado y las pruebas reales confirmadas por el humano el 2026-12-21. El grupo directo ya se cumple; «probar primero» tiene el soporte listo, pero aún no hay ninguna función en prueba.
 
 ## Decisiones abiertas
 
@@ -267,4 +267,4 @@ Commit `c2e0ad4` (2026-12-01): `enlace?: string` en `Notificacion` (`types.ts`);
 | ~~Ruta del perfil propio para el `url` del push del otorgamiento~~ **Confirmada (2026-12-01): `/{usuario.url}`**, recibida e incorporada por el backend (`5a0f809`). | Frontend | — |
 | ~~¿Hacer navegables las notificaciones in-app `sistema`?~~ **Decidido (2026-12-01): sí**, con el campo `enlace` (tarea F3). | Producto | — |
 | ~~Beneficios de Usuario Fundador~~ **Confirmados (2026-12-01)**: insignia permanente, Instagram (con permiso y solo con el usuario de TlaxApp), probar primero las funciones y grupo directo. | Producto | — |
-| Plataforma del grupo (Comunidad de WhatsApp o Telegram) | Producto | Antes de la Fase 8 |
+| ~~Plataforma del grupo (Comunidad de WhatsApp o Telegram)~~ **Decidido (2026-12-18): Comunidad de WhatsApp** (D1). | Producto | — |
