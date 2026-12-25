@@ -7,7 +7,7 @@ import { FiAlertCircle, FiCalendar, FiMap, FiNavigation, FiPlus, FiTrendingUp, F
 import Spinner from "@/app/components/spinner";
 import pestanas from "@/app/ui/inicio/pestanas.module.css";
 import { CUANDO, cuandoDesde, obtenerEventos, textoEventos, type Evento } from "../_datos/eventos";
-import { PERIODOS, claveDe, obtenerLugares, periodoDesde, textoFotos, textoPersonas } from "../_datos/movimiento";
+import { PERIODOS, claveDe, obtenerLugares, periodoDesde, textoConteo, type LugarMovimiento } from "../_datos/movimiento";
 import ListaEventos from "./ListaEventos";
 import ListaMovimiento, { enlaceLugar } from "./ListaMovimiento";
 import ResumenSemanal from "./ResumenSemanal";
@@ -23,6 +23,7 @@ const ESTADOS = {
   sinmapa: "Sin mapa",
   sinpermiso: "Ubicación negada",
   nofundador: "Menú de no fundador",
+  correo: "A futuro: resumen por correo",
   terceros: "A futuro: negocios y usuarios",
 } as const;
 type Estado = keyof typeof ESTADOS;
@@ -79,17 +80,31 @@ export default function Explorar() {
   );
   const puntos = useMemo<PuntoMapa[]>(() => {
     if (enEventos) return puntosDeEventos(eventos);
-    const maximo = Math.max(...lugares.map((l) => l.personas), 1);
-    return lugares.map((l, i) => ({
-      clave: claveDe(l),
-      coordenadas: l.coordenadas,
-      texto: String(i + 1),
-      etiqueta: `${l.nombre}, puesto ${i + 1}`,
-      lado: Math.round(22 + 12 * Math.sqrt(l.personas / maximo)),
-      destacado: l.enMovimiento,
-      forma: "circulo",
-    }));
-  }, [enEventos, eventos, lugares]);
+    // Lo mismo que ordena la lista da el tamaño: personas o, desde el inicio, fotos
+    const pesoDe = (l: LugarMovimiento) => (periodo === "inicio" ? l.posteos : l.personas);
+    const maximo = Math.max(...lugares.map(pesoDe), 1);
+    const municipios = lugares.filter((l) => l.tipo === "municipio");
+    return [
+      ...municipios.map((l, i): PuntoMapa => ({
+        clave: claveDe(l),
+        coordenadas: l.coordenadas,
+        texto: String(i + 1),
+        etiqueta: `${l.nombre}, puesto ${i + 1}`,
+        lado: Math.round(22 + 12 * Math.sqrt(pesoDe(l) / maximo)),
+        destacado: l.enMovimiento,
+        forma: "circulo",
+      })),
+      ...lugares.filter((l) => l.tipo === "localidad").map((l): PuntoMapa => ({
+        clave: claveDe(l),
+        coordenadas: l.coordenadas,
+        texto: l.nombre,
+        etiqueta: `${l.nombre}, localidad de ${l.nombreMunicipio}`,
+        lado: 0,
+        destacado: l.enMovimiento,
+        forma: "rotulo",
+      })),
+    ];
+  }, [enEventos, eventos, lugares, periodo]);
 
   // Si el lugar elegido no está en lo que se muestra ahora, no hay selección
   const elegido = puntos.some((p) => p.clave === seleccion) ? seleccion : null;
@@ -114,6 +129,7 @@ export default function Explorar() {
   };
 
   let titulo = enEventos ? "Próximos eventos" : "Donde más se está publicando";
+  if (!enEventos && periodo === "inicio") titulo = "Lugares con más fotos";
   if (cerca) titulo = "Más cerca de ti";
 
   return (
@@ -134,6 +150,7 @@ export default function Explorar() {
             {Object.entries(ESTADOS).map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
           </select>
         </label>
+        {enEventos && <Link href="/prototipos/explorar/resumen">Aviso del jueves</Link>}
       </div>
 
       <div className={`${estilos.capas} mx-3 my-2`} role="group" aria-label="Qué ver en el mapa">
@@ -202,8 +219,15 @@ export default function Explorar() {
                   <div className={estilos.detalle}>
                     {enEventos
                       ? "Solo ves los eventos de este lugar"
-                      : lugarElegido && `${textoPersonas(lugarElegido.personas)} · ${textoFotos(lugarElegido.posteos)}`}
+                      : lugarElegido && textoConteo(lugarElegido, periodo)}
                   </div>
+                  {lugarElegido && (lugarElegido.tipo === "localidad" || lugarElegido.localidadPrincipal) && (
+                    <div className={estilos.detalle}>
+                      {lugarElegido.tipo === "localidad"
+                        ? `En ${lugarElegido.nombreMunicipio}`
+                        : `Sobre todo en ${lugarElegido.localidadPrincipal}`}
+                    </div>
+                  )}
                 </div>
                 {!enEventos && lugarElegido && (
                   <Link href={enlaceLugar(lugarElegido, periodo)} className="btn btn-tlx flex-shrink-0">Ver fotos</Link>
@@ -249,8 +273,8 @@ export default function Explorar() {
               <div className="text-center p-4">
                 <FiMap size={40} className={`${estilos.icono_estado} mb-3`} aria-hidden="true" />
                 <p>Aún no hay publicaciones en este periodo.</p>
-                {periodo !== "7d" && (
-                  <button type="button" className="btn btn-outline-secondary me-2" onClick={() => cambiarUrl({ periodo: "7d" })}>Ver 7 días</button>
+                {periodo !== "inicio" && (
+                  <button type="button" className="btn btn-outline-secondary me-2" onClick={() => cambiarUrl({ periodo: "inicio" })}>Desde el inicio</button>
                 )}
                 <button type="button" className="btn btn-tlx">Publicar</button>
               </div>
@@ -262,7 +286,7 @@ export default function Explorar() {
 
             {enEventos && (
               <>
-                <ResumenSemanal />
+                {estado === "correo" && <ResumenSemanal />}
                 {estado !== "nofundador" && (
                   <Link href="/prototipos/explorar/sugerir" className={`${estilos.sugerir} mt-3`}>
                     <FiPlus size={18} aria-hidden="true" /> ¿Falta un evento? Sugiérelo

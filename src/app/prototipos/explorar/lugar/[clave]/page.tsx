@@ -5,7 +5,8 @@ import pantalla from "@/app/ui/configuracion/pantalla.module.css";
 import tarjeta from "@/app/ui/posteos/PosteoCard.module.css";
 import interacciones from "@/app/ui/posteos/Interacciones.module.css";
 import Marco from "../../_componentes/Marco";
-import { buscarLugar, fraseDe, periodoDesde, textoPersonas } from "../../_datos/movimiento";
+import { enlaceLugar } from "../../_componentes/ListaMovimiento";
+import { buscarLugar, claveDe, fraseDe, periodoDesde, textoFotos, textoPersonas } from "../../_datos/movimiento";
 import estilos from "../../_ui/explorar.module.css";
 
 const PUBLICACIONES = [
@@ -24,8 +25,13 @@ export default async function PaginaLugar({
   const { clave } = await params;
   const valor = (await searchParams).periodo;
   const periodo = periodoDesde(typeof valor === "string" ? valor : null);
-  const lugar = buscarLugar(clave, periodo);
-  if (!lugar) notFound();
+  const hallado = buscarLugar(clave, periodo);
+  if (!hallado) notFound();
+  const { lugar, relacionados } = hallado;
+  const esMunicipio = lugar.tipo === "municipio";
+  // En un municipio se mezclan fotos con localidad y sin ella; las antiguas solo traen el municipio
+  const lugarDe = (i: number) => (esMunicipio && i === 0 && lugar.localidadPrincipal) || lugar.nombre;
+  const fechaDe = (i: number) => (periodo === "inicio" && esMunicipio && i === 2 ? "3 de julio de 2026" : PUBLICACIONES[i].hace);
 
   return (
     <Marco>
@@ -39,7 +45,7 @@ export default async function PaginaLugar({
         </Link>
         <div className="flex-grow-1 text-center" style={{ minWidth: 0 }}>
           <h1 className={`${pantalla.titulo} m-0 text-truncate`}>{lugar.nombre}</h1>
-          <div className={`${estilos.detalle} text-truncate`}>{lugar.nombreMunicipio}, Tlaxcala</div>
+          <div className={`${estilos.detalle} text-truncate`}>{esMunicipio ? "Todo el municipio" : `${lugar.nombreMunicipio}, Tlaxcala`}</div>
         </div>
         <span className={pantalla.espaciador} />
       </div>
@@ -47,8 +53,19 @@ export default async function PaginaLugar({
       <div className={`${estilos.seccion} px-2 px-md-3 pt-3`}>
         {lugar.personas > 0 && (
           <p className={`${estilos.detalle} text-center`}>
-            {textoPersonas(lugar.personas)} {lugar.personas === 1 ? "publicó" : "publicaron"} aquí {fraseDe(periodo)}
+            {periodo === "inicio"
+              ? `${textoFotos(lugar.posteos)} de ${textoPersonas(lugar.personas)} ${fraseDe(periodo)}`
+              : `${textoPersonas(lugar.personas)} ${lugar.personas === 1 ? "publicó" : "publicaron"} aquí ${fraseDe(periodo)}`}
           </p>
+        )}
+        {relacionados.length > 0 && (
+          <div className="d-flex flex-wrap justify-content-center gap-2 mb-3">
+            {relacionados.map((r) => (
+              <Link key={claveDe(r)} href={enlaceLugar(r, periodo)} className={estilos.otro_dia}>
+                {r.tipo === "localidad" ? `Solo ${r.nombre}` : `Todo ${r.nombre}`}
+              </Link>
+            ))}
+          </div>
         )}
         {PUBLICACIONES.map((p, i) => (
           <article key={i} className={`card shadow-sm mb-4 overflow-hidden ${tarjeta.tarjeta}`}>
@@ -56,7 +73,7 @@ export default async function PaginaLugar({
               <span className={`${estilos.avatar} me-2`}><FiUser size={20} aria-hidden="true" /></span>
               <div style={{ minWidth: 0 }}>
                 <div className={`${tarjeta.nombre} text-truncate`}>Persona de ejemplo {i + 1}</div>
-                <div className={`${tarjeta.url} text-truncate`}>@ejemplo-{i + 1} · {lugar.nombre}</div>
+                <div className={`${tarjeta.url} text-truncate`}>@ejemplo-{i + 1} · {lugarDe(i)}</div>
               </div>
             </div>
             <div className={estilos.foto}><FiImage size={40} aria-hidden="true" /><span>Foto de ejemplo</span></div>
@@ -68,7 +85,7 @@ export default async function PaginaLugar({
                 </span>
               </div>
               {p.texto && <p className="mb-1 text-break">{p.texto}</p>}
-              <p className="text-muted small mb-0">{p.hace}</p>
+              <p className="text-muted small mb-0">{fechaDe(i)}</p>
             </div>
           </article>
         ))}

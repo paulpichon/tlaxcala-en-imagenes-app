@@ -58,6 +58,16 @@
   border-color: var(--tlx-cafe);
   background-color: var(--tlx-beige);
 }
+/* Localidad que sale aparte: su nombre, sin puesto */
+.burbuja_rotulo {
+  width: auto;
+  height: auto;
+}
+.rotulo {
+  padding: 1px 8px;
+  font-size: var(--tlx-letra-xs);
+  white-space: nowrap;
+}
 .burbuja[aria-pressed="true"] .punto {
   background-color: var(--tlx-cafe);
   color: var(--tlx-fondo);
@@ -138,6 +148,14 @@
   color: var(--tlx-texto);
   text-decoration: none;
 }
+/* Alineada con el nombre de su municipio: 28px del puesto y 12px de separación */
+.fila_localidad {
+  min-height: 56px;
+  padding-left: 48px;
+}
+.icono_localidad {
+  color: var(--tlx-cafe-enlace);
+}
 .fila_elegida {
   background-color: var(--tlx-beige-suave);
 }
@@ -199,6 +217,18 @@
   background-color: var(--tlx-fondo-gris);
   color: var(--tlx-texto-secundario);
   font-size: var(--tlx-letra-sm);
+}
+
+/* Aviso de los jueves */
+.aviso_icono {
+  display: flex;
+  flex: 0 0 50px;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  border: 1px solid var(--tlx-borde);
+  border-radius: var(--tlx-radio-pildora);
+  color: var(--tlx-cafe-enlace);
 }
 
 /* Que «Fin de semana» quepa en una línea a 360 px */

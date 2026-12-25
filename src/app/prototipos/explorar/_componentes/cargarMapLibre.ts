@@ -27,7 +27,7 @@ export interface Marcador {
 }
 export interface MapLibre {
   Map: new (opciones: Record<string, unknown>) => Mapa;
-  Marker: new (opciones: { element: HTMLElement }) => Marcador;
+  Marker: new (opciones: { element: HTMLElement; anchor?: "center" | "top"; offset?: [number, number] }) => Marcador;
   NavigationControl: new (opciones: { showCompass: boolean }) => object;
 }
 

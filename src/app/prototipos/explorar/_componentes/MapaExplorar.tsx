@@ -17,10 +17,10 @@ export interface PuntoMapa {
   texto: string;
   /** Nombre para lectores de pantalla */
   etiqueta: string;
-  /** Diámetro en px */
+  /** Diámetro en px. Los rótulos se ajustan a su texto. */
   lado: number;
   destacado: boolean;
-  forma: "circulo" | "cuadro";
+  forma: "circulo" | "cuadro" | "rotulo";
 }
 
 interface Props {
@@ -34,6 +34,8 @@ interface Props {
 /** Rectángulo mucho mayor que el área visible: el velo cubre todo menos Tlaxcala. */
 const EXTERIOR: [number, number][] = [[-110, 10], [-86, 10], [-86, 30], [-110, 30], [-110, 10]];
 const OPACIDAD_VELO = 0.6;
+/** El rótulo de una localidad va debajo de su punto, para no tapar el número de su municipio. */
+const BAJADA_ROTULO = 18;
 
 /** Aclara lo que queda fuera de Tlaxcala y dibuja su contorno (línea café con borde blanco). */
 function dibujarContorno(m: Mapa) {
@@ -145,22 +147,23 @@ export default function MapaExplorar({ puntos, seleccion, onSeleccionar, onError
     // Los que queden detrás se separan al acercar el mapa
     marcadores.current = puntos
       .map(({ clave, coordenadas, texto, etiqueta, lado, destacado, forma }, indice) => {
+        const esRotulo = forma === "rotulo";
         const boton = document.createElement("button");
         const punto = document.createElement("span");
         boton.type = "button";
-        boton.className = estilos.burbuja;
+        boton.className = `${estilos.burbuja} ${esRotulo ? estilos.burbuja_rotulo : ""}`;
         boton.style.zIndex = clave === seleccion ? "20" : String(Math.max(10 - indice, 0));
         boton.setAttribute("aria-label", etiqueta);
         boton.setAttribute("aria-pressed", String(clave === seleccion));
-        punto.className = `${estilos.punto} ${destacado ? estilos.punto_activo : ""} ${forma === "cuadro" ? estilos.punto_cuadro : ""}`;
-        punto.style.width = punto.style.height = `${lado}px`;
+        punto.className = `${estilos.punto} ${destacado ? estilos.punto_activo : ""} ${forma === "cuadro" ? estilos.punto_cuadro : ""} ${esRotulo ? estilos.rotulo : ""}`;
+        if (!esRotulo) punto.style.width = punto.style.height = `${lado}px`;
         punto.textContent = texto;
         boton.append(punto);
         boton.addEventListener("click", (e) => {
           e.stopPropagation();
           avisos.current.onSeleccionar(clave);
         });
-        return new ml.Marker({ element: boton }).setLngLat(coordenadas).addTo(m);
+        return new ml.Marker({ element: boton, ...(esRotulo && { anchor: "top", offset: [0, BAJADA_ROTULO] }) }).setLngLat(coordenadas).addTo(m);
       });
 
     return () => marcadores.current.forEach((marcador) => marcador.remove());

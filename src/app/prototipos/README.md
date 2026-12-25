@@ -4,8 +4,8 @@ Pantallas con **datos falsos** para revisar el diseño. No llaman al backend y n
 
 - **Explorar:** `pnpm dev` y abrir `http://localhost:3000/prototipos/explorar` (o el puerto que use Next). No necesita sesión ni backend. Abre en Eventos, la primera capa que se va a construir; Movimiento va después.
 - **Ficha de un evento:** su barra amarilla cambia entre «aún no empieza», «en curso» y «ya terminó», y «Ver sin cuenta» muestra lo que ve quien recibe el enlace.
-- **Otras pantallas:** `/prototipos/explorar/resumen` (correo de los jueves) y `/prototipos/explorar/sugerir`.
-- La barra amarilla permite probar cada estado: normal, cargando, vacío, error, sin mapa, sin permiso de ubicación, el menú de quien no es fundador y eventos de negocios y usuarios («A futuro»).
+- **Otras pantallas:** `/prototipos/explorar/resumen` (aviso de los jueves; con `?vista=correo`, el correo que viene después del estreno) y `/prototipos/explorar/sugerir`.
+- La barra amarilla permite probar cada estado: normal, cargando, vacío, error, sin mapa, sin permiso de ubicación, el menú de quien no es fundador y, «A futuro», el resumen por correo y los eventos de negocios y usuarios.
 - En producción responden `404` (`layout.tsx`).
 - Plan: `reports/plans/2026-12-22-plan-explorar.md`.
 
@@ -25,6 +25,12 @@ Pantallas con **datos falsos** para revisar el diseño. No llaman al backend y n
 | Ubicación fija en el centro de Tlaxcala | Ubicación real, calculada en el teléfono |
 | Publicaciones sin foto ni acciones | `PosteoCard` con `useInfinitePosts` |
 
+## Propuesta por confirmar con la medición (2026-12-24)
+
+- Movimiento por municipio: un círculo numerado por cada uno.
+- Una localidad con 3 personas o más (Val'Quirico) sale aparte: rótulo con su nombre en el mapa y renglón dentro de su municipio en la lista, sin puesto, para que no parezca que se suma.
+- «Desde el inicio»: ordena por fotos y no usa «En movimiento».
+
 ## Decidido con el prototipo (Paúl, 2026-12-22)
 
 - Mapa arriba y lista abajo.
@@ -32,7 +38,7 @@ Pantallas con **datos falsos** para revisar el diseño. No llaman al backend y n
 - Movimiento sin vista de 24 horas ni actualización automática.
 - Nombres cortos: «Apizaco», no «Ciudad de Apizaco».
 - El mapa dibuja el contorno de Tlaxcala (`_datos/contorno.ts`, a partir de `paulpichon/tlaxcala-geojson-2025`) y aclara lo que queda fuera.
-- Los lugares vecinos (Tlaxcala y Chiautempan, Val'Quirico y Zacatelco) se enciman en el teléfono con el estado completo a la vista. Se dejan así: se separan al acercar y todos están en la lista.
+- Los lugares vecinos (Tlaxcala y Chiautempan, Tetlatlahuca y Zacatelco) se enciman en el teléfono con el estado completo a la vista. Se dejan así: se separan al acercar y todos están en la lista.
 - Los círculos miden de 22 a 34 px, menos que los 44 px del estándar, porque a 44 px se roban el toque entre sí. La lista sí cumple.
 
 Para quitarlo todo basta con borrar la carpeta `src/app/prototipos`.

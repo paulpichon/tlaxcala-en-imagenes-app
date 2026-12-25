@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { FiCalendar } from "react-icons/fi";
+import notificaciones from "@/app/ui/notificaciones/Notificaciones.module.css";
 import Encabezado from "../_componentes/Encabezado";
 import Marco from "../_componentes/Marco";
 import { obtenerEventos, textoDia, textoEventos, textoHora, type Evento } from "../_datos/eventos";
@@ -7,15 +9,44 @@ import estilos from "../_ui/explorar.module.css";
 
 const MAXIMO = 6;
 
-/** Cómo se vería el correo de los jueves. El correo real necesita su propia plantilla HTML. */
-export default async function PaginaResumen() {
+/**
+ * Resumen de los jueves. Se estrena como aviso en la app y push; `?vista=correo` muestra
+ * el correo, que viene después y necesita su propia plantilla HTML.
+ */
+export default async function PaginaResumen({
+  searchParams,
+}: {
+  searchParams: Promise<{ vista?: string | string[] }>;
+}) {
   await connection(); // las fechas dependen de hoy
+  const enCorreo = (await searchParams).vista === "correo";
   // Una feria de varios días ocupa un solo renglón
   const series = new Map<string, Evento[]>();
   for (const e of obtenerEventos("fin")) {
     if (e.estado !== "cancelado") series.set(e.serie ?? e.id, [...(series.get(e.serie ?? e.id) ?? []), e]);
   }
   const eventos = [...series.values()];
+
+  if (!enCorreo) {
+    return (
+      <Marco>
+        <Encabezado titulo="Notificaciones" volver="/prototipos/explorar" etiqueta="Volver a Eventos" />
+        <div className={`${estilos.seccion} px-3 pt-3`}>
+          <p className={estilos.detalle}>Ejemplo del aviso de los jueves a las 10:00. Abre los eventos del fin de semana.</p>
+          <div className={`list-group-item ${notificaciones.tarjeta} ${notificaciones.no_leida}`}>
+            <Link href="/prototipos/explorar?cuando=fin" className={`${notificaciones.contenido} text-decoration-none`}>
+              <span className={estilos.aviso_icono}><FiCalendar size={24} aria-hidden="true" /></span>
+              <span className="flex-grow-1" style={{ minWidth: 0 }}>
+                <span className="d-block text-break fw-semibold mb-1">Este fin en Tlaxcala: {textoEventos(eventos.length)}</span>
+                <small className="text-secondary">Jueves, 10:00</small>
+              </span>
+              <span className={notificaciones.punto}><span className="visually-hidden">No leída</span></span>
+            </Link>
+          </div>
+        </div>
+      </Marco>
+    );
+  }
 
   return (
     <Marco>

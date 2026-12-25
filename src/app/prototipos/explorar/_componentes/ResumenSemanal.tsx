@@ -6,7 +6,7 @@ import { FiCheck, FiMail } from "react-icons/fi";
 import { resumen } from "../_datos/eventos";
 import estilos from "../_ui/explorar.module.css";
 
-/** El correo es opcional y nace apagado: solo llega a quien lo pide aquí. */
+/** Después del estreno. El correo es opcional y nace apagado: solo llega a quien lo pide aquí. */
 export default function ResumenSemanal() {
   const [activo, setActivo] = useState(resumen.activo);
   const alternar = () => {
@@ -29,7 +29,7 @@ export default function ResumenSemanal() {
         >
           {activo ? <><FiCheck size={18} aria-hidden="true" /> Lo recibes</> : "Quiero recibirlo"}
         </button>
-        <Link href="/prototipos/explorar/resumen" className={estilos.enlace_mapa}>Ver ejemplo</Link>
+        <Link href="/prototipos/explorar/resumen?vista=correo" className={estilos.enlace_mapa}>Ver ejemplo</Link>
       </div>
     </aside>
   );
