@@ -101,4 +101,4 @@ No reutilizar `PublicacionUsuario`: tiene sugerencias y textos propios de `/inic
 
 ## Regla nueva para las siguientes funciones
 
-Desde el 2026-12-22, **toda función grande se estrena primero con Usuarios Fundadores**. Explorar es la primera. Falta pasarla a `AGENTS.md` cuando termine el trabajo en curso.
+Desde el 2026-12-22, **toda función grande se estrena primero con Usuarios Fundadores**. Explorar es la primera. Está en `AGENTS.md` desde el 2026-12-25.

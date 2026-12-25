@@ -226,7 +226,8 @@ Plan: `reports/plans/2026-11-30-plan-usuarios-fundadores-backend.md`. Contrato: 
   - El enlace del grupo lo da `GET /api/usuarios/fundadores/grupo` (`obtenerGrupoFundadores`, `src/lib/fundadoresApi.ts`). Se pide al abrir el modal, nunca al tocar «Unirme al grupo» (Safari en iOS bloquea abrir otra pestaña tras un `await`), y `pedidoRef` evita repetirlo al reabrir (límite de 10 / 15 min).
   - El enlace vive solo en memoria: nunca en el código, el almacenamiento del navegador, la caché del service worker ni los logs. Sin enlace (`404`, `403`, `429`, `5xx` o host no permitido) se muestra «Muy pronto».
   - Los textos no nombran la plataforma del grupo (hoy WhatsApp), porque puede cambiar. Un host nuevo se agrega en el backend y en `HOSTS_GRUPO`.
-- **Funciones en prueba para fundadores:** todavía no hay ninguna. Se envuelven en `SoloFundadores` (su comentario explica cómo usarlo y retirarlo). El backend las protege con `requiereInsignia('fundador')`, que responde `403 INSIGNIA_REQUIRED`: no es un error de sesión, y `getUserMessage` ya da su mensaje.
+- **Regla permanente: toda función grande se estrena primero con Usuarios Fundadores** (decisión del 2026-12-22) y se abre a todos después de al menos una semana completa de prueba y con aprobación humana. Al abrirla, primero el backend quita `requiereInsignia` y después la app quita `SoloFundadores`.
+- **Funciones en prueba para fundadores:** todavía no hay ninguna; la primera será Explorar (`reports/plans/2026-12-22-plan-explorar.md`). Se envuelven en `SoloFundadores` (su comentario explica cómo usarlo y retirarlo). El backend las protege con `requiereInsignia('fundador')`, que responde `403 INSIGNIA_REQUIRED`: no es un error de sesión, y `getUserMessage` ya da su mensaje.
 
 ## Seguir y «A quién seguir»
 
