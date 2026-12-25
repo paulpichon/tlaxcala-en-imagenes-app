@@ -86,6 +86,8 @@ Al implementarse el backend, mandan los contratos de `docs/specs/`.
 
 ## F. Capa Movimiento (T5 a T8), durante la prueba de Eventos
 
+> **Por confirmar con la medición (2026-12-24):** burbujas por municipio, burbuja propia para localidades destacadas y una vista «Desde el inicio». Cambiaría F3 a F5 y F7. Detalle en §2 de la especificación de Movimiento. No empezar F sin esa confirmación.
+
 - [ ] **F1.** Tipos de la respuesta en `src/types/types.ts` y `src/lib/explorarApi.ts` con `obtenerMovimiento(periodo)`.
 - [ ] **F2.** Pedir los datos al entrar y al cambiar de periodo, **sin refresco automático**. Guardar cada periodo 60 s en memoria.
 - [ ] **F3.** Selector de capas «Eventos | Movimiento». Periodos «Fin de semana» y «7 días» (inicial) y lista «Donde más se está publicando». Con 3 personas o más, etiqueta «En movimiento» (usar `enMovimiento`, no recalcular).
