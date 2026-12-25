@@ -8,7 +8,13 @@ related: "login-autenticacion/engineering/working/implementation-plans/2026-12-2
 
 # Plan app: Explorar
 
-> **EN ESPERA. No implementar.** Decisión de Paúl del 2026-12-22: no se empieza hasta que termine la implementación en curso del panel de administración. Empieza solo cuando él lo indique.
+> **EN CURSO.** Paúl dio la señal de inicio el 2026-12-24. Empieza el backend; la app sigue cuando exista el contrato de Eventos en `docs/specs/`. A1 se puede adelantar.
+
+**Decisiones del 2026-12-24** (detalle en el plan del backend, §2):
+
+- «Abrir a todos» = las cuentas que ya existen. Reabrir el registro va aparte, pero el lanzamiento al público debería salir al mismo tiempo.
+- El resumen semanal se estrena solo con el aviso en la app y el push. El correo se agrega después.
+- El Reto de la Semana se pospone.
 
 Parte de la app. El plan del backend es la fuente de verdad de fases, calendario y decisiones. Diseño y contratos provisionales, en `login-autenticacion/engineering/working/feature-specs/`:
 
@@ -31,13 +37,13 @@ Al implementarse el backend, mandan los contratos de `docs/specs/`.
 
 ## A. Eventos: lista y ficha (V6 y V7), sin mapa
 
-- [ ] **A1.** `evento_recordatorio`, `evento_cambio` y `resumen_semanal` en `types.ts`, `NotificacionItem` y `Notificaciones`. En la configuración, sus preferencias: el correo del resumen nace apagado.
+- [ ] **A1.** `evento_recordatorio`, `evento_cambio` y `resumen_semanal` en `types.ts`, `NotificacionItem` y `Notificaciones`. En la configuración, sus preferencias de push. La del correo del resumen se agrega cuando exista.
 - [ ] **A2.** Tipos de la respuesta y `src/lib/explorarApi.ts`.
 - [ ] **A3.** `/explorar` con «Hoy», «Este fin» (inicial) y «30 días», agrupada por día. Pide los datos al abrir, sin refresco automático. Sin selector de capas mientras solo exista Eventos.
 - [ ] **A4.** `/explorar/evento/[id]`: «Voy a ir», recordatorio prometido solo si `recordatorioAt` existe, «Cómo llegar» y «Otros días» de la serie.
 - [ ] **A5.** Al apuntarse sin push activo, ofrecer activarlo con `usePushNotifications`. «Agregar a mi calendario» con un `.ics`.
 - [ ] **A6.** «Publicar mi foto», desde que empieza hasta 7 días después de terminar: abre `CrearPosteoModal` con municipio y localidad ya elegidos, que se pueden cambiar.
-- [ ] **A7.** Tarjeta del resumen semanal: pedirlo y dejarlo.
+- [ ] **A7.** (Después del estreno, con el correo.) Tarjeta del resumen semanal: pedirlo y dejarlo.
 - [ ] **A8.** «Sugerir un evento», solo fundadores. Es lo primero si hay que recortar.
 - [ ] **A9.** Estados: cargando, vacío, error, `429`, `INSIGNIA_REQUIRED`, cancelado y terminado.
 
@@ -57,7 +63,7 @@ Al implementarse el backend, mandan los contratos de `docs/specs/`.
 
 - [ ] **C1.** «Cerca de mí» pide permiso al tocarlo y calcula la distancia en el teléfono. **No enviar ni guardar las coordenadas**: no usar `useObtenerUbicacion`, que las manda al backend.
 - [ ] **C2.** Menú, **solo para fundadores durante la prueba**: «Explorar» en el lugar de «Configuraciones», y esta en «Cuenta» junto a Favoritos. Los demás conservan el menú actual, para que nadie pierda el acceso a su configuración.
-- [ ] **C3.** Borrador del cambio en la política de privacidad: el servidor del mapa recibe la IP, el registro de uso de Explorar y el resumen por correo. Requiere aprobación humana.
+- [ ] **C3.** Borrador del cambio en la política de privacidad: el servidor del mapa recibe la IP y el registro de uso de Explorar. El resumen por correo se agrega cuando exista. Requiere aprobación humana.
 
 ## D. Verificación
 
