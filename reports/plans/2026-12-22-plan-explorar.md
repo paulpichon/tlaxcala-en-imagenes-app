@@ -86,7 +86,7 @@ Al implementarse el backend, mandan los contratos de `docs/specs/`.
 
 ## F. Capa Movimiento (T5 a T8), durante la prueba de Eventos
 
-> **Por confirmar con la medición (2026-12-24):** burbujas por municipio, burbuja propia para localidades destacadas y una vista «Desde el inicio». Cambiaría F3 a F5 y F7. Detalle en §2 de la especificación de Movimiento. No empezar F sin esa confirmación.
+> **Confirmado con la medición (Paúl, 2026-12-25):** burbujas por municipio y periodos «30 días» (inicial) y «Desde el inicio». Se posponen la burbuja por localidad, «7 días» y «Fin de semana». Cambia F3 a F5 y F7: ajustarlas con el contrato antes de empezar F. Detalle en §2 de la especificación de Movimiento.
 
 - [ ] **F1.** Tipos de la respuesta en `src/types/types.ts` y `src/lib/explorarApi.ts` con `obtenerMovimiento(periodo)`.
 - [ ] **F2.** Pedir los datos al entrar y al cambiar de periodo, **sin refresco automático**. Guardar cada periodo 60 s en memoria.
