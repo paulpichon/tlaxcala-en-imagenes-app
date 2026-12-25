@@ -1,0 +1,353 @@
+/* Prototipo de Explorar. En la versión real pasa a src/app/ui/explorar/ */
+
+.prototipo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  border-bottom: 1px solid var(--tlx-aviso-borde);
+  background-color: var(--tlx-aviso-fondo);
+  color: var(--tlx-aviso-texto);
+  font-size: var(--tlx-letra-sm);
+}
+
+/* Mapa */
+.mapa {
+  position: relative;
+  z-index: 0; /* los marcadores no tapan los encabezados fijos */
+  height: 44vh;
+  height: 44dvh;
+  min-height: 280px;
+  max-height: 420px;
+  border-bottom: 1px solid var(--tlx-borde);
+  background-color: var(--tlx-fondo-gris);
+}
+.lienzo {
+  width: 100%;
+  height: 100%;
+}
+.burbuja {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  pointer-events: none; /* solo responde el círculo: los 44px taparían a los vecinos */
+}
+.punto {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--tlx-beige-hover);
+  border-radius: var(--tlx-radio-pildora);
+  background-color: var(--tlx-beige-suave);
+  color: var(--tlx-cafe);
+  font-size: var(--tlx-letra-sm);
+  font-weight: 700;
+}
+.punto {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.punto_activo {
+  border-color: var(--tlx-cafe);
+  background-color: var(--tlx-beige);
+}
+.burbuja[aria-pressed="true"] .punto {
+  background-color: var(--tlx-cafe);
+  color: var(--tlx-fondo);
+}
+.burbuja:focus-visible {
+  outline: 0;
+}
+.burbuja:focus-visible .punto {
+  box-shadow: 0 0 0 0.25rem var(--tlx-cafe-enlace);
+}
+.aviso_mapa {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--tlx-fondo-gris);
+  color: var(--tlx-texto-secundario);
+  font-size: var(--tlx-letra-sm);
+}
+
+/* Lugar elegido en el mapa */
+.ficha {
+  border: 1px solid var(--tlx-beige);
+  border-radius: var(--tlx-radio-tarjeta);
+  background-color: var(--tlx-beige-suave);
+}
+.cerrar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+}
+
+/* Lista. El margen inferior evita que el menú fijo tape el final. */
+.seccion {
+  padding-bottom: 96px;
+}
+.titulo {
+  font-size: var(--tlx-letra-md);
+  font-weight: 600;
+}
+.cerca {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--tlx-borde);
+  border-radius: var(--tlx-radio-pildora);
+  background-color: var(--tlx-fondo);
+  font-size: var(--tlx-letra-sm);
+  font-weight: 600;
+}
+.cerca::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+.cerca_activa {
+  border-color: var(--tlx-beige);
+  background-color: var(--tlx-beige);
+  color: var(--tlx-cafe);
+}
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--tlx-borde);
+  color: var(--tlx-texto);
+  text-decoration: none;
+}
+.fila_elegida {
+  background-color: var(--tlx-beige-suave);
+}
+.fila:focus-visible {
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .fila:hover {
+    background-color: var(--tlx-fondo-gris);
+  }
+}
+.puesto {
+  flex: 0 0 28px;
+  color: var(--tlx-cafe-enlace);
+  font-size: var(--tlx-letra-lg);
+  font-weight: 700;
+  text-align: center;
+}
+.nombre {
+  font-weight: 600;
+}
+.detalle {
+  color: var(--tlx-texto-secundario);
+  font-size: var(--tlx-letra-sm);
+}
+.insignia {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--tlx-radio-pildora);
+  background-color: var(--tlx-beige);
+  color: var(--tlx-cafe);
+  font-size: var(--tlx-letra-xs);
+  font-weight: 600;
+}
+.icono_estado {
+  color: var(--tlx-beige);
+}
+
+/* Publicaciones de ejemplo */
+.avatar {
+  display: flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border-radius: var(--tlx-radio-pildora);
+  background-color: var(--tlx-beige-suave);
+  color: var(--tlx-cafe);
+}
+.foto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  aspect-ratio: 4 / 5;
+  background-color: var(--tlx-fondo-gris);
+  color: var(--tlx-texto-secundario);
+  font-size: var(--tlx-letra-sm);
+}
+
+/* Que «Fin de semana» quepa en una línea a 360 px */
+.pestanas .periodo {
+  padding: 0 4px;
+  font-size: var(--tlx-letra-sm);
+  white-space: nowrap;
+}
+
+/* Selector de capa: Movimiento | Eventos */
+.capas {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--tlx-radio-pildora);
+  background-color: var(--tlx-fondo-gris);
+}
+.capa {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--tlx-radio-pildora);
+  background-color: transparent;
+  color: var(--tlx-texto-secundario);
+  font-weight: 600;
+}
+.capa_activa {
+  background-color: var(--tlx-beige);
+  color: var(--tlx-cafe);
+}
+.capa:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 0.25rem var(--tlx-foco);
+}
+
+/* Eventos: cuadro, para no confundir su número con un puesto del Top 10 */
+.punto_cuadro {
+  border-radius: var(--tlx-radio);
+}
+.dia {
+  color: var(--tlx-cafe-enlace);
+  font-size: var(--tlx-letra-base);
+  font-weight: 600;
+}
+.dos_lineas {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.etiqueta {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 1px 8px;
+  border: 1px solid var(--tlx-borde);
+  border-radius: var(--tlx-radio-pildora);
+  color: var(--tlx-texto-secundario);
+  font-size: var(--tlx-letra-xs);
+  font-weight: 600;
+}
+.etiqueta_peligro {
+  border-color: var(--tlx-peligro);
+  color: var(--tlx-peligro);
+}
+.etiqueta_aviso {
+  border-color: var(--tlx-aviso-borde);
+  background-color: var(--tlx-aviso-fondo);
+  color: var(--tlx-aviso-texto);
+}
+
+/* Ficha de un evento */
+.cartel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  aspect-ratio: 16 / 9;
+  background-color: var(--tlx-fondo-gris);
+  color: var(--tlx-texto-secundario);
+  font-size: var(--tlx-letra-sm);
+}
+.titulo_evento {
+  font-size: var(--tlx-letra-xl);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.dato {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+}
+.dato > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--tlx-cafe-enlace);
+}
+.enlace_mapa {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+}
+.boton_voy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.publicador {
+  border-top: 1px solid var(--tlx-borde);
+}
+
+/* Otros días de una feria, sugerencias, vista sin cuenta y correo de ejemplo */
+.otro_dia,
+.sugerir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--tlx-borde);
+  border-radius: var(--tlx-radio-pildora);
+  color: var(--tlx-texto);
+  font-weight: 600;
+  text-decoration: none;
+}
+.sugerir {
+  display: flex;
+}
+.publica {
+  max-width: 640px;
+  min-height: 100vh;
+  margin: 0 auto;
+}
+.publica_marca {
+  color: var(--tlx-cafe);
+  font-size: var(--tlx-letra-lg);
+  font-weight: 700;
+}
+.correo {
+  border: 1px solid var(--tlx-borde);
+  border-radius: var(--tlx-radio-tarjeta);
+}

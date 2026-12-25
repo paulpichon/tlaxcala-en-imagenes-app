@@ -1,0 +1,96 @@
+---
+title: "Explorar: agenda de eventos y mapa de Tlaxcala"
+type: plan
+status: working
+created: "2026-12-22"
+related: "login-autenticacion/engineering/working/implementation-plans/2026-12-22-plan-explorar.md"
+---
+
+# Plan app: Explorar
+
+> **EN ESPERA. No implementar.** Decisión de Paúl del 2026-12-22: no se empieza hasta que termine la implementación en curso del panel de administración. Empieza solo cuando él lo indique.
+
+Parte de la app. El plan del backend es la fuente de verdad de fases, calendario y decisiones. Diseño y contratos provisionales, en `login-autenticacion/engineering/working/feature-specs/`:
+
+- `2026-12-22-feature-spec-explorar-eventos.md`: **primera capa**, tareas V6 a V9.
+- `2026-12-22-feature-spec-explorar-movimiento.md`: segunda capa, tareas T5 a T8. Su §5.2 describe el mapa, que se hace con Eventos.
+
+Al implementarse el backend, mandan los contratos de `docs/specs/`.
+
+**Prototipo con datos falsos:** `src/app/prototipos/explorar` (ver su `README.md`). Es la base visual. No cuenta como tarea hecha y se borra al terminar la versión real.
+
+**Resumen:** `/explorar` abre con los eventos de Tlaxcala en una lista y un mapa. Se estrena solo para Usuarios Fundadores. Movimiento se construye mientras los fundadores prueban Eventos, y pasa su propia semana de prueba.
+
+## Orden con el backend
+
+1. **App:** reconocer los tipos de aviso nuevos (A1), desplegado antes que nada.
+2. Backend de Eventos, desplegado.
+3. App, visible solo para fundadores.
+4. Una semana completa de prueba y correcciones.
+5. Apertura: primero el backend quita `requiereInsignia`; después la app quita `SoloFundadores`.
+
+## A. Eventos: lista y ficha (V6 y V7), sin mapa
+
+- [ ] **A1.** `evento_recordatorio`, `evento_cambio` y `resumen_semanal` en `types.ts`, `NotificacionItem` y `Notificaciones`. En la configuración, sus preferencias: el correo del resumen nace apagado.
+- [ ] **A2.** Tipos de la respuesta y `src/lib/explorarApi.ts`.
+- [ ] **A3.** `/explorar` con «Hoy», «Este fin» (inicial) y «30 días», agrupada por día. Pide los datos al abrir, sin refresco automático. Sin selector de capas mientras solo exista Eventos.
+- [ ] **A4.** `/explorar/evento/[id]`: «Voy a ir», recordatorio prometido solo si `recordatorioAt` existe, «Cómo llegar» y «Otros días» de la serie.
+- [ ] **A5.** Al apuntarse sin push activo, ofrecer activarlo con `usePushNotifications`. «Agregar a mi calendario» con un `.ics`.
+- [ ] **A6.** «Publicar mi foto», desde que empieza hasta 7 días después de terminar: abre `CrearPosteoModal` con municipio y localidad ya elegidos, que se pueden cambiar.
+- [ ] **A7.** Tarjeta del resumen semanal: pedirlo y dejarlo.
+- [ ] **A8.** «Sugerir un evento», solo fundadores. Es lo primero si hay que recortar.
+- [ ] **A9.** Estados: cargando, vacío, error, `429`, `INSIGNIA_REQUIRED`, cancelado y terminado.
+
+## B. Mapa (V7b)
+
+- [ ] **B1.** `maplibre-gl` con versión exacta. Correr `dependency-auditor`.
+- [ ] **B2.** `MapaExplorar` con `next/dynamic` y `ssr: false`, cargado solo en `/explorar`. Comprobar que `/inicio` no descarga la librería.
+- [ ] **B3.** `NEXT_PUBLIC_MAPA_ESTILO_URL` en `.env.example`, en local y en Vercel.
+- [ ] **B4.** Una fuente GeoJSON por capa. Primero `eventos`; el componente recibe puntos y no sabe qué capa muestra, para agregar `movimiento` y `negocios` después.
+- [ ] **B5.** Ocultar los puntos de interés del mapa base (`source-layer: poi`), limitar la vista a Tlaxcala y activar `cooperativeGestures`.
+- [ ] **B5b.** Contorno de Tlaxcala y textos del mapa en español, como en el prototipo.
+- [ ] **B6.** Mapa y lista comparten la selección. Cambiar de fechas no mueve el mapa.
+- [ ] **B7.** Crédito a OpenStreetMap visible por encima del menú inferior.
+- [ ] **B8.** Si el mapa falla o no hay WebGL, la lista sigue funcionando.
+
+## C. Cerca de mí, menú y privacidad (V7)
+
+- [ ] **C1.** «Cerca de mí» pide permiso al tocarlo y calcula la distancia en el teléfono. **No enviar ni guardar las coordenadas**: no usar `useObtenerUbicacion`, que las manda al backend.
+- [ ] **C2.** Menú, **solo para fundadores durante la prueba**: «Explorar» en el lugar de «Configuraciones», y esta en «Cuenta» junto a Favoritos. Los demás conservan el menú actual, para que nadie pierda el acceso a su configuración.
+- [ ] **C3.** Borrador del cambio en la política de privacidad: el servidor del mapa recibe la IP, el registro de uso de Explorar y el resumen por correo. Requiere aprobación humana.
+
+## D. Verificación
+
+- [ ] Skill `estandar-diseno` para construir y `verificar-pantalla` a 360, 390, 768 y 1280 px.
+- [ ] PWA instalada en un iPhone y en un Android: gestos del mapa, permiso de ubicación, push, compartir y scroll.
+- [ ] Con teclado y lector de pantalla se puede elegir fecha y abrir un evento sin usar el mapa.
+- [ ] «Atrás» desde un evento regresa a la misma lista.
+- [ ] Una cuenta que no es fundadora no ve Explorar y su menú no cambió.
+- [ ] `contrato-api` contra el contrato ya actualizado.
+
+## E. Apertura a todos (V7c y V9), con aprobación de Paúl
+
+- [ ] Backend ya desplegado sin `requiereInsignia`, salvo en sugerencias.
+- [ ] Quitar `SoloFundadores` y su etiqueta; aplicar el menú nuevo a todos.
+- [ ] Ficha de evento sin cuenta, generada en el servidor, con vista previa (Open Graph) y datos `Event`. Revisar qué protege hoy las rutas y `robots.ts`. Las demás pantallas de Explorar siguen pidiendo sesión.
+- [ ] «Compartir», que no se muestra durante la prueba.
+- [ ] Tras crear cuenta o iniciar sesión, volver al evento. Solo aceptar rutas internas.
+- [ ] Probar un enlace real en WhatsApp, en un teléfono sin sesión.
+- [ ] Publicar la política de privacidad.
+
+## F. Capa Movimiento (T5 a T8), durante la prueba de Eventos
+
+- [ ] **F1.** Tipos de la respuesta en `src/types/types.ts` y `src/lib/explorarApi.ts` con `obtenerMovimiento(periodo)`.
+- [ ] **F2.** Pedir los datos al entrar y al cambiar de periodo, **sin refresco automático**. Guardar cada periodo 60 s en memoria.
+- [ ] **F3.** Selector de capas «Eventos | Movimiento». Periodos «Fin de semana» y «7 días» (inicial) y lista «Donde más se está publicando». Con 3 personas o más, etiqueta «En movimiento» (usar `enMovimiento`, no recalcular).
+- [ ] **F4.** `/explorar/lugar/[municipio]/[localidadClave]` con un componente nuevo sobre `useInfinitePosts` y `PosteoCard`. URL inicial con `municipio`, `localidadClave` e `incluirPropios=true`; después, `pagination.next` tal cual. `claveCache` propia por lugar.
+- [ ] **F5.** El feed del lugar debe funcionar al abrir el enlace directo, sin venir de la lista: si no hay nombre en memoria, tomarlo del catálogo (`src/lib/catalogos.ts`).
+- [ ] **F6.** Estados: cargando, vacío, error, `429` y `INSIGNIA_REQUIRED`. Los textos están en §5.4 de la especificación.
+- [ ] **F7.** Burbujas de Movimiento en el mapa de B.
+- [ ] **F8.** Una semana con fundadores y después abrir a todos.
+
+No reutilizar `PublicacionUsuario`: tiene sugerencias y textos propios de `/inicio`.
+
+## Regla nueva para las siguientes funciones
+
+Desde el 2026-12-22, **toda función grande se estrena primero con Usuarios Fundadores**. Explorar es la primera. Falta pasarla a `AGENTS.md` cuando termine el trabajo en curso.
