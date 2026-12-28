@@ -8,7 +8,14 @@ related: "login-autenticacion/engineering/working/implementation-plans/2026-12-2
 
 # Plan app: Explorar
 
-> **EN CURSO.** Paúl dio la señal de inicio el 2026-12-24. Empieza el backend; la app sigue cuando exista el contrato de Eventos en `docs/specs/`. A1 se puede adelantar.
+> **EN CURSO.** Paúl dio la señal de inicio el 2026-12-24. Empieza el backend; la app sigue cuando exista el contrato de Eventos en `docs/specs/`.
+
+**Estado del backend (2026-12-28):** listos los modelos (V1) y los endpoints del panel (V2). **La lista y la ficha (A2 a A9) esperan a V3** y su contrato. Se puede adelantar, sin publicarlo: A1a, el mapa con datos de ejemplo (B1 a B5b) y el borrador de privacidad (C3).
+
+**Decisiones del 2026-12-28:**
+
+- `descripcion` y `costo` son opcionales: si vienen vacíos, no mostrar su renglón.
+- Al pedir la lista, mandar `?origen=menu`, `resumen` o `aviso` según por dónde llegó la persona. Solo sirve para medir; se guarda el primero del día.
 
 **Decisiones del 2026-12-24** (detalle en el plan del backend, §2):
 
@@ -29,7 +36,7 @@ Al implementarse el backend, mandan los contratos de `docs/specs/`.
 
 ## Orden con el backend
 
-1. **App:** reconocer los tipos de aviso nuevos (A1), desplegado antes que nada.
+1. **App:** reconocer los tipos de aviso nuevos (A1a), desplegado antes que nada.
 2. Backend de Eventos, desplegado.
 3. App, visible solo para fundadores.
 4. Una semana completa de prueba y correcciones.
@@ -37,9 +44,10 @@ Al implementarse el backend, mandan los contratos de `docs/specs/`.
 
 ## A. Eventos: lista y ficha (V6 y V7), sin mapa
 
-- [ ] **A1.** `evento_recordatorio`, `evento_cambio` y `resumen_semanal` en `types.ts`, `NotificacionItem` y `Notificaciones`. En la configuración, sus preferencias de push. La del correo del resumen se agrega cuando exista.
+- [ ] **A1a.** `evento_recordatorio`, `evento_cambio` y `resumen_semanal` en `types.ts`, `NotificacionItem` y `Notificaciones`. Se puede adelantar.
+- [ ] **A1b.** En la configuración, las preferencias de push de `evento_recordatorio` y `resumen_semanal` (`evento_cambio` no se silencia). **Espera a V4:** hoy `PUT /api/notificaciones/preferencias` rechaza esas claves. La del correo del resumen se agrega cuando exista.
 - [ ] **A2.** Tipos de la respuesta y `src/lib/explorarApi.ts`.
-- [ ] **A3.** `/explorar` con «Hoy», «Este fin» (inicial) y «30 días», agrupada por día. Pide los datos al abrir, sin refresco automático. Sin selector de capas mientras solo exista Eventos.
+- [ ] **A3.** `/explorar` con «Hoy», «Este fin» (inicial) y «30 días», agrupada por día. Manda `origen`. Pide los datos al abrir, sin refresco automático. Sin selector de capas mientras solo exista Eventos.
 - [ ] **A4.** `/explorar/evento/[id]`: «Voy a ir», recordatorio prometido solo si `recordatorioAt` existe, «Cómo llegar» y «Otros días» de la serie.
 - [ ] **A5.** Al apuntarse sin push activo, ofrecer activarlo con `usePushNotifications`. «Agregar a mi calendario» con un `.ics`.
 - [ ] **A6.** «Publicar mi foto», desde que empieza hasta 7 días después de terminar: abre `CrearPosteoModal` con municipio y localidad ya elegidos, que se pueden cambiar.
