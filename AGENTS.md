@@ -114,6 +114,15 @@ Copied from `.env.example`. Key vars: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_API_UR
 - **Render:** `TextoConEnlaces` (`src/app/components/TextoConEnlaces.tsx`) es el único lugar donde el texto se vuelve clicable. Usa `dividirTextoConEnlaces`, nunca `dangerouslySetInnerHTML`; las URLs no permitidas quedan como texto plano. El enlace muestra «📍 Ver en Google Maps» (la URL va en `title`), abre en otra pestaña con `rel="noopener noreferrer nofollow ugc"` y hace `stopPropagation`. Se usa en `PosteoCard`, `ImageModal` (móvil y escritorio) y `ComentarioItem`; un sitio nuevo que muestre `texto` debe usarlo.
 - **Leyenda:** `CrearPosteoModal` y `EditarPosteoModal` muestran bajo la descripción `AYUDA_ENLACE_MAPAS` (enlazada con `aria-describedby`), que sugiere pegar el enlace de Google Maps de un negocio o lugar.
 
+## Ubicación al crear una publicación
+
+La ubicación es opcional y con el municipio basta. Solo aplica a `CrearPosteoModal` / `useCrearPosteo`; editar conserva su propio flujo.
+
+- **Recordatorio:** al tocar «Publicar» con visibilidad `publico` y sin municipio se muestra un aviso (`ModalConfirmar` con `alternativa`), **una sola vez por foto**. Cerrarlo de cualquier forma cuenta como visto; solo se reinicia en `resetForm` (foto nueva o formulario limpio). Coordenadas sin municipio cuentan como «sin ubicación».
+- **Sin municipio no se envía ningún dato de ubicación**, tampoco `lat`/`lng`: fuera de Tlaxcala el GPS da coordenadas que la persona no ve en pantalla, y el backend las guardaría.
+- El GPS («Estoy aquí ahora») da el lugar actual de la persona, no el de la foto, y el permiso solo se pide al tocar el botón.
+- Probado con `.claude/skills/verificar-pantalla/escenarios/publicar.mjs` y en iPhone (diciembre de 2026).
+
 ## Comentarios: orden y paginación
 
 - `GET /api/comentarios/:posteoId/comentarios` se pide con **`?orden=asc`** (más antiguos primero, para leer la conversación). El default del backend sigue siendo `desc` por compatibilidad; está pendiente que lo cambie a `asc` (`ORDEN_COMENTARIOS_DEFAULT`), sin efecto en el frontend porque ya lo pide explícito.
