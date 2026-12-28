@@ -10,7 +10,7 @@ related: "login-autenticacion/engineering/working/implementation-plans/2026-12-2
 
 > **EN CURSO.** Paúl dio la señal de inicio el 2026-12-24. Empieza el backend; la app sigue cuando exista el contrato de Eventos en `docs/specs/`.
 
-**Estado del backend (2026-12-28):** listos los modelos (V1) y los endpoints del panel (V2). **La lista y la ficha (A2 a A9) esperan a V3** y su contrato. Se puede adelantar, sin publicarlo: A1a, el mapa con datos de ejemplo (B1 a B5b) y el borrador de privacidad (C3).
+**Estado del backend (2026-12-28):** listos los modelos (V1), los endpoints del panel (V2) y los de la app (V3), sin desplegar. **La lista, la ficha y «Voy a ir» ya se pueden construir** contra el backend local, con el contrato `login-autenticacion/docs/specs/SPECS-FRONTEND-APP-EVENTOS.md`. Los avisos, el recordatorio y A1b esperan a V4; «Voy a ir» no se publica antes. Las sugerencias esperan a V8b y la ficha pública, a V7c.
 
 **Decisiones del 2026-12-28:**
 
