@@ -46,3 +46,5 @@ sitemap.ts
 
 # Evidencia de diseño (variantes y previews): solo local. El asset elegido vive en public/assets/
 reports/assets/
+# Prototipos de la App
+app/prototipos/
