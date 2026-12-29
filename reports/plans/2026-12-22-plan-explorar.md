@@ -10,7 +10,12 @@ related: "login-autenticacion/engineering/working/implementation-plans/2026-12-2
 
 > **EN CURSO.** Paúl dio la señal de inicio el 2026-12-24. Empieza el backend; la app sigue cuando exista el contrato de Eventos en `docs/specs/`.
 
-**Estado del backend (2026-12-28):** listos los modelos (V1), los endpoints del panel (V2) y los de la app (V3), sin desplegar. **La lista, la ficha y «Voy a ir» ya se pueden construir** contra el backend local, con el contrato `login-autenticacion/docs/specs/SPECS-FRONTEND-APP-EVENTOS.md`. Los avisos, el recordatorio y A1b esperan a V4; «Voy a ir» no se publica antes. Las sugerencias esperan a V8b y la ficha pública, a V7c.
+**Estado del backend (2026-12-29):** listos los modelos (V1), los endpoints del panel (V2), los de la app (V3) y los avisos (V4), sin desplegar. Contrato: `login-autenticacion/docs/specs/SPECS-FRONTEND-APP-EVENTOS.md`. Las sugerencias esperan a V8b y la ficha pública, a V7c.
+
+**Estado de la app (2026-12-29):** la capa Eventos está construida en `desarrollo`, sin desplegar: A1 a A6, A9, B y C. Se probó con la API simulada, no con el backend real ni en un iPhone. **No publicar antes que el backend V4.**
+
+- Informes: `reports/code-reviews/2026-12-29-code-review-explorar-eventos.md`, `reports/api-contract/2026-12-29_18-00-00_contrato-api.md` y `reports/dependency-auditor/2026-12-29-frontend.md`.
+- Falta: `resumen_semanal` en A1b, la variable del mapa en local y en Vercel (B3), aprobar el borrador de privacidad (C3) y las pruebas de D sin marcar.
 
 **Decisiones del 2026-12-28:**
 
@@ -44,43 +49,43 @@ Al implementarse el backend, mandan los contratos de `docs/specs/`.
 
 ## A. Eventos: lista y ficha (V6 y V7), sin mapa
 
-- [ ] **A1a.** `evento_recordatorio`, `evento_cambio` y `resumen_semanal` en `types.ts`, `NotificacionItem` y `Notificaciones`. Se puede adelantar.
-- [ ] **A1b.** En la configuración, las preferencias de push de `evento_recordatorio` y `resumen_semanal` (`evento_cambio` no se silencia). **Espera a V4:** hoy `PUT /api/notificaciones/preferencias` rechaza esas claves. La del correo del resumen se agrega cuando exista.
-- [ ] **A2.** Tipos de la respuesta y `src/lib/explorarApi.ts`.
-- [ ] **A3.** `/explorar` con «Hoy», «Este fin» (inicial) y «30 días», agrupada por día. Manda `origen`. Pide los datos al abrir, sin refresco automático. Sin selector de capas mientras solo exista Eventos.
-- [ ] **A4.** `/explorar/evento/[id]`: «Voy a ir», recordatorio prometido solo si `recordatorioAt` existe, «Cómo llegar» y «Otros días» de la serie.
-- [ ] **A5.** Al apuntarse sin push activo, ofrecer activarlo con `usePushNotifications`. «Agregar a mi calendario» con un `.ics`.
-- [ ] **A6.** «Publicar mi foto», desde que empieza hasta 7 días después de terminar: abre `CrearPosteoModal` con municipio y localidad ya elegidos, que se pueden cambiar.
+- [x] **A1a.** `evento_recordatorio`, `evento_cambio` y `resumen_semanal` en `types.ts`, `NotificacionItem` y `Notificaciones`. Se puede adelantar.
+- [ ] **A1b.** En la configuración, las preferencias de push de `evento_recordatorio` (hecha) y `resumen_semanal` (espera al backend, que hoy rechaza esa clave). `evento_cambio` no se silencia. La del correo del resumen se agrega cuando exista.
+- [x] **A2.** Tipos de la respuesta y `src/lib/explorarApi.ts`.
+- [x] **A3.** `/explorar` con «Hoy», «Este fin» (inicial) y «30 días», agrupada por día. Manda `origen`. Pide los datos al abrir, sin refresco automático. Sin selector de capas mientras solo exista Eventos.
+- [x] **A4.** `/explorar/evento/[id]`: «Voy a ir», recordatorio prometido solo si `recordatorioAt` existe, «Cómo llegar» y «Otros días» de la serie.
+- [x] **A5.** Al apuntarse sin push activo, ofrecer activarlo con `usePushNotifications`. «Agregar a mi calendario» con un `.ics`.
+- [x] **A6.** «Publicar mi foto», desde que empieza hasta 7 días después de terminar: abre `CrearPosteoModal` con municipio y localidad ya elegidos, que se pueden cambiar.
 - [ ] **A7.** (Después del estreno, con el correo.) Tarjeta del resumen semanal: pedirlo y dejarlo.
 - [ ] **A8.** «Sugerir un evento», solo fundadores. Es lo primero si hay que recortar.
-- [ ] **A9.** Estados: cargando, vacío, error, `429`, `INSIGNIA_REQUIRED`, cancelado y terminado.
+- [x] **A9.** Estados: cargando, vacío, error, `429`, `INSIGNIA_REQUIRED`, cancelado y terminado.
 
 ## B. Mapa (V7b)
 
-- [ ] **B1.** `maplibre-gl` con versión exacta. Correr `dependency-auditor`.
-- [ ] **B2.** `MapaExplorar` con `next/dynamic` y `ssr: false`, cargado solo en `/explorar`. Comprobar que `/inicio` no descarga la librería.
-- [ ] **B3.** `NEXT_PUBLIC_MAPA_ESTILO_URL` en `.env.example`, en local y en Vercel.
-- [ ] **B4.** Una fuente GeoJSON por capa. Primero `eventos`; el componente recibe puntos y no sabe qué capa muestra, para agregar `movimiento` y `negocios` después.
-- [ ] **B5.** Ocultar los puntos de interés del mapa base (`source-layer: poi`), limitar la vista a Tlaxcala y activar `cooperativeGestures`.
-- [ ] **B5b.** Contorno de Tlaxcala y textos del mapa en español, como en el prototipo.
-- [ ] **B6.** Mapa y lista comparten la selección. Cambiar de fechas no mueve el mapa.
-- [ ] **B7.** Crédito a OpenStreetMap visible por encima del menú inferior.
-- [ ] **B8.** Si el mapa falla o no hay WebGL, la lista sigue funcionando.
+- [x] **B1.** `maplibre-gl` con versión exacta. Correr `dependency-auditor`.
+- [x] **B2.** `MapaExplorar` con `next/dynamic` y `ssr: false`, cargado solo en `/explorar`. Comprobar que `/inicio` no descarga la librería.
+- [ ] **B3.** `NEXT_PUBLIC_MAPA_ESTILO_URL` en `.env.example`, en local y en Vercel. Está en `.env.example`; sin la variable se usa OpenFreeMap.
+- [x] **B4.** Una fuente GeoJSON por capa. Primero `eventos`; el componente recibe puntos y no sabe qué capa muestra, para agregar `movimiento` y `negocios` después.
+- [x] **B5.** Ocultar los puntos de interés del mapa base (`source-layer: poi`), limitar la vista a Tlaxcala y activar `cooperativeGestures`.
+- [x] **B5b.** Contorno de Tlaxcala y textos del mapa en español, como en el prototipo.
+- [x] **B6.** Mapa y lista comparten la selección. Cambiar de fechas no mueve el mapa.
+- [x] **B7.** Crédito a OpenStreetMap visible por encima del menú inferior.
+- [x] **B8.** Si el mapa falla o no hay WebGL, la lista sigue funcionando.
 
 ## C. Cerca de mí, menú y privacidad (V7)
 
-- [ ] **C1.** «Cerca de mí» pide permiso al tocarlo y calcula la distancia en el teléfono. **No enviar ni guardar las coordenadas**: no usar `useObtenerUbicacion`, que las manda al backend.
-- [ ] **C2.** Menú, **solo para fundadores durante la prueba**: «Explorar» en el lugar de «Configuraciones», y esta en «Cuenta» junto a Favoritos. Los demás conservan el menú actual, para que nadie pierda el acceso a su configuración.
-- [ ] **C3.** Borrador del cambio en la política de privacidad: el servidor del mapa recibe la IP y el registro de uso de Explorar. El resumen por correo se agrega cuando exista. Requiere aprobación humana.
+- [x] **C1.** «Cerca de mí» pide permiso al tocarlo y calcula la distancia en el teléfono. **No enviar ni guardar las coordenadas**: no usar `useObtenerUbicacion`, que las manda al backend.
+- [x] **C2.** Menú, **solo para fundadores durante la prueba**: «Explorar» en el lugar de «Configuraciones», y esta en «Cuenta» junto a Favoritos. Los demás conservan el menú actual, para que nadie pierda el acceso a su configuración.
+- [ ] **C3.** Borrador del cambio en la política de privacidad: el servidor del mapa recibe la IP y el registro de uso de Explorar. El resumen por correo se agrega cuando exista. Requiere aprobación humana. Borrador: `reports/plans/2026-12-29-plan-privacidad-explorar.md`.
 
 ## D. Verificación
 
-- [ ] Skill `estandar-diseno` para construir y `verificar-pantalla` a 360, 390, 768 y 1280 px.
+- [x] Skill `estandar-diseno` para construir y `verificar-pantalla` a 360, 390, 768 y 1280 px.
 - [ ] PWA instalada en un iPhone y en un Android: gestos del mapa, permiso de ubicación, push, compartir y scroll.
 - [ ] Con teclado y lector de pantalla se puede elegir fecha y abrir un evento sin usar el mapa.
-- [ ] «Atrás» desde un evento regresa a la misma lista.
-- [ ] Una cuenta que no es fundadora no ve Explorar y su menú no cambió.
-- [ ] `contrato-api` contra el contrato ya actualizado.
+- [x] «Atrás» desde un evento regresa a la misma lista.
+- [x] Una cuenta que no es fundadora no ve Explorar y su menú no cambió.
+- [x] `contrato-api` contra el contrato ya actualizado.
 
 ## E. Apertura a todos (V7c y V9), con aprobación de Paúl
 
