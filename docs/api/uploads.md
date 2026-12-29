@@ -2,7 +2,7 @@
 
 Volver al [índice](README.md). Convenciones globales: [README § Convenciones globales](README.md#convenciones-globales).
 
-Montaje: `models/server.js:125`. Multer en memoria: `helpers/multer.js` (límite 8 MB, solo `.jpg/.jpeg/.png/.webp` y MIME `image/jpeg|png|webp`).
+Montaje: `models/server.js:137`. Multer en memoria: `helpers/multer.js` (límite 8 MB, solo `.jpg/.jpeg/.png/.webp` y MIME `image/jpeg|png|webp`).
 
 > **Ejemplos:** **[EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]**.
 
@@ -79,6 +79,7 @@ Content-Type: image/jpeg
 | 422 | `VALIDATION_FAILED` | Validation Failed | `La coleccion: <valor> no esta permitida, se permiten: usuarios` (en `errors[0].message`) | `helpers/colecciones-permitidas.js:10` → `middlewares/validar-campos.js:28` |
 | 400 | `BAD_REQUEST` | Bad Request | `No existe un usuario con el ID: <id>` | `controllers/uploads.js:24` |
 | 500 | `INTERNAL_ERROR` | Internal Server Error | "Error al actualizar la imagen" (incluye fallos de Cloudinary y de `save()`) | `controllers/uploads.js:89` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | "Verificar si hay alguna validacion que se nos olvido" (rama `default` del `switch` de colección; inalcanzable hoy porque `coleccionesPermitidas` solo admite `usuarios`) | `controllers/uploads.js:28` |
 
 ### Notas para el Frontend
 - Envía **`multipart/form-data`** con el campo **`img`**. Un nombre distinto da 400, no 404.
@@ -86,5 +87,5 @@ Content-Type: image/jpeg
 - El límite real es **8 MB**. El mensaje `"5MB"` de `middlewares/error-handler.js:45` queda sin uso para este endpoint (el mensaje de 8 MB se aplica antes).
 - La respuesta incluye `secure_url` (a diferencia de posteos). Para mostrar la imagen usa `secure_url` o aplica transformaciones con `public_id` según la política del frontend.
 - Subida cruda a Cloudinary (sin transformaciones en el backend). **[REQUIERE VERIFICACIÓN MANUAL]** la respuesta exacta de Cloudinary y el borrado previo.
-- Efecto secundario: borra la imagen anterior de Cloudinary si no era `DEFAULT_USER_IMAGE`; un error al borrar se ignora (`controllers/uploads.js:49-52`).
+- Efecto secundario: borra la imagen anterior de Cloudinary si no era `DEFAULT_USER_IMAGE`; un error al borrar se ignora (`controllers/uploads.js:45-52`).
 - Cuenta contra `imagenPerfilLimiter` (10 por 15 min) incluso si luego falla la validación de la colección.

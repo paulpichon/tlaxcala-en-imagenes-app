@@ -4,7 +4,7 @@ Volver al [índice](README.md). Convenciones globales: [README § Convenciones g
 
 Montaje: `admin/routes/index.js:142` → `admin/routes/influencers.js`. Controlador: `admin/controllers/influencers.js`. Helpers: `admin/helpers/campos-editables.js`, `admin/helpers/eliminar-influencer.js`, `helpers/metricas-atribucion.js`, `helpers/validar-rango-fechas.js`. Modelos: `models/Influencer.js`, `models/Earlyaccess.js`, `admin/models/AuditoriaEliminacion.js`.
 
-**Temporal:** este módulo se eliminará al terminar el acceso anticipado (`models/server.js:55-57`).
+**Temporal:** este módulo se eliminará al terminar el acceso anticipado (`models/server.js:54-57`).
 
 **Todas las rutas:** sesión completa + permiso específico. Limiter después del permiso. `MODERADOR` **no** tiene permisos de influencers. Solo `SUPERADMIN` (`*`) puede usar este módulo.
 

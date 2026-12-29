@@ -2,7 +2,7 @@
 
 Volver al [índice](README.md). Convenciones globales: [README § Convenciones globales](README.md#convenciones-globales).
 
-Montaje: `models/server.js:139`. **TEMPORAL:** este módulo se eliminará al terminar el acceso anticipado (ver comentario `TEMPORAL` en `models/server.js:53-55,138`). Rutas: `routes/earlyaccess.js`. Controladores: `controllers/atribucion.js` (captura) y `controllers/earlyaccess.js` (conversión). Helpers: `helpers/atribucion.js`. Modelos: `models/Earlyaccess.js`, `models/Influencer.js`.
+Montaje: `models/server.js:151`. **TEMPORAL:** este módulo se eliminará al terminar el acceso anticipado (ver comentario `TEMPORAL` en `models/server.js:54-57,150`). Rutas: `routes/earlyaccess.js`. Controladores: `controllers/atribucion.js` (captura) y `controllers/earlyaccess.js` (conversión). Helpers: `helpers/atribucion.js`. Modelos: `models/Earlyaccess.js`, `models/Influencer.js`.
 
 **Flujo:** la landing llama `GET /atribucion?ref=...` (con `credentials: 'include'`) y el backend firma la cookie `early_access_atribucion` (primer clic, 30 días). Al registrarse, `POST /api/early-access` toma esa cookie y guarda un snapshot inmutable de la atribución si el influencer sigue activo.
 
@@ -13,12 +13,12 @@ Montaje: `models/server.js:139`. **TEMPORAL:** este módulo se eliminará al ter
 ## [GET] /api/early-access/atribucion
 
 **Descripción:** Captura la atribución de un influencer (primer clic). Si la cookie ya existe y es válida, no la reemplaza. **Siempre responde `204` sin cuerpo**, incluso cuando la captura no aplica (ref inválido, influencer inactivo, falta de secreto). Así no se filtra información al cliente.
-**Archivo de ruta:** `routes/earlyaccess.js:52`
+**Archivo de ruta:** `routes/earlyaccess.js:55`
 **Controlador:** `controllers/atribucion.js` — `capturarAtribucion` (línea 51)
 
 ### Autenticación y permisos
 - Requiere token: **No**.
-- Cadena de middlewares: `atribucionLimiter` (`routes/earlyaccess.js:30`) → `capturarAtribucion`.
+- Cadena de middlewares: `atribucionLimiter` (`routes/earlyaccess.js:32`) → `capturarAtribucion`.
 - Rate limiter: `atribucionLimiter`, **1 min / 60** (configurable con `EARLY_ACCESS_ATRIBUCION_RATE_LIMIT_WINDOW_MS` y `EARLY_ACCESS_ATRIBUCION_RATE_LIMIT_MAX`), código `ATRIBUCION_BLOCKED`.
 
 ### Parámetros de entrada
@@ -42,7 +42,7 @@ GET /api/early-access/atribucion?ref=ANA2026&utm_source=instagram&utm_content=re
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde se lanza |
 |---|---|---|---|---|
-| 429 | `ATRIBUCION_BLOCKED` | Rate Limit Exceeded | "Demasiadas solicitudes de atribución. Intenta más tarde." | `routes/earlyaccess.js:35-45` |
+| 429 | `ATRIBUCION_BLOCKED` | Rate Limit Exceeded | "Demasiadas solicitudes de atribución. Intenta más tarde." | `routes/earlyaccess.js:37-47` |
 
 Cualquier otro fallo (incluido un error interno) responde `204` con un log en servidor (`controllers/atribucion.js:58,72,77,93-94`). No hay errores de negocio.
 
@@ -58,13 +58,13 @@ Cualquier otro fallo (incluido un error interno) responde `204` con un log en se
 ## [POST] /api/early-access
 
 **Descripción:** Registra un contacto (correo o teléfono) en la lista de acceso anticipado. Si hay una cookie de atribución válida y el influencer sigue activo, guarda el snapshot `atribucion` (influencerId, código, utm, primer clic). Envía un correo de aviso al equipo y, si el contacto contiene `@`, un correo de confirmación al usuario (sin bloquear).
-**Archivo de ruta:** `routes/earlyaccess.js:55`
+**Archivo de ruta:** `routes/earlyaccess.js:58`
 **Controlador:** `controllers/earlyaccess.js` — `earlyAccess` (línea 45). Resolución de atribución: `resolverAtribucion` (línea 20).
 
 ### Autenticación y permisos
 - Requiere token: **No**.
-- Cadena de middlewares: `limiter` (`routes/earlyaccess.js:8`, dentro del array) → `check('contacto').trim().notEmpty()` → `check('contacto').isLength({max: 120})` → `validarCampos` → `earlyAccess`.
-- Rate limiter: `EARLY_ACCESS` (`routes/earlyaccess.js:8`), **10 min / 5** por defecto (configurable con `EARLY_ACCESS_RATE_LIMIT_WINDOW_MS` y `EARLY_ACCESS_RATE_LIMIT_MAX`), código `EARLY_ACCESS_BLOCKED`. **Este limiter no está en la tabla de AGENTS.md.**
+- Cadena de middlewares: `earlyAccessLimiter` (`routes/earlyaccess.js:9`, dentro del array) → `check('contacto').trim().notEmpty()` → `check('contacto').isLength({max: 120})` → `validarCampos` → `earlyAccess`.
+- Rate limiter: `earlyAccessLimiter` (`routes/earlyaccess.js:9`), **10 min / 5** por defecto (configurable con `EARLY_ACCESS_RATE_LIMIT_WINDOW_MS` y `EARLY_ACCESS_RATE_LIMIT_MAX`), código `EARLY_ACCESS_BLOCKED`. **Este limiter no está en la tabla de AGENTS.md.**
 
 ### Parámetros de entrada
 | Ubicación | Campo | Tipo | Requerido | Validación exacta |
@@ -91,9 +91,9 @@ Cookie: early_access_atribucion=…
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde se lanza |
 |---|---|---|---|---|
-| 429 | `EARLY_ACCESS_BLOCKED` | Rate Limit Exceeded | "Demasiados intentos. Intenta más tarde." | `routes/earlyaccess.js:14-19` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "El contacto es obligatorio" | `routes/earlyaccess.js:57` + `middlewares/validar-campos.js:28` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "El contacto no puede exceder 120 caracteres" | `routes/earlyaccess.js:58` + `middlewares/validar-campos.js:28` |
+| 429 | `EARLY_ACCESS_BLOCKED` | Rate Limit Exceeded | "Demasiados intentos. Intenta más tarde." | `routes/earlyaccess.js:14-24` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "El contacto es obligatorio" | `routes/earlyaccess.js:60` + `middlewares/validar-campos.js:28` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "El contacto no puede exceder 120 caracteres" | `routes/earlyaccess.js:61` + `middlewares/validar-campos.js:28` |
 | 409 | `CONFLICT` | Conflict | `El contacto <contacto> ya está registrado` | `controllers/earlyaccess.js:51` (y carrera por índice único: `controllers/earlyaccess.js:73`) |
 | 500 | `INTERNAL_ERROR` | Internal Server Error | "Error al registrar contacto" | `controllers/earlyaccess.js:76` |
 

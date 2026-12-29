@@ -2,7 +2,11 @@
 
 Volver al [índice](README.md). Convenciones globales: [README § Convenciones globales](README.md#convenciones-globales).
 
-Montaje: `models/server.js:135` (prefijo `/api/notificaciones`, `models/server.js:43`). Router: `routes/notificaciones.js` (**13 rutas**). Modelos: `models/Notificacion.js` (in-app) y `models/Usuario.js` (`pushSubscriptions`, `notificaciones_activadas`, `preferencias_notificaciones`, `ultimo_correo_notificacion`, `firmas_dispositivo`, `ultima_difusion_publicacion`). Servicio central: `helpers/notificar.js`. Web Push: `helpers/enviar-push.js`.
+Montaje: `models/server.js:143` (prefijo `/api/notificaciones`, `models/server.js:43`). Router: `routes/notificaciones.js` (**13 rutas**). Modelos: `models/Notificacion.js` (in-app) y `models/Usuario.js` (`pushSubscriptions`, `notificaciones_activadas`, `preferencias_notificaciones`, `ultimo_correo_notificacion`, `firmas_dispositivo`, `ultima_difusion_publicacion`). Servicio central: `helpers/notificar.js`. Web Push: `helpers/enviar-push.js`.
+
+> **Revisión 2026-12-17 (categoría `no_es_tlaxcala` y nota de resolución en el aviso al autor).** El tipo `posteo_eliminado_moderacion` no cambia de enum ni de canales, pero su mensaje in-app ahora incluye la etiqueta de la categoría y, si la hay, la `nota` del moderador (`helpers/aviso-eliminacion-moderacion.js:43-54`); en la categoría `otro` la nota es obligatoria y sustituye a la etiqueta. El push sigue genérico. Productores `reporte_resuelto`/`reporte_descartado` re-baselizados (`admin/controllers/moderacion.js:348-361,487,564`). Sin cambios de contrato de los endpoints de notificaciones. Detalle en `2026-12-17_20-00-00_documentacion-endpoints.md`.
+
+> **Revisión 2026-12-03 (campo `enlace` en la notificación in-app, commit `3f47c00`).** `GET /api/notificaciones` devuelve ahora, de forma **aditiva**, el campo opcional `enlace` (ruta interna del frontend a la que navegar al tocar la notificación). No cambian parámetros, autenticación ni códigos de error. Se documentó en «Forma de la notificación en la API», en el ejemplo de respuesta y en las notas. Además se re-baselizaron las citas de línea desplazadas por ese commit (`controllers/notificaciones.js` a partir de `:321`; `models/Notificacion.js` a partir de `:47`; índice `like_agrupado_unico`). Detalle en `2026-12-03_21-07-28_documentacion-endpoints.md` (delta del 2026-12-03, segunda corrida).
 
 > **Revisión 2026-11-26 (cableado de rate limiting de 5 escrituras).** `POST /subscribe`, `POST /unsubscribe`, `DELETE /dispositivos/:id`, `PATCH /marcar-notificacion-leida/:id` y `DELETE /eliminar-notificacion/:id` pasan de `floodLecturaIpLimiter` a `floodEscrituraIpLimiter` (15 min / **600** por IP, env `FLOOD_ESCRITURA_IP_MAX`, `FLOOD_BLOCKED`) en `routes/notificaciones.js:24,31,58,85,104` (§9 del plan de notificaciones). **Sin cambio de contrato** de request/response ni de rutas; las citas `archivo:línea` del router no se desplazaron. Detalle en `2026-11-26_12-53-18_documentacion-endpoints.md`.
 
@@ -30,19 +34,21 @@ La `Notificacion` in-app **se crea siempre** (excepto en `nueva_publicacion`, qu
 | `comentario` | Sí | Sí | Sí, con cooldown | Sí: `push.comentario`, `correo.comentario` | `controllers/comentarios.js:63-87` |
 | `like` | Sí (agrupada) | Sí, limitado por posteo | **No** | Sí: `push.like` | `controllers/likes.js:26-43` |
 | `nueva_publicacion` | **Solo si la activó** | Sí | **No** | Sí: `push.nueva_publicacion` (**default `false`**) | `helpers/difundir-publicacion.js:134-205` |
-| `posteo_eliminado_moderacion` | Sí | Sí | Sí (correo propio, fuera de `notificar`) | **No** | `admin/controllers/moderacion.js:433-446` |
-| `reporte_resuelto` | Sí | Sí | **No** | **No** | `admin/controllers/moderacion.js:343-356,451` |
-| `reporte_descartado` | Sí | Sí | **No** | **No** | `admin/controllers/moderacion.js:343-356,528` |
-| `seguridad` | Sí | Sí | Sí, **sin cooldown** | **No** | `helpers/avisos-cuenta.js:32-106` |
-| `sistema` | Sí | **No** | Sí, sin cooldown | Sí: `correo.sistema` (`push.sistema` existe pero no se usa) | `helpers/avisos-cuenta.js:115-133` |
+| `posteo_eliminado_moderacion` | Sí | Sí | Sí (correo propio, fuera de `notificar`) | **No** | `admin/controllers/moderacion.js:455-488` |
+| `reporte_resuelto` | Sí | Sí | **No** | **No** | `admin/controllers/moderacion.js:348-361,487` |
+| `reporte_descartado` | Sí | Sí | **No** | **No** | `admin/controllers/moderacion.js:348-361,564` |
+| `seguridad` | Sí | Sí | Sí, **sin cooldown** | **No** | `helpers/avisos-cuenta.js:32-113` |
+| `sistema` | Sí | **No** | Sí, sin cooldown | Sí: `correo.sistema` (`push.sistema` existe pero no se usa) | `helpers/avisos-cuenta.js:116-136` |
 
-Reglas transversales (`helpers/notificar.js:183-261`):
+**`posteo_eliminado_moderacion` — mensaje in-app y `nota` del moderador (2026-12-17):** el `mensaje` in-app lo arma `mensajeAvisoEliminacion({ categoria, nota })` (`helpers/aviso-eliminacion-moderacion.js:43-54`; llamado en `admin/controllers/moderacion.js:474`). Incluye la etiqueta de la categoría del catálogo (`helpers/categorias-reporte.js`); si el moderador escribió una `nota` (10–500 unidades UTF-16 tras `trim`, obligatoria cuando la categoría es `otro`), agrega `\n\nDetalle del equipo de moderación: <nota>`. En `otro` la nota **es** el motivo (`\n\nMotivo, según el equipo de moderación: <nota>`) y no se muestra la etiqueta «Otro». Los saltos de línea son intencionales (la app debe renderizar con `white-space: pre-line`). El **push** sigue genérico (`title: 'TlaxApp | Aviso de moderación'`, `body: 'Tu publicación fue eliminada por infringir nuestras normas de contenido.'`; `admin/controllers/moderacion.js:476-481`). El correo usa `envioCorreoEliminacionModeracion` (`email/servicio-correo-notificacion-eliminacion-moderacion.js:197`), con la misma lógica de motivo/nota y escape HTML. La `nota` **nunca** es la `descripcion` del reportante. El emisor del aviso es el sistema (`emisor: null`); el campo `enlace` no se especifica aquí (la notificación lleva `referencia` al posteo y `url` de push `/notificaciones`).
 
-- **Emisor propio**: si `emisor === receptor`, no se crea nada (`omitida: 'propia'`, `:196-198`). El like propio no notifica.
-- **Receptor elegible**: `estatus: 1` por defecto; `soloActivos: false` permite estatus 2/3 (avisos de moderación y de seguridad). Nunca cuentas `isDeleted` ni estatus 4 (`:203-205`).
-- **Orden**: `Notificacion` en BD → push → correo. Best-effort: nunca lanza (`:257-260`). Se invoca **después** de responder al cliente.
-- **Push**: exige `push` definido en la llamada, preferencia del canal y `notificaciones_activadas` con al menos una suscripción (`:228-229`). Payload: `{ title, body, icon, badge, tag, url, data: { tipo, ... } }` (`:83-91`); `icon`/`badge` caen a `ICONO_SISTEMA_TLAXAPP` y `tag` al `tipo` si no se indican.
-- **Correo**: exige `correo` definido, `usuario.correo` y preferencia del canal (`:245`). Cooldown por usuario y tipo: `NOTIF_CORREO_COOLDOWN_MIN` (default **15** min) sobre `Usuario.ultimo_correo_notificacion.<tipo>` con reserva atómica (`:19-45`); `cooldown: false` envía siempre (avisos de cuenta y bienvenida).
+Reglas transversales (`helpers/notificar.js:184-262`):
+
+- **Emisor propio**: si `emisor === receptor`, no se crea nada (`omitida: 'propia'`, `:197-199`). El like propio no notifica.
+- **Receptor elegible**: `estatus: 1` por defecto; `soloActivos: false` permite estatus 2/3 (avisos de moderación y de seguridad). Nunca cuentas `isDeleted` ni estatus 4 (`:204-206`).
+- **Orden**: `Notificacion` en BD → push → correo. Best-effort: nunca lanza (`:259-261`). Se invoca **después** de responder al cliente.
+- **Push**: exige `push` definido en la llamada, preferencia del canal y `notificaciones_activadas` con al menos una suscripción (`:230-231`). Payload: `{ title, body, icon, badge, tag, url, data: { tipo, ... } }` (`:83-91`); `icon`/`badge` caen a `ICONO_SISTEMA_TLAXAPP` y `tag` al `tipo` si no se indican.
+- **Correo**: exige `correo` definido, `usuario.correo` y preferencia del canal (`:247`). Cooldown por usuario y tipo: `NOTIF_CORREO_COOLDOWN_MIN` (default **15** min) sobre `Usuario.ultimo_correo_notificacion.<tipo>` con reserva atómica (`:19-45`); `cooldown: false` envía siempre (avisos de cuenta y bienvenida).
 
 ### Defaults de preferencias
 
@@ -59,23 +65,23 @@ Claves válidas: **push** `follow`, `comentario`, `like`, `nueva_publicacion`, `
 
 ### Agrupación de `like` (Fase 3)
 
-- Una sola `Notificacion` viva por `(receptor, tipo: 'like', referencia)`; índice único parcial `like_agrupado_unico` sobre `isDeleted: false` (`models/Notificacion.js:99-102`).
-- `contador` = **emisores distintos**; `emisor` = el último; `createdAt` = la última actividad; `mensaje` = `"le dio me gusta a tu publicación"` o `"y N−1 más dieron me gusta a tu publicación"` (`helpers/notificar.js:104-145`).
-- `emisores` (hasta 1000) solo deduplica: **nunca se expone** (`select: false`, `models/Notificacion.js:61-65`).
-- Push: como mucho uno por notificación cada `NOTIF_LIKE_PUSH_COOLDOWN_MIN` (default **10** min), `tag: like-<posteoId>` (`helpers/notificar.js:57-58,153-160`; `controllers/likes.js:34-42`).
+- Una sola `Notificacion` viva por `(receptor, tipo: 'like', referencia)`; índice único parcial `like_agrupado_unico` sobre `isDeleted: false` (`models/Notificacion.js:107-110`).
+- `contador` = **emisores distintos**; `emisor` = el último; `createdAt` = la última actividad; `mensaje` = `"le dio me gusta a tu publicación"` o `"y N−1 más dieron me gusta a tu publicación"` (`helpers/notificar.js:104-151`).
+- `emisores` (hasta 1000) solo deduplica: **nunca se expone** (`select: false`, `models/Notificacion.js:69-73`).
+- Push: como mucho uno por notificación cada `NOTIF_LIKE_PUSH_COOLDOWN_MIN` (default **10** min), `tag: like-<posteoId>` (`helpers/notificar.js:57-58,153-159`; `controllers/likes.js:34-42`).
 - Quitar el like **no** modifica ni borra la notificación (`controllers/likes.js:66-71`).
 
 ### `nueva_publicacion` (Fase 6)
 
-- Solo posteos `visibilidad: 'publico'` recién creados (`helpers/difundir-publicacion.js:139`). Editar de `perfil` a `publico` **no** difunde (la difusión solo se invoca en el alta, `controllers/posteos.js:439`).
+- Solo posteos `visibilidad: 'publico'` recién creados (`helpers/difundir-publicacion.js:139`). Editar de `perfil` a `publico` **no** difunde (la difusión solo se invoca en el alta, `controllers/posteos.js:442`).
 - **Opt-in**: solo seguidores con `push.nueva_publicacion: true`; a los demás **no se les crea ni la notificación in-app** (`helpers/difundir-publicacion.js:81-86`).
 - Topes: una difusión cada `NOTIF_NUEVA_PUBLICACION_AUTOR_MIN` (default **60** min) por autor (`:30-31,147-148`) y `NOTIF_NUEVA_PUBLICACION_RECEPTOR_MAX_DIA` (default **10**) avisos en 24 h por receptor (`:33-34,89-102`).
 - Por lotes de 200 con push concurrente 20 (`:25-26`); sin correo.
 
 ### `seguridad` y `sistema` (Fase 6)
 
-- `seguridad`: cambio de contraseña (`controllers/usuarios.js:299`), restablecimiento por correo (`controllers/auth.js:425`) e inicio de sesión desde un navegador/OS nuevo (`controllers/auth.js:227-231`). In-app + push + correo **sin cooldown**; `soloActivos: false`. El aviso de login solo se dispara si `registrarDispositivoLogin` confirma una firma nueva; la primera vez que la cuenta tiene `firmas_dispositivo` se **siembra sin avisar** (`helpers/dispositivos-conocidos.js:22-59`).
-- `sistema`: bienvenida al verificar el correo, una sola vez (`controllers/auth.js:48`; `helpers/avisos-cuenta.js:115-133`). In-app + correo; **sin push** (en ese momento la cuenta aún no tiene dispositivos).
+- `seguridad`: cambio de contraseña (`controllers/usuarios.js:308`), restablecimiento por correo (`controllers/auth.js:456`) e inicio de sesión desde un navegador/OS nuevo (`controllers/auth.js:246-250`). In-app + push + correo **sin cooldown**; `soloActivos: false`. El aviso de login solo se dispara si `registrarDispositivoLogin` confirma una firma nueva; la primera vez que la cuenta tiene `firmas_dispositivo` se **siembra sin avisar** (`helpers/dispositivos-conocidos.js:38-59`).
+- `sistema`: bienvenida al verificar el correo, una sola vez (`controllers/auth.js:67`; `helpers/avisos-cuenta.js:116-136`). In-app + correo; **sin push** (en ese momento la cuenta aún no tiene dispositivos).
 
 ### Retención (Fase 5)
 
@@ -92,9 +98,10 @@ Las ramas por antigüedad exigen `isDeleted: false`, así una notificación elim
 ### Forma de la notificación en la API
 
 - Las notificaciones de sistema (`emisor: null`) **no traen el campo `emisor`** en el JSON (el `$lookup` + `$arrayElemAt` lo omite).
-- `referencia` solo se resuelve para `tipoReferencia: 'Posteo'`; si no aplica (p. ej. `follow`, `seguridad`), **el campo se omite** (derivado del `$arrayElemAt` sobre array vacío, `controllers/notificaciones.js:294-306,327-328`).
+- `referencia` solo se resuelve para `tipoReferencia: 'Posteo'`; si no aplica (p. ej. `follow`, `seguridad`), **el campo se omite** (derivado del `$arrayElemAt` sobre array vacío, `controllers/notificaciones.js:294-306,329-330`).
+- **`enlace` (nuevo 2026-12-01, commit `3f47c00`):** ruta interna del frontend a la que debe llevar la notificación al tocarla (p. ej. `/inicio`, `/configuracion/sesiones`, `/<url>` del perfil propio). Es **opcional**: se **omite** del JSON cuando la notificación no tiene destino (`$project` con `enlace: 1`, `controllers/notificaciones.js:321-322`; Mongoose omite en la respuesta un campo de tipo `String` no definido). Lo escribe **solo el backend** vía `notificar({ enlace })` (`helpers/notificar.js:189,222-223`), nunca el cliente, y el modelo lo valida contra open redirect: obliga a una sola `/` inicial (`//host` y `https://…` se rechazan) y un máximo de 200 caracteres (`models/Notificacion.js:47-54`; regex `^\/(?!\/)[A-Za-z0-9\-._~/?=&%]*$`). El frontend debe validar de nuevo antes de navegar (solo rutas relativas internas).
 - `contador` solo es significativo en `like` agrupados.
-- El campo de leído real es **`notificacion_leida`**; la proyección también pide `leida`, que no existe en el modelo y por tanto no aparece (`controllers/notificaciones.js:321`; `models/Notificacion.js:48-51`).
+- El campo de leído real es **`notificacion_leida`**; la proyección también pide `leida`, que no existe en el modelo y por tanto no aparece (`controllers/notificaciones.js:323`; `models/Notificacion.js:55-59`).
 
 ---
 
@@ -570,6 +577,7 @@ Cookie: accessToken=…
       "_id": "6651e1…",
       "tipo": "seguridad",
       "mensaje": "Nuevo inicio de sesión desde Chrome en Windows.",
+      "enlace": "/configuracion/sesiones",
       "notificacion_leida": false,
       "createdAt": "2026-11-24T09:00:00.000Z"
     }
@@ -583,6 +591,7 @@ Cookie: accessToken=…
 ```
 - `emisor` **se omite** cuando es `null` (notificaciones de sistema).
 - `referencia` **se omite** cuando el `tipoReferencia` no es `Posteo` o el posteo ya no existe (derivado de `$arrayElemAt`, `controllers/notificaciones.js:294-306`).
+- `enlace` **se omite** cuando la notificación no tiene ruta de destino (p. ej. `follow`, `like`, `comentario`); cuando existe, es siempre una ruta interna relativa (`/inicio`, `/configuracion/sesiones`, `/<url>` del perfil). Ver «Forma de la notificación en la API».
 - `contador` solo aparece en `like` agrupados; `emisores` nunca se expone.
 - Los links `next`/`prev` conservan `tipo` vía `extraQuery` (`:344-345`) y **siempre usan `limite`**, no `limit` (`helpers/responder.js:38-44`).
 
@@ -594,10 +603,11 @@ Cookie: accessToken=…
 | 401 | `UNAUTHORIZED` | Authentication Required | "No hay token en la petición" / "Token no válido" | `middlewares/validar-jwt-cookies-sesion.js:60,34` |
 | 401 / 403 / 500 | `SESSION_REVOKED` · `ACCOUNT_RESTRICTED` · `FORBIDDEN` · `INTERNAL_ERROR` | — | Errores comunes de la sesión: ver [README](README.md#errores-comunes-de-la-sesión-de-usuario) | `middlewares/validar-jwt-cookies-sesion.js:38,46,48-49,67-68` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "El tipo de notificación no es válido"; `detail` = "La solicitud contiene errores de validación" | `routes/notificaciones.js:71` → `middlewares/validar-campos.js:28` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error al obtener notificaciones" | `controllers/notificaciones.js:350` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error al obtener notificaciones" | `controllers/notificaciones.js:352` |
 
 ### Notas para el Frontend
-- ⚠ **`leida` no existe**: usa `notificacion_leida`. La proyección pide `leida`, pero el campo real es `notificacion_leida` (`controllers/notificaciones.js:321`).
+- ⚠ **`leida` no existe**: usa `notificacion_leida`. La proyección pide `leida`, pero el campo real es `notificacion_leida` (`controllers/notificaciones.js:323`).
+- **`enlace` (2026-12-01):** si llega, navega a esa ruta interna al tocar la notificación (nunca a un host externo). Si no llega, cae al comportamiento por `tipo`/`emisor`. Verifícalo en el cliente antes de navegar (debe empezar por una sola `/`).
 - `tipo` inválido es **422**, no se ignora. Valida en el cliente contra los 9 valores del enum.
 - `limite` tiene tope 100 (clamp silencioso, sin error). `page` inválido se normaliza a 1.
 - Sin `emisor` (campo ausente) = notificación de sistema o de seguridad: renderízala sin avatar ni enlace a perfil.
@@ -610,7 +620,7 @@ Cookie: accessToken=…
 
 **Descripción:** Marca una notificación propia como leída. Idempotente.
 **Archivo de ruta:** `routes/notificaciones.js:85`
-**Controlador:** `controllers/notificaciones.js` — `marcarNotificacionLeida` (línea 354)
+**Controlador:** `controllers/notificaciones.js` — `marcarNotificacionLeida` (línea 356)
 
 ### Autenticación y permisos
 - Requiere token: **Sí**. Solo la notificación del propio usuario (`receptor`) y no eliminada.
@@ -645,8 +655,8 @@ Cookie: accessToken=…
 | 401 | `UNAUTHORIZED` | Authentication Required | "No hay token en la petición" / "Token no válido" | `middlewares/validar-jwt-cookies-sesion.js:60,34` |
 | 401 / 403 / 500 | `SESSION_REVOKED` · `ACCOUNT_RESTRICTED` · `FORBIDDEN` · `INTERNAL_ERROR` | — | Errores comunes de la sesión: ver [README](README.md#errores-comunes-de-la-sesión-de-usuario) | `middlewares/validar-jwt-cookies-sesion.js:38,46,48-49,67-68` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "El id de la notificación es obligatorio"; `detail` = "La solicitud contiene errores de validación" | `routes/notificaciones.js:91` → `middlewares/validar-campos.js:28` |
-| 404 | `NOT_FOUND` | Resource Not Found | "Notificación no encontrada" (inexistente, ajena o ya eliminada) | `controllers/notificaciones.js:377` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error al marcar notificación como leída" | `controllers/notificaciones.js:383` |
+| 404 | `NOT_FOUND` | Resource Not Found | "Notificación no encontrada" (inexistente, ajena o ya eliminada) | `controllers/notificaciones.js:379` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error al marcar notificación como leída" | `controllers/notificaciones.js:385` |
 
 ### Notas para el Frontend
 - Una notificación ajena responde 404 (no 403): no se revela su existencia.
@@ -660,7 +670,7 @@ Cookie: accessToken=…
 
 **Descripción:** Cantidad de notificaciones no leídas y no eliminadas del usuario (contador de la campana). Endpoint de polling.
 **Archivo de ruta:** `routes/notificaciones.js:97`
-**Controlador:** `controllers/notificaciones.js` — `obtenerTotalNotificacionesNoLeidas` (línea 389)
+**Controlador:** `controllers/notificaciones.js` — `obtenerTotalNotificacionesNoLeidas` (línea 391)
 
 ### Autenticación y permisos
 - Requiere token: **Sí**.
@@ -692,7 +702,7 @@ Cookie: accessToken=…
 | 429 | `READ_BLOCKED` | Rate Limit Exceeded | "Demasiadas solicitudes, intenta de nuevo más tarde" | `middlewares/rate-limiter.js:325-330` |
 | 401 | `UNAUTHORIZED` | Authentication Required | "No hay token en la petición" / "Token no válido" | `middlewares/validar-jwt-cookies-sesion.js:60,34` |
 | 401 / 403 / 500 | `SESSION_REVOKED` · `ACCOUNT_RESTRICTED` · `FORBIDDEN` · `INTERNAL_ERROR` | — | Errores comunes de la sesión: ver [README](README.md#errores-comunes-de-la-sesión-de-usuario) | `middlewares/validar-jwt-cookies-sesion.js:38,46,48-49,67-68` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error al obtener notificaciones no leídas" | `controllers/notificaciones.js:405` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error al obtener notificaciones no leídas" | `controllers/notificaciones.js:407` |
 
 ### Notas para el Frontend
 - Es la clave `data.totalNoLeidas`.
@@ -706,7 +716,7 @@ Cookie: accessToken=…
 
 **Descripción:** Marca como leídas todas las notificaciones no leídas y no eliminadas del usuario. Devuelve cuántas cambió.
 **Archivo de ruta:** `routes/notificaciones.js:75`
-**Controlador:** `controllers/notificaciones.js` — `marcarTodasLeidas` (línea 436)
+**Controlador:** `controllers/notificaciones.js` — `marcarTodasLeidas` (línea 438)
 
 ### Autenticación y permisos
 - Requiere token: **Sí**.
@@ -743,7 +753,7 @@ Cookie: accessToken=…
 | 429 | `READ_BLOCKED` | Rate Limit Exceeded | "Demasiadas solicitudes, intenta de nuevo más tarde" | `middlewares/rate-limiter.js:325-330` |
 | 401 | `UNAUTHORIZED` | Authentication Required | "No hay token en la petición" / "Token no válido" | `middlewares/validar-jwt-cookies-sesion.js:60,34` |
 | 401 / 403 / 500 | `SESSION_REVOKED` · `ACCOUNT_RESTRICTED` · `FORBIDDEN` · `INTERNAL_ERROR` | — | Errores comunes de la sesión: ver [README](README.md#errores-comunes-de-la-sesión-de-usuario) | `middlewares/validar-jwt-cookies-sesion.js:38,46,48-49,67-68` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error al marcar las notificaciones como leídas" | `controllers/notificaciones.js:448` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error al marcar las notificaciones como leídas" | `controllers/notificaciones.js:450` |
 
 ### Notas para el Frontend
 - Tras el éxito puedes poner el contador de la campana a `0` sin volver a consultar `GET /nuevas-notificaciones`.
@@ -755,7 +765,7 @@ Cookie: accessToken=…
 
 **Descripción:** Elimina **lógicamente** (soft delete) todas las notificaciones del usuario. El cron las purga físicamente a los 30 días.
 **Archivo de ruta:** `routes/notificaciones.js:80`
-**Controlador:** `controllers/notificaciones.js` — `eliminarTodasNotificaciones` (línea 454)
+**Controlador:** `controllers/notificaciones.js` — `eliminarTodasNotificaciones` (línea 456)
 
 ### Autenticación y permisos
 - Requiere token: **Sí**.
@@ -792,7 +802,7 @@ Cookie: accessToken=…
 | 429 | `READ_BLOCKED` | Rate Limit Exceeded | "Demasiadas solicitudes, intenta de nuevo más tarde" | `middlewares/rate-limiter.js:325-330` |
 | 401 | `UNAUTHORIZED` | Authentication Required | "No hay token en la petición" / "Token no válido" | `middlewares/validar-jwt-cookies-sesion.js:60,34` |
 | 401 / 403 / 500 | `SESSION_REVOKED` · `ACCOUNT_RESTRICTED` · `FORBIDDEN` · `INTERNAL_ERROR` | — | Errores comunes de la sesión: ver [README](README.md#errores-comunes-de-la-sesión-de-usuario) | `middlewares/validar-jwt-cookies-sesion.js:38,46,48-49,67-68` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error al eliminar las notificaciones" | `controllers/notificaciones.js:466` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error al eliminar las notificaciones" | `controllers/notificaciones.js:468` |
 
 ### Notas para el Frontend
 - Es soft delete: tras la respuesta, `GET /` devuelve lista vacía y `nuevas-notificaciones` devuelve `0`.
@@ -805,9 +815,9 @@ Cookie: accessToken=…
 
 **Descripción:** Elimina lógicamente (soft delete) una notificación propia. El cron la purga físicamente a los 30 días de `deletedAt`.
 **Archivo de ruta:** `routes/notificaciones.js:104`
-**Controlador:** `controllers/notificaciones.js` — `eliminarNotificacion` (línea 409)
+**Controlador:** `controllers/notificaciones.js` — `eliminarNotificacion` (línea 411)
 
-> **Cambio 2026-11-25:** ya **no** es borrado físico (`findOneAndDelete`). Ahora hace `$set: { isDeleted: true, deletedAt }` acotado a `receptor` y `isDeleted: false` (`controllers/notificaciones.js:417-421`).
+> **Cambio 2026-11-25:** ya **no** es borrado físico (`findOneAndDelete`). Ahora hace `$set: { isDeleted: true, deletedAt }` acotado a `receptor` y `isDeleted: false` (`controllers/notificaciones.js:419-423`).
 
 ### Autenticación y permisos
 - Requiere token: **Sí**. Solo notificaciones propias.
@@ -842,8 +852,8 @@ Cookie: accessToken=…
 | 401 | `UNAUTHORIZED` | Authentication Required | "No hay token en la petición" / "Token no válido" | `middlewares/validar-jwt-cookies-sesion.js:60,34` |
 | 401 / 403 / 500 | `SESSION_REVOKED` · `ACCOUNT_RESTRICTED` · `FORBIDDEN` · `INTERNAL_ERROR` | — | Errores comunes de la sesión: ver [README](README.md#errores-comunes-de-la-sesión-de-usuario) | `middlewares/validar-jwt-cookies-sesion.js:38,46,48-49,67-68` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "El id de la notificación es obligatorio" / "El id debe ser un MongoId valido"; `detail` = "La solicitud contiene errores de validación" | `routes/notificaciones.js:110,112` → `middlewares/validar-campos.js:28` |
-| 404 | `NOT_FOUND` | Resource Not Found | "Notificación no encontrada" (ajena, inexistente **o ya eliminada**) | `controllers/notificaciones.js:424` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error al eliminar la notificación" | `controllers/notificaciones.js:430` |
+| 404 | `NOT_FOUND` | Resource Not Found | "Notificación no encontrada" (ajena, inexistente **o ya eliminada**) | `controllers/notificaciones.js:426` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error al eliminar la notificación" | `controllers/notificaciones.js:432` |
 
 ### Notas para el Frontend
 - Segunda llamada sobre la misma notificación → **404** (ya está `isDeleted: true`). Trátalo como éxito idempotente al hacer limpieza de UI.

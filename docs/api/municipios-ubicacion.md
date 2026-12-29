@@ -2,7 +2,7 @@
 
 Volver al [índice](README.md). Convenciones globales: [README § Convenciones globales](README.md#convenciones-globales).
 
-Montaje: `models/server.js:130` (municipios) y `:132` (ubicación). Modelo: `models/Municipio.js` (60 municipios, localidades embebidas, `geometry` GeoJSON). Los polígonos (`geometry`) **nunca** se devuelven en estas rutas.
+Montaje: `models/server.js:142` (municipios) y `:144` (ubicación). Modelo: `models/Municipio.js` (60 municipios, localidades embebidas, `geometry` GeoJSON). Los polígonos (`geometry`) **nunca** se devuelven en estas rutas.
 
 > **Ejemplos:** **[EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]**.
 
@@ -11,7 +11,7 @@ Montaje: `models/server.js:130` (municipios) y `:132` (ubicación). Modelo: `mod
 ## [GET] /api/municipios
 
 **Descripción:** Catálogo de municipios de Tlaxcala, ordenado por `nombreMunicipio`, sin `geometry` ni `localidades`.
-**Archivo de ruta:** `routes/municipios.js:8`
+**Archivo de ruta:** `routes/municipios.js:9`
 **Controlador:** `controllers/municipios.js` — `obtenerMunicipios` (línea 7)
 
 ### Autenticación y permisos
@@ -71,7 +71,7 @@ Cookie: accessToken=…
 ## [GET] /api/municipios/:claveMunicipio/localidades
 
 **Descripción:** Localidades (catálogo INEGI) de un municipio, identificado por su clave numérica.
-**Archivo de ruta:** `routes/municipios.js:13`
+**Archivo de ruta:** `routes/municipios.js:15`
 **Controlador:** `controllers/municipios.js` — `obtenerLocalidadesPorMunicipio` (línea 26)
 
 ### Autenticación y permisos
@@ -134,7 +134,7 @@ Cookie: accessToken=…
 ## [POST] /api/ubicacion/reverse
 
 **Descripción:** Geolocalización inversa. Dado un punto (lat/lng), devuelve el municipio que lo contiene (intersección exacta o, como respaldo, cercanía de 100 m) y la localidad más cercana dentro de ese municipio (haversine en JS).
-**Archivo de ruta:** `routes/ubicacion.js:10`
+**Archivo de ruta:** `routes/ubicacion.js:11`
 **Controlador:** `controllers/ubicacion.js` — `obtenerMunicipioPorCoords` (línea 41)
 
 ### Autenticación y permisos
@@ -206,7 +206,7 @@ Si la intersección falla y el respaldo de cercanía sí encuentra municipio: `"
 ## [GET] /api/ubicacion
 
 **Descripción:** Mismo catálogo que `GET /api/municipios`.
-**Archivo de ruta:** `routes/ubicacion.js:20`
+**Archivo de ruta:** `routes/ubicacion.js:23`
 **Controlador:** `controllers/municipios.js` — `obtenerMunicipios` (línea 7)
 
 ### Autenticación y permisos

@@ -2,7 +2,7 @@
 
 Volver al [índice](README.md). Convenciones globales: [README § Convenciones globales](README.md#convenciones-globales).
 
-Montaje: `models/server.js:127`. Modelo: `models/Like.js` (índice único `{_idUsuario, posteoId}`).
+Montaje: `models/server.js:139`. Modelo: `models/Like.js` (índice único `{_idUsuario, posteoId}`).
 
 > **Ejemplos:** **[EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]**.
 

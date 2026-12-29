@@ -16,7 +16,7 @@
 
 ## 2. Discrepancia encontrada y corregida
 
-- **`docs/api/README.md` (2 referencias vivas):** decían que `inventario-endpoints.json` tenía `"total": 80` («aunque su campo aún dice 80… pendiente del agente sincronizador»). El agente `sincronizador` corrió concurrentemente y **ya lo corrigió a 81** (verificado: 81 entradas `"metodo"` y `"total": 81`; su brief `engineering/working/postman-sync/2026-11-12_delta-para-agente-api.md` confirma que los dos endpoints del delta ya estaban documentados por esta serie). Corregido in situ:
+- **`docs/api/README.md` (2 referencias vivas):** decían que `inventario-endpoints.json` tenía `"total": 80` («aunque su campo aún dice 80… pendiente del agente sincronizador»). El agente `sincronizador` corrió concurrentemente y **ya lo corrigió a 81** (verificado: 81 entradas `"metodo"` y `"total": 81`; su brief `engineering/archive/postman-sync/2026-11-12_delta-para-agente-api.md` confirma que los dos endpoints del delta ya estaban documentados por esta serie). Corregido in situ:
   - Pie de la tabla de endpoints (`README.md:450`): ahora dice "coincide con las 81 entradas y el `total: 81` de `inventario-endpoints.json` (actualizado por el agente `sincronizador` el 2026-11-12)".
   - §Totales (`README.md:458`): misma corrección.
   - El bloque de revisión de 21:28 del propio README se **conserva tal cual** (era cierto al momento de escribirse; el nuevo bloque de revisión lo supersede). El delta `2026-11-12_21-28-49_…md` no se toca (append-only).

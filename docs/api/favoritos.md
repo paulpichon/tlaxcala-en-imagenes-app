@@ -2,7 +2,7 @@
 
 Volver al [índice](README.md). Convenciones globales: [README § Convenciones globales](README.md#convenciones-globales).
 
-Montaje: `models/server.js:129`. Modelo: `models/Favorito.js` (índice único parcial `{usuarioId, posteoId}` con `isDeleted: false`).
+Montaje: `models/server.js:141`. Modelo: `models/Favorito.js` (índice único parcial `{usuarioId, posteoId}` con `isDeleted: false`).
 
 > **Ejemplos:** **[EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]**.
 
@@ -11,7 +11,7 @@ Montaje: `models/server.js:129`. Modelo: `models/Favorito.js` (índice único pa
 ## [GET] /api/favoritos
 
 **Descripción:** Lista paginada de los posteos guardados por el usuario autenticado, ordenados por fecha de guardado (más reciente primero). Excluye favoritos cuyo posteo esté eliminado, oculto por moderación o reportado por el usuario.
-**Archivo de ruta:** `routes/favoritos.js:13`
+**Archivo de ruta:** `routes/favoritos.js:14`
 **Controlador:** `controllers/favoritos.js` — `obtenerFavoritosUsuario` (línea 11)
 
 ### Autenticación y permisos
@@ -73,7 +73,7 @@ Cookie: accessToken=…
 ## [POST] /api/favoritos/:posteoId
 
 **Descripción:** Guarda un posteo en favoritos del usuario autenticado. Usa un upsert con `$setOnInsert`: si ya existe no crea otro documento y responde 409 `CONFLICT`.
-**Archivo de ruta:** `routes/favoritos.js:25`
+**Archivo de ruta:** `routes/favoritos.js:28`
 **Controlador:** `controllers/favoritos.js` — `agregarPosteoFavorito` (línea 101)
 
 ### Autenticación y permisos
@@ -130,7 +130,7 @@ Cookie: accessToken=…
 ## [DELETE] /api/favoritos/:posteoId
 
 **Descripción:** Quita un posteo de los favoritos del usuario autenticado (borrado físico del documento).
-**Archivo de ruta:** `routes/favoritos.js:39`
+**Archivo de ruta:** `routes/favoritos.js:44`
 **Controlador:** `controllers/favoritos.js` — `eliminarPosteoFavorito` (línea 144)
 
 ### Autenticación y permisos

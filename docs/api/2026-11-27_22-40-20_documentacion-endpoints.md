@@ -2,7 +2,7 @@
 
 **Tipo de corrida:** verificación del delta de sync de Postman (sin cambios de contrato nuevos).
 **Base de comparación:** estado de `docs/api/` tras los commits `d14a611` (422 `URL_NOT_ALLOWED`) y `25899bf` (paginación por cursor de comentarios). La colección Postman y `docs/api/inventario-endpoints.json` fueron actualizados por el agente `sincronizador` en el commit `1435809`.
-**Brief de origen:** `engineering/working/postman-sync/2026-11-27_delta-para-agente-api.md`.
+**Brief de origen:** `engineering/archive/postman-sync/2026-11-27_delta-para-agente-api.md`.
 **Resultado:** **0 endpoints nuevos, 0 eliminados, 0 cambios de contrato no documentados.** El contenido del delta ya estaba en `docs/api/` (escrito dentro de los commits de código) y es correcto contra el código. Se corrigieron **citas `archivo:línea` desactualizadas** en `comentarios.md` y `posteos.md` y se **completó** la mención de `URL_NOT_ALLOWED` donde faltaba.
 
 ---

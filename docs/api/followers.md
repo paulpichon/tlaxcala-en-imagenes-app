@@ -2,7 +2,7 @@
 
 Volver al [índice](README.md). Convenciones globales: [README § Convenciones globales](README.md#convenciones-globales).
 
-Montaje: `models/server.js:128`. Modelo: `models/Follow.js` (índice único `{follower, following}`). Los seguimientos no son recíprocos.
+Montaje: `models/server.js:140`. Modelo: `models/Follow.js` (índice único `{follower, following}`). Los seguimientos no son recíprocos.
 
 > **Ejemplos:** **[EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]**.
 
@@ -68,8 +68,8 @@ Cookie: accessToken=…
 ## [DELETE] /api/followers/unfollow/:id
 
 **Descripción:** Deja de seguir al usuario `:id` (borrado físico del `Follow`).
-**Archivo de ruta:** `routes/followers.js:25`
-**Controlador:** `controllers/followers.js` — `unfollowUsuario` (línea 113)
+**Archivo de ruta:** `routes/followers.js:28`
+**Controlador:** `controllers/followers.js` — `unfollowUsuario` (línea 83)
 
 ### Autenticación y permisos
 - Requiere token: **Sí**.
@@ -105,8 +105,8 @@ Cookie: accessToken=…
 | 401 / 403 / 500 | `SESSION_REVOKED` · `ACCOUNT_RESTRICTED` · `FORBIDDEN` · `INTERNAL_ERROR` | — | Errores comunes de la sesión (sesión cerrada o vencida, cuenta restringida o no activada, fallo de BD): ver [README § Errores comunes de la sesión de usuario](README.md#errores-comunes-de-la-sesión-de-usuario) | `middlewares/validar-jwt-cookies-sesion.js:38,46,48-49,67-68` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "El ID no es valido" | `routes/followers.js:29` |
 | 404 | `NOT_FOUND` | Resource Not Found | `El ID <id> no existe en la BD` / `no está activo` | `helpers/validar-id-usuario.js:10,14` |
-| 400 | `BAD_REQUEST` | Bad Request | "No sigues a este usuario" | `controllers/followers.js:128` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | "Hubo un error al dejar de seguir a un usuario" | `controllers/followers.js:133` |
+| 400 | `BAD_REQUEST` | Bad Request | "No sigues a este usuario" | `controllers/followers.js:98` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | "Hubo un error al dejar de seguir a un usuario" | `controllers/followers.js:103` |
 
 ### Notas para el Frontend
 - "No sigues" es 400, no 404.
@@ -116,8 +116,8 @@ Cookie: accessToken=…
 ## [GET] /api/followers/usuario/lista-followers/:id
 
 **Descripción:** Seguidores activos del perfil `:id`, con `isFollowing` respecto al usuario autenticado (para mostrar el botón seguir/dejar de seguir en cada fila).
-**Archivo de ruta:** `routes/followers.js:35`
-**Controlador:** `controllers/followers.js` — `obtenerFollowers` (línea 138)
+**Archivo de ruta:** `routes/followers.js:40`
+**Controlador:** `controllers/followers.js` — `obtenerFollowers` (línea 108)
 
 ### Autenticación y permisos
 - Requiere token: **Sí**.
@@ -171,7 +171,7 @@ Cookie: accessToken=…
 | 401 / 403 / 500 | `SESSION_REVOKED` · `ACCOUNT_RESTRICTED` · `FORBIDDEN` · `INTERNAL_ERROR` | — | Errores comunes de la sesión (sesión cerrada o vencida, cuenta restringida o no activada, fallo de BD): ver [README § Errores comunes de la sesión de usuario](README.md#errores-comunes-de-la-sesión-de-usuario) | `middlewares/validar-jwt-cookies-sesion.js:38,46,48-49,67-68` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "El ID no es valido" | `routes/followers.js:39` |
 | 404 | `NOT_FOUND` | Resource Not Found | `El ID <id> no existe en la BD` / `no está activo` | `helpers/validar-id-usuario.js:10,14` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error al obtener seguidores" | `controllers/followers.js:174` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error al obtener seguidores" | `controllers/followers.js:144` |
 
 ### Notas para el Frontend
 - `totalSeguidores` es el conteo de la lista completa (no paginada).
@@ -184,8 +184,8 @@ Cookie: accessToken=…
 ## [GET] /api/followers/usuario/lista-followings/:id
 
 **Descripción:** Usuarios que sigue el perfil `:id`, con `isFollowing` respecto al usuario autenticado.
-**Archivo de ruta:** `routes/followers.js:45`
-**Controlador:** `controllers/followers.js` — `obtenerFollowings` (línea 178)
+**Archivo de ruta:** `routes/followers.js:52`
+**Controlador:** `controllers/followers.js` — `obtenerFollowings` (línea 148)
 
 ### Autenticación y permisos
 - Requiere token: **Sí**.
@@ -239,8 +239,70 @@ Cookie: accessToken=…
 | 401 / 403 / 500 | `SESSION_REVOKED` · `ACCOUNT_RESTRICTED` · `FORBIDDEN` · `INTERNAL_ERROR` | — | Errores comunes de la sesión (sesión cerrada o vencida, cuenta restringida o no activada, fallo de BD): ver [README § Errores comunes de la sesión de usuario](README.md#errores-comunes-de-la-sesión-de-usuario) | `middlewares/validar-jwt-cookies-sesion.js:38,46,48-49,67-68` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "El ID no es valido" | `routes/followers.js:49` |
 | 404 | `NOT_FOUND` | Resource Not Found | `El ID <id> no existe en la BD` / `no está activo` | `helpers/validar-id-usuario.js:10,14` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error en obtener followings" | `controllers/followers.js:252` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error en obtener followings" | `controllers/followers.js:222` |
 
 ### Notas para el Frontend
 - Lista no paginada. Cada elemento es `{ _id (del Follow), following: {…}, isFollowing }`.
 - ⚠ El `$sort` por `createdAt` se aplica **después** de un `$project` que elimina ese campo: el orden no es el esperado (derivado del código; orden no garantizado).
+
+---
+
+## [GET] /api/followers/sugerencias
+
+**Descripción:** Cuentas que el usuario autenticado podría seguir. Candidatos: autores de los 500 posteos públicos más recientes (`POSTEOS_RECIENTES_SUGERENCIAS = 500`, `controllers/followers.js:13`) —se excluyen los ocultos por moderación y a los autores ya seguidos o reportados (`:253-256`)—, con cuenta activa y verificada (`:266-271`). Orden: quien ya lo sigue, más seguidores en común (`enComun`) y posteo más reciente (`:290-294`).
+**Archivo de ruta:** `routes/followers.js:65`
+**Controlador:** `controllers/followers.js` — `obtenerSugerencias` (línea 236)
+
+### Autenticación y permisos
+- Requiere token: **Sí**.
+- Cadena de middlewares: `floodLecturaIpLimiter` → `verificarTokenSesion` → `socialUsuarioLimiter` → `check('limite')` → `validarCampos` → `obtenerSugerencias`.
+- Rate limiters: `floodLecturaIpLimiter` (15 min / 3000 por IP, `FLOOD_BLOCKED`) y `socialUsuarioLimiter` (15 min / 300 por usuario, `READ_BLOCKED`).
+
+### Parámetros de entrada
+| Ubicación | Campo | Tipo | Requerido | Validación exacta |
+|---|---|---|---|---|
+| query | `limite` | entero | No (defecto 6) | `isInt({ min: 1, max: 20 })`; `"El parametro LIMITE debe ser un numero entre 1 y 20"` → 422 |
+
+### Ejemplo de request
+```http
+GET /api/followers/sugerencias?limite=6
+Cookie: accessToken=…
+```
+[EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]
+
+### Ejemplo de response — éxito
+- Código de estado: `200`
+```json
+{
+  "success": true,
+  "msg": "Sugerencias obtenidas correctamente",
+  "data": {
+    "sugerencias": [
+      {
+        "_id": "6650b2f0c2a3b4c5d6e7f8a9",
+        "nombre_completo": { "nombre": "Luis", "apellido": "Pérez" },
+        "imagen_perfil": { "public_id": "…" },
+        "url": "luis-perez-9d4e0",
+        "teSigue": true,
+        "enComun": 2,
+        "isFollowing": false
+      }
+    ]
+  }
+}
+```
+[EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA]
+
+### Códigos de error posibles
+| Status | code | detail | Dónde se lanza |
+|---|---|---|---|
+| 401 / 403 / 500 | — | Errores comunes de la sesión: ver [README § Errores comunes de la sesión de usuario](README.md#errores-comunes-de-la-sesión-de-usuario) | `middlewares/validar-jwt-cookies-sesion.js:38,46,48-49,67-68` |
+| 422 | `VALIDATION_FAILED` | "El parametro LIMITE debe ser un numero entre 1 y 20" | `routes/followers.js:70` |
+| 429 | `READ_BLOCKED` / `FLOOD_BLOCKED` | Ver límites arriba | `middlewares/rate-limiter.js:270-279,333-338` |
+| 500 | `INTERNAL_ERROR` | "Error al obtener las sugerencias" | `controllers/followers.js:303` |
+
+### Notas para el Frontend
+- Lista no paginada; puede llegar vacía. El parámetro es `limite` (default 6, 1–20): **no** acepta `page` ni el alias `limit` — el controlador lee únicamente `req.query.limite` (`controllers/followers.js:239`); la convención global del alias `limit` del README no aplica aquí.
+- `enComun` es el número de cuentas que el usuario sigue y que siguen a la sugerida.
+- `isFollowing` siempre es `false`: se incluye para reutilizar el botón de seguir.
+- `imagen_perfil` viaja **solo** como `public_id` (sin `secure_url`, `controllers/followers.js:271`): el frontend construye la URL de Cloudinary, como en la grilla de posteos.

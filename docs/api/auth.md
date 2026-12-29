@@ -2,7 +2,7 @@
 
 Volver al [índice](README.md). Convenciones globales: [README § Convenciones globales](README.md#convenciones-globales).
 
-Montaje: `models/server.js:124` (`/api/auth` → `routes/auth.js`). Cookies de sesión: ver [README § Autenticación](README.md#autenticación). Errores comunes de la sesión (`SESSION_REVOKED`, `ACCOUNT_RESTRICTED`): ver [README § Errores comunes de la sesión de usuario](README.md#errores-comunes-de-la-sesión-de-usuario).
+Montaje: `models/server.js:135` (`/api/auth` → `routes/auth.js`). Cookies de sesión: ver [README § Autenticación](README.md#autenticación). Errores comunes de la sesión (`SESSION_REVOKED`, `ACCOUNT_RESTRICTED`): ver [README § Errores comunes de la sesión de usuario](README.md#errores-comunes-de-la-sesión-de-usuario).
 
 > **Ejemplos:** salvo que se indique otra cosa, los ejemplos de este archivo son **[EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]**. Los ejemplos de `GET/DELETE /api/auth/sesiones*` reproducen las aserciones de `test/integration/sesiones-activas.test.js`, que se ejecutó en esta corrida (54/54 pruebas de sesión en verde, ver delta `2026-11-17_19-29-53_documentacion-endpoints.md`).
 >
@@ -13,8 +13,8 @@ Montaje: `models/server.js:124` (`/api/auth` → `routes/auth.js`). Cookies de s
 ## [GET] /api/auth/verificar-correo{/:token}
 
 **Descripción:** Activa la cuenta al abrir el enlace del correo de verificación. Valida el JWT (secreto `EMAIL_VERIFICATION_SECRET`), compara su hash con `verificacion_token` del usuario y marca `email_validated: true`, `estatus: 1` y borra `verificacion_token`.
-**Archivo de ruta:** `routes/auth.js:46-50`
-**Controlador:** `controllers/auth.js` — `verificarCorreo` (línea 36) → `email/servicios-autenticacion-correo.js` — `verificarCorreoEnviado` (línea 191)
+**Archivo de ruta:** `routes/auth.js:47-51`
+**Controlador:** `controllers/auth.js` — `verificarCorreo` (línea 58) → `email/servicios-autenticacion-correo.js` — `verificarCorreoEnviado` (línea 191)
 
 > **Actualizado 2026-11-10 (sync Postman):** nueva capa IP `flujoTokenIpLimiter` delante del limiter por token, y los tokens vencidos/inválidos ahora responden **401** (`TOKEN_EXPIRED` / `UNAUTHORIZED`), no 500 (H6). Ver delta completo en `2026-11-10_12-12-40_documentacion-endpoints.md`.
 
@@ -46,7 +46,7 @@ GET /api/auth/verificar-correo/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub21icmUi
 | 429 | `FLOOD_BLOCKED` | Rate Limit Exceeded | "Demasiadas solicitudes desde esta conexión, intenta de nuevo más tarde" | `middlewares/rate-limiter.js:44-48` (:41-51) |
 | 429 | `VERIFICATION_BLOCKED` | Rate Limit Exceeded | "Demasiados intentos de verificación de correo, intenta de nuevo en 15 minutos" | `middlewares/rate-limiter.js:143-148` (:140-154) |
 | 400 | `BAD_REQUEST` | Bad Request | "El token es obligatorio en la URL" | `middlewares/validar-token-en-url.js:7` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación" (`errors: [{field:"token", message:"Token invalido"}]`) | `routes/auth.js:48` + `middlewares/validar-campos.js:28` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación" (`errors: [{field:"token", message:"Token invalido"}]`) | `routes/auth.js:49` + `middlewares/validar-campos.js:28` |
 | 401 | `TOKEN_EXPIRED` | Authentication Required | "El enlace ha expirado" | `helpers/validar-jwt.js:30` (clase en `errors/error-classes.js:47-51`) |
 | 401 | `UNAUTHORIZED` | Authentication Required | "Token inválido" (firma inválida, mal formado) | `helpers/validar-jwt.js:32` |
 | 401 | `UNAUTHORIZED` | Authentication Required | "Token inválido o ha expirado" (hash del token ≠ `verificacion_token`, p. ej. token ya usado o reenviado) | `email/servicios-autenticacion-correo.js:204` |
@@ -56,9 +56,9 @@ GET /api/auth/verificar-correo/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub21icmUi
 | 500 | `INTERNAL_ERROR` | Internal Server Error | "Hubo un error interno al verificar la cuenta" (catch-all de errores no-AppError) | `email/servicios-autenticacion-correo.js:225` |
 
 ### Notas para el Frontend
-- El enlace del correo es `${FRONTEND_URL}/cuentas/crear-cuenta/cuenta-verificada/<token>` (`controllers/usuarios.js:105`, `controllers/auth.js:87`).
+- El enlace del correo es `${FRONTEND_URL}/cuentas/crear-cuenta/cuenta-verificada/<token>` (`controllers/usuarios.js:117`, `controllers/auth.js:111`).
 - Un token **expirado** responde `401` con `code: "TOKEN_EXPIRED"` y `detail: "El enlace ha expirado"` (`helpers/validar-jwt.js:29-31`); firma inválida o malformado responde `401 UNAUTHORIZED`. Decidir por `code` y ofrecer reenvío.
-- **Capa IP compartida (H1):** el cubo `FLOOD_BLOCKED` (60/15 min por IP) es conjunto para los 5 endpoints de flujo de token (`routes/auth.js:38-40`). Redes compartidas (NAT/CGNAT) pueden agotarlo entre varios usuarios.
+- **Capa IP compartida (H1):** el cubo `FLOOD_BLOCKED` (60/15 min por IP) es conjunto para los 5 endpoints de flujo de token (`routes/auth.js:39-41`). Redes compartidas (NAT/CGNAT) pueden agotarlo entre varios usuarios.
 - La cuenta queda activa con `estatus: 1`; el login posterior ya no devuelve 403 "Cuenta no verificada".
 
 ---
@@ -66,8 +66,8 @@ GET /api/auth/verificar-correo/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub21icmUi
 ## [POST] /api/auth/reenviar-correo
 
 **Descripción:** Reenvía el correo de verificación. Recibe el JWT de sesión que devuelve `POST /api/usuarios` (firmado con `JWT_SEED`, payload `{correo}`), aplica cooldown de 5 minutos y genera un nuevo token de verificación (1 h).
-**Archivo de ruta:** `routes/auth.js:52-55`
-**Controlador:** `controllers/auth.js` — `reenviarCorreoVerificacion` (línea 50)
+**Archivo de ruta:** `routes/auth.js:53-56`
+**Controlador:** `controllers/auth.js` — `reenviarCorreoVerificacion` (línea 74)
 
 > **Actualizado 2026-11-10 (sync Postman):** nueva capa IP `flujoTokenIpLimiter` delante del limiter por token, y los tokens vencidos/inválidos ahora responden **401** (`TOKEN_EXPIRED` / `UNAUTHORIZED`), no 500 (H6).
 
@@ -101,20 +101,20 @@ Content-Type: application/json
 |---|---|---|---|---|
 | 429 | `FLOOD_BLOCKED` | Rate Limit Exceeded | "Demasiadas solicitudes desde esta conexión, intenta de nuevo más tarde" | `middlewares/rate-limiter.js:44-48` (:41-51) |
 | 429 | `EMAIL_BLOCKED` | Rate Limit Exceeded | "Demasiados correos enviados, intenta de nuevo en 5 minutos" | `middlewares/rate-limiter.js:160-165` (:157-171) |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación" | `routes/auth.js:53` + `middlewares/validar-campos.js:28` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación" | `routes/auth.js:54` + `middlewares/validar-campos.js:28` |
 | 401 | `TOKEN_EXPIRED` | Authentication Required | "El enlace ha expirado" | `helpers/validar-jwt.js:30` |
 | 401 | `UNAUTHORIZED` | Authentication Required | "Token inválido" (firma inválida, mal formado) | `helpers/validar-jwt.js:32` |
-| 401 | `UNAUTHORIZED` | Authentication Required | "Correo no existe" (usuario inexistente o `estatus: 4`) | `controllers/auth.js:63` |
-| 403 | `FORBIDDEN` | Forbidden | "Cuenta ya verificada" | `controllers/auth.js:69` |
-| 429 | `RATE_LIMIT_EXCEEDED` | Rate Limit Exceeded | "Espera N minutos antes de reenviar el correo" (cooldown de 5 min; incluye `retry_after`) | `controllers/auth.js:82` |
+| 401 | `UNAUTHORIZED` | Authentication Required | "Correo no existe" (usuario inexistente o `estatus: 4`) | `controllers/auth.js:87` |
+| 403 | `FORBIDDEN` | Forbidden | "Cuenta ya verificada" | `controllers/auth.js:93` |
+| 429 | `RATE_LIMIT_EXCEEDED` | Rate Limit Exceeded | "Espera N minutos antes de reenviar el correo" (cooldown de 5 min; incluye `retry_after`) | `controllers/auth.js:106` |
 | 500 | `INTERNAL_ERROR` | Internal Server Error | "No se pudo enviar el correo" | `email/servicios-autenticacion-correo.js:186` |
 | 500 | `INTERNAL_ERROR` | Internal Server Error | "Configuración de tokens incompleta" (falta `JWT_SEED`) | `helpers/validar-jwt.js:25` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | `error.message` del error no controlado (catch-all) | `controllers/auth.js:100` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | `error.message` del error no controlado (catch-all) | `controllers/auth.js:124` |
 
 ### Notas para el Frontend
-- El JWT de entrada se valida con `validarJWT(token)` **sin secreto explícito**, es decir con `JWT_SEED` (`controllers/auth.js:56`). Es coherente con el token que emite `POST /api/usuarios`, pero **no** con el token de verificación de un enlace (firmado con `EMAIL_VERIFICATION_SECRET`).
+- El JWT de entrada se valida con `validarJWT(token)` **sin secreto explícito**, es decir con `JWT_SEED` (`controllers/auth.js:80`). Es coherente con el token que emite `POST /api/usuarios`, pero **no** con el token de verificación de un enlace (firmado con `EMAIL_VERIFICATION_SECRET`).
 - Un JWT expirado o inválido responde **401** (`TOKEN_EXPIRED` / `UNAUTHORIZED`). El 401 "Correo no existe" (usuario eliminado) se distingue por el `detail`.
-- ⚠ La respuesta incluye el correo completo en `msg` (`controllers/auth.js:97`). No es un dato secreto para el cliente que ya lo conoce, pero es un eco innecesario.
+- ⚠ La respuesta incluye el correo completo en `msg` (`controllers/auth.js:121`). No es un dato secreto para el cliente que ya lo conoce, pero es un eco innecesario.
 - **Capa IP compartida (H1):** el cubo `FLOOD_BLOCKED` (60/15 min por IP) es conjunto para los 5 endpoints de flujo de token.
 
 ---
@@ -122,12 +122,12 @@ Content-Type: application/json
 ## [POST] /api/auth/login
 
 **Descripción:** Inicio de sesión de usuarios. Valida correo y contraseña, aplica bloqueo por intentos fallidos, **abre una sesión nueva** (fila `UserToken` con `sessionId` UUID v4) y emite las cookies `accessToken` y `refreshToken` (httpOnly), ambas con el mismo claim `sid`.
-**Archivo de ruta:** `routes/auth.js:57-64`
-**Controlador:** `controllers/auth.js` — `login` (línea 105)
+**Archivo de ruta:** `routes/auth.js:58-65`
+**Controlador:** `controllers/auth.js` — `login` (línea 129)
 
 ### Autenticación y permisos
 - Requiere token: **No**.
-- Requisitos de cuenta: `email_validated === true` **y** `estatus === 1` (`controllers/auth.js:115,118`).
+- Requisitos de cuenta: `email_validated === true` **y** `estatus === 1` (`controllers/auth.js:139,142`).
 - Cadena de middlewares: `loginLimiter` → `check('correo').isEmail()` → `check('password').trim().notEmpty()` → `validarCampos` → `login`.
 - Rate limiter: `loginLimiter` (`middlewares/rate-limiter.js:18-32`), 15 min / 5, clave **IP + correo** (fallback IP), código `LOGIN_BLOCKED`.
 
@@ -152,7 +152,7 @@ Content-Type: application/json
 - Código de estado: `200`
 - Cookies: `Set-Cookie: accessToken=…; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=3600` y `refreshToken=…` (`Max-Age=604800`). Los `Max-Age` mostrados corresponden a los defaults (`ACCESS_TOKEN_EXPIRY=1h`, `REFRESH_TOKEN_EXPIRY=7d`, `helpers/tokensUtils.js:20-21`); el valor real se deriva del `exp` de cada token recién firmado (`helpers/tokensUtils.js:88-106`, `helpers/vigencia-cookie.js`).
 - Claims (`helpers/tokensUtils.js:7-9`): access `{ id, tokenVersion, sid }`; refresh `{ id, tokenVersion, sid, jti, type: "refresh" }`. Ambos firmados **solo con HS256** (`helpers/tokensUtils.js:23-24`).
-- Cuerpo (forma exacta de `controllers/auth.js:200-218`):
+- Cuerpo (forma exacta de `controllers/auth.js:224-237`):
 ```json
 {
   "success": true,
@@ -179,33 +179,33 @@ Content-Type: application/json
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde se lanza |
 |---|---|---|---|---|
-| 422 | `VALIDATION_FAILED` | Validation Failed | "El correo es obligatorio" / "El password es obligatorio" | `routes/auth.js:59,61` + `middlewares/validar-campos.js:28` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "El correo es obligatorio" / "El password es obligatorio" | `routes/auth.js:60,62` + `middlewares/validar-campos.js:28` |
 | 429 | `LOGIN_BLOCKED` | Rate Limit Exceeded | "Demasiados intentos de inicio de sesión, tu cuenta está temporalmente bloqueada por 15 minutos" | `middlewares/rate-limiter.js:22-25` |
-| 401 | `UNAUTHORIZED` | Authentication Required | "Credenciales inválidas" (correo inexistente o `estatus: 4`) | `controllers/auth.js:112` |
-| 403 | `FORBIDDEN` | Forbidden | "Cuenta no verificada" (`email_validated: false`) | `controllers/auth.js:115` |
-| 403 | `FORBIDDEN` | Forbidden | "Cuenta no activada" (`estatus` distinto de 1: 0, 2, 3). **No** usa `ACCOUNT_RESTRICTED` (ese código solo lo emiten la validación de sesión y el refresh) | `controllers/auth.js:118` |
-| 429 | `RATE_LIMIT_EXCEEDED` | Rate Limit Exceeded | "Cuenta bloqueada temporalmente por actividad inusual. Intenta de nuevo más tarde o restablece tu contraseña." (bloqueo activo; `retry_after` = 60 por defecto) | `controllers/auth.js:125` |
-| 429 | `RATE_LIMIT_EXCEEDED` | Rate Limit Exceeded | Mismo texto, al alcanzar **10** intentos fallidos (`MAX_INTENTOS`) | `controllers/auth.js:150` |
-| 401 | `UNAUTHORIZED` | Authentication Required | "Credenciales inválidas" (contraseña incorrecta) | `controllers/auth.js:154` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | `error.message` del error no controlado (p. ej. fallo al crear la fila `UserToken`) | `controllers/auth.js:223` |
+| 401 | `UNAUTHORIZED` | Authentication Required | "Credenciales inválidas" (correo inexistente o `estatus: 4`) | `controllers/auth.js:136` |
+| 403 | `FORBIDDEN` | Forbidden | "Cuenta no verificada" (`email_validated: false`) | `controllers/auth.js:139` |
+| 403 | `FORBIDDEN` | Forbidden | "Cuenta no activada" (`estatus` distinto de 1: 0, 2, 3). **No** usa `ACCOUNT_RESTRICTED` (ese código solo lo emiten la validación de sesión y el refresh) | `controllers/auth.js:142` |
+| 429 | `RATE_LIMIT_EXCEEDED` | Rate Limit Exceeded | "Cuenta bloqueada temporalmente por actividad inusual. Intenta de nuevo más tarde o restablece tu contraseña." (bloqueo activo; `retry_after` = 60 por defecto) | `controllers/auth.js:149` |
+| 429 | `RATE_LIMIT_EXCEEDED` | Rate Limit Exceeded | Mismo texto, al alcanzar **10** intentos fallidos (`MAX_INTENTOS`) | `controllers/auth.js:174` |
+| 401 | `UNAUTHORIZED` | Authentication Required | "Credenciales inválidas" (contraseña incorrecta) | `controllers/auth.js:178` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | `error.message` del error no controlado (p. ej. fallo al crear la fila `UserToken`) | `controllers/auth.js:256` |
 
 ### Notas para el Frontend
 - Dos límites independientes: `loginLimiter` (5 intentos / 15 min por IP+correo, código `LOGIN_BLOCKED`) y el bloqueo de cuenta del controlador (10 intentos fallidos → 30 min, código `RATE_LIMIT_EXCEEDED`). Distinguir por `code`.
-- Tras 10 intentos fallidos se envía correo de alerta (`controllers/auth.js:147`).
+- Tras 10 intentos fallidos se envía correo de alerta (`controllers/auth.js:171`).
 - Las cookies se emiten con `sameSite: 'none'`, `secure: true`: requiere `credentials: 'include'` y HTTPS.
 - Tras el login, usar `GET /api/auth/me` o el objeto `data.usuario` (incluye `uid` y `_id`).
 - ⚠ Discrepancia de contrato: `data.usuario` incluye `_id` **y** `uid`; `GET /api/auth/me` devuelve solo `uid` (ver `me`).
-- **Cada login abre una sesión nueva** (no reemplaza las anteriores). La fila `UserToken` guarda `sessionId`, hash SHA-256 del refresh, `ipPrimera`/`ipUltima` (`ipCliente(req)`), `userAgent`, `deviceName`, `creadaEn`, `lastUsed` y `expiraEn` (`controllers/auth.js:164-181`). `expiraEn = min(exp del refresh, creadaEn + SESION_MAX_ABSOLUTA_DIAS)` (default 90 días, `helpers/vigencia-sesion.js:14,36-43`). La sesión aparece después en `GET /api/auth/sesiones`.
-- Efectos secundarios: además de la sesión, resetea `intentos_login`, borra `reset_password_token` y actualiza `ultimo_inicio_sesion` (`controllers/auth.js:198-203`).
-- **Aviso de seguridad (2026-11-25):** si es el primer login de esta cuenta desde ese navegador/OS (firma de user-agent nueva), se crea una `Notificacion` in-app `tipo: "seguridad"` con push y correo (sin cooldown) **después de responder** y best-effort (`controllers/auth.js:225-231`; `helpers/avisos-cuenta.js:76-106`). No cambia el contrato de la respuesta ni puede hacer fallar el login. La primera vez que la cuenta ve un dispositivo se siembra la lista **sin** avisar (`helpers/dispositivos-conocidos.js:22-53`).
+- **Cada login abre una sesión nueva** (no reemplaza las anteriores). La fila `UserToken` guarda `sessionId`, hash SHA-256 del refresh, `ipPrimera`/`ipUltima` (`ipCliente(req)`), `userAgent`, `deviceName`, `creadaEn`, `lastUsed` y `expiraEn` (`controllers/auth.js:194-212`). `expiraEn = min(exp del refresh, creadaEn + SESION_MAX_ABSOLUTA_DIAS)` (default 90 días, `helpers/vigencia-sesion.js:14,36-43`). La sesión aparece después en `GET /api/auth/sesiones`.
+- Efectos secundarios: además de la sesión, resetea `intentos_login`, borra `reset_password_token` y actualiza `ultimo_inicio_sesion` (`controllers/auth.js:218-223`).
+- **Aviso de seguridad (2026-11-25):** si es el primer login de esta cuenta desde ese navegador/OS (firma de user-agent nueva), se crea una `Notificacion` in-app `tipo: "seguridad"` con push y correo (sin cooldown) **después de responder** y best-effort (`controllers/auth.js:246-250`; `helpers/avisos-cuenta.js:76-113`). No cambia el contrato de la respuesta ni puede hacer fallar el login. La primera vez que la cuenta ve un dispositivo se siembra la lista **sin** avisar (`helpers/dispositivos-conocidos.js:38-59`).
 
 ---
 
 ## [POST] /api/auth/cuentas/password-olvidado
 
 **Descripción:** Solicita el enlace de restablecimiento de contraseña. Responde siempre con mensaje genérico (anti-enumeración) y entrega `data.token`: token opaco 64-hex sin PII que actúa como sesión de recuperación (60 min). Si la cuenta existe, está verificada y `estatus === 1`, y no hay cooldown, genera un JWT (`RESET_PASSWORD_SECRET`, 1 h) y envía el correo.
-**Archivo de ruta:** `routes/auth.js:67-72`
-**Controlador:** `controllers/auth.js` — `envioCorreoReestablecerPassword` (línea 333) → `procesarEnvioReestablecerPassword` (línea 281)
+**Archivo de ruta:** `routes/auth.js:68-73`
+**Controlador:** `controllers/auth.js` — `envioCorreoReestablecerPassword` (línea 378) → `procesarEnvioReestablecerPassword` (línea 326)
 
 > **Actualizado 2026-11-10 (sync Postman, O1):** nueva capa IP dedicada `recuperacionSolicitudIpLimiter` (H2) y `data.token` ahora presente **siempre** (también en cooldown y para cuentas no elegibles).
 
@@ -237,16 +237,16 @@ Content-Type: application/json
   "data": { "token": "9f2c1a7e4b8d3f06a5c2e19d84b7f3026d1e9c45a8f30b7d2e6c94a1f8b3d507" }
 }
 ```
-- `data.token` (`controllers/auth.js:284`, `helpers/generar-token-opaco.js:4`): 32 bytes hex = 64 caracteres hexadecimales, sin PII. **No es un JWT.** Solo para cuentas elegibles (`email_validated && estatus === 1`) se guarda su SHA-256 en `reset_sesion_token` con `reset_sesion_expira` = +60 min (`MINUTOS_VIGENCIA_SESION_RESET`, `controllers/auth.js:278, 286-292`); también se registra en cooldown (`:299`) para que el reenvío posterior funcione.
+- `data.token` (`controllers/auth.js:348,371`, `helpers/generar-token-opaco.js:4`): 32 bytes hex = 64 caracteres hexadecimales, sin PII. **No es un JWT.** Solo para cuentas elegibles (`email_validated && estatus === 1`) se guarda su SHA-256 en `reset_sesion_token` con `reset_sesion_expira` = +60 min (`MINUTOS_VIGENCIA_SESION_RESET`, `controllers/auth.js:323,334-337`); también se registra en cooldown (`:361`) para que el reenvío posterior funcione.
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde se lanza |
 |---|---|---|---|---|
 | 429 | `RECOVERY_BLOCKED` | Rate Limit Exceeded | "Demasiados intentos de recuperación de contraseña, intenta de nuevo en 15 minutos" (capa IP dedicada, 10/15 min) | `middlewares/rate-limiter.js:62-67` (:59-69) |
 | 429 | `RECOVERY_BLOCKED` | Rate Limit Exceeded | Mismo texto (cubo IP + correo, 3/15 min) | `middlewares/rate-limiter.js:77-82` (:74-88) |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "El correo no es valido" | `routes/auth.js:69` + `middlewares/validar-campos.js:28` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | "No se pudo enviar el correo" (SMTP falla para una cuenta elegible; `Error` plano convertido por el catch) | `email/servicios-correo-reestablecer-password.js:193` (propagado por `controllers/auth.js:338-339`) |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | `error.message` del error no controlado (catch-all) | `controllers/auth.js:339` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "El correo no es valido" | `routes/auth.js:70` + `middlewares/validar-campos.js:28` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | "No se pudo enviar el correo" (SMTP falla para una cuenta elegible; `Error` plano convertido por el catch) | `email/servicios-correo-reestablecer-password.js:193` (propagado por `controllers/auth.js:366`) |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | `error.message` del error no controlado (catch-all) | `controllers/auth.js:384` |
 
 ### Notas para el Frontend
 - `data.token` es un **token opaco** (32 bytes hex, `helpers/generar-token-opaco.js`), **no un JWT**. Úsalo como token de sesión temporal del cliente (sessionStorage) y envíalo en `POST /api/auth/reenviar-correo-restablecer-password` si el usuario pide reenvío.
@@ -259,8 +259,8 @@ Content-Type: application/json
 ## [POST] /api/auth/reenviar-correo-restablecer-password
 
 **Descripción:** Reenvía el correo de restablecimiento. Recibe el **token opaco** de la sesión de recuperación (el `data.token` de `password-olvidado`, 64 hex), busca la cuenta por su SHA-256 y ejecuta el mismo flujo que la ruta anterior. Responde siempre 200 genérico (anti-enumeración).
-**Archivo de ruta:** `routes/auth.js:75-78`
-**Controlador:** `controllers/auth.js` — `reenvioCorreoRestablecerPassword` (línea 343) → `procesarEnvioReestablecerPassword` (línea 281)
+**Archivo de ruta:** `routes/auth.js:76-79`
+**Controlador:** `controllers/auth.js` — `reenvioCorreoRestablecerPassword` (línea 388) → `procesarEnvioReestablecerPassword` (línea 326)
 
 > **Actualizado 2026-11-10 (sync Postman, O1):** el body ya **no** lleva un JWT, sino el token opaco de 64 hex de `password-olvidado` (validación `^[a-f0-9]{64}$`); la búsqueda es por SHA-256 del token y la sesión **no rota**. Nueva capa IP `flujoTokenIpLimiter`.
 
@@ -292,16 +292,16 @@ Content-Type: application/json
   "data": { "token": "9f2c1a7e4b8d3f06a5c2e19d84b7f3026d1e9c45a8f30b7d2e6c94a1f8b3d507" }
 }
 ```
-- `data.token` es el **mismo** token del body (eco, `controllers/auth.js:355`): la sesión no rota (`controllers/auth.js:289` — con `tokenSesion` no se reescriben los campos de sesión). Si el token existe por su hash y no venció (`controllers/auth.js:348-351`), respeta el cooldown de 5 min y envía un nuevo correo con JWT de reset (1 h). Token desconocido/vencido: mismo 200 sin correo (`:354-356`).
+- `data.token` es el **mismo** token del body (eco, `controllers/auth.js:400`): la sesión no rota (`controllers/auth.js:334` — con `tokenSesion` no se reescriben los campos de sesión). Si el token existe por su hash y no venció (`controllers/auth.js:393-396`), respeta el cooldown de 5 min y envía un nuevo correo con JWT de reset (1 h). Token desconocido/vencido: mismo 200 sin correo (`:399-401`).
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde se lanza |
 |---|---|---|---|---|
 | 429 | `FLOOD_BLOCKED` | Rate Limit Exceeded | "Demasiadas solicitudes desde esta conexión, intenta de nuevo más tarde" | `middlewares/rate-limiter.js:44-48` (:41-51) |
 | 429 | `RECOVERY_BLOCKED` | Rate Limit Exceeded | "Demasiados reenvíos de correo de recuperación, intenta de nuevo en 15 minutos" | `middlewares/rate-limiter.js:93-98` (:90-104) |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "Token invalido" (dentro de `errors`; incluye JWTs o tokens de otra longitud) | `routes/auth.js:76` + `middlewares/validar-campos.js:28` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "Token invalido" (dentro de `errors`; incluye JWTs o tokens de otra longitud) | `routes/auth.js:77` + `middlewares/validar-campos.js:28` |
 | 500 | `INTERNAL_ERROR` | Internal Server Error | "No se pudo enviar el correo" | `email/servicios-correo-reestablecer-password.js:193` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | `error.message` del error no controlado (catch-all) | `controllers/auth.js:360` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | `error.message` del error no controlado (catch-all) | `controllers/auth.js:405` |
 
 ### Notas para el Frontend
 - Enviar el **token opaco** devuelto por `POST /api/auth/cuentas/password-olvidado` (`data.token`), no el JWT del enlace del correo. Un JWT responde 422 "Token invalido".
@@ -315,8 +315,8 @@ Content-Type: application/json
 ## [GET] /api/auth/cuentas/restablecer-password/validar-token-reset-password{/:token}
 
 **Descripción:** Valida el JWT de restablecimiento que llega en el enlace del correo, antes de mostrar el formulario. Comprueba firma (`RESET_PASSWORD_SECRET`), existencia de la cuenta, que el hash coincida con `reset_password_token`, que la cuenta esté verificada y con `estatus === 1`.
-**Archivo de ruta:** `routes/auth.js:80-84`
-**Controlador:** `controllers/auth.js` — `validarTokenRestablecerPassword` (línea 366)
+**Archivo de ruta:** `routes/auth.js:81-85`
+**Controlador:** `controllers/auth.js` — `validarTokenRestablecerPassword` (línea 411)
 
 > **Actualizado 2026-11-10 (sync Postman):** nueva capa IP `flujoTokenIpLimiter` y los tokens vencidos/inválidos ahora responden **401** (`TOKEN_EXPIRED` / `UNAUTHORIZED`), no 500 (H6).
 
@@ -348,16 +348,16 @@ GET /api/auth/cuentas/restablecer-password/validar-token-reset-password/eyJhbGci
 | 429 | `FLOOD_BLOCKED` | Rate Limit Exceeded | "Demasiadas solicitudes desde esta conexión, intenta de nuevo más tarde" | `middlewares/rate-limiter.js:44-48` (:41-51) |
 | 429 | `RECOVERY_BLOCKED` | Rate Limit Exceeded | "Demasiadas validaciones de token, intenta de nuevo en 15 minutos" | `middlewares/rate-limiter.js:109-114` (:106-120) |
 | 400 | `BAD_REQUEST` | Bad Request | "El token es obligatorio en la URL" | `middlewares/validar-token-en-url.js:7` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "Token invalido" (en `errors`) | `routes/auth.js:82` + `middlewares/validar-campos.js:28` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "Token invalido" (en `errors`) | `routes/auth.js:83` + `middlewares/validar-campos.js:28` |
 | 401 | `TOKEN_EXPIRED` | Authentication Required | "El enlace ha expirado" | `helpers/validar-jwt.js:30` |
 | 401 | `UNAUTHORIZED` | Authentication Required | "Token inválido" (firma inválida, mal formado) | `helpers/validar-jwt.js:32` |
-| 401 | `UNAUTHORIZED` | Authentication Required | "No hay token en la peticion" (en la práctica inalcanzable: `validarTokenEnURL` ya responde 400 antes) | `controllers/auth.js:371` |
-| 401 | `UNAUTHORIZED` | Authentication Required | Producción: "Token inválido o expirado". Desarrollo: "El usuario no existe o la cuenta fue eliminada (estatus 4)" | `controllers/auth.js:377-379` |
-| 401 | `UNAUTHORIZED` | Authentication Required | Producción: "Token inválido o expirado". Desarrollo: "El token de restablecimiento no coincide o ya fue utilizado" | `controllers/auth.js:381-383` |
-| 403 | `FORBIDDEN` | Forbidden | Producción: "Token inválido o expirado". Desarrollo: "La cuenta no ha sido verificada por correo electrónico" | `controllers/auth.js:385-387` |
-| 403 | `FORBIDDEN` | Forbidden | Producción: "Token inválido o expirado". Desarrollo: "La cuenta está en estado N (suspendida/reglas violadas)" | `controllers/auth.js:389-391` |
+| 401 | `UNAUTHORIZED` | Authentication Required | "No hay token en la peticion" (en la práctica inalcanzable: `validarTokenEnURL` ya responde 400 antes) | `controllers/auth.js:416` |
+| 401 | `UNAUTHORIZED` | Authentication Required | Producción: "Token inválido o expirado". Desarrollo: "El usuario no existe o la cuenta fue eliminada (estatus 4)" | `controllers/auth.js:422-424` |
+| 401 | `UNAUTHORIZED` | Authentication Required | Producción: "Token inválido o expirado". Desarrollo: "El token de restablecimiento no coincide o ya fue utilizado" | `controllers/auth.js:426-428` |
+| 403 | `FORBIDDEN` | Forbidden | Producción: "Token inválido o expirado". Desarrollo: "La cuenta no ha sido verificada por correo electrónico" | `controllers/auth.js:430-432` |
+| 403 | `FORBIDDEN` | Forbidden | Producción: "Token inválido o expirado". Desarrollo: "La cuenta está en estado N (suspendida/reglas violadas)" | `controllers/auth.js:434-436` |
 | 500 | `INTERNAL_ERROR` | Internal Server Error | "Configuración de tokens incompleta" (falta `RESET_PASSWORD_SECRET`) | `helpers/validar-jwt.js:25` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | `error.message` del error no controlado (catch-all) | `controllers/auth.js:399` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | `error.message` del error no controlado (catch-all) | `controllers/auth.js:444` |
 
 ### Notas para el Frontend
 - Token expirado → `401 TOKEN_EXPIRED` "El enlace ha expirado"; firma inválida/malformado → `401 UNAUTHORIZED` "Token inválido". Con 401 ofrecer "solicitar un enlace nuevo" (reenvío con el token opaco de `password-olvidado`).
@@ -370,8 +370,8 @@ GET /api/auth/cuentas/restablecer-password/validar-token-reset-password/eyJhbGci
 ## [POST] /api/auth/cuentas/reestablecer-password{/:token}
 
 **Descripción:** Cambia la contraseña con el token del enlace. Valida que el JWT coincida con `reset_password_token`, que la cuenta esté verificada, hashea la nueva contraseña (bcrypt, salt 10), borra `reset_password_token` y la sesión de recuperación opaca (`reset_sesion_token` / `reset_sesion_expira`), pone `intentos_login` en 0 y **revoca todas las sesiones** del usuario (`tokenVersion++` + `UserToken.deleteMany`) en una transacción MongoDB.
-**Archivo de ruta:** `routes/auth.js:86-91`
-**Controlador:** `controllers/auth.js` — `reestablecerPassword` (línea 404) → `email/servicios-correo-reestablecer-password.js` — `reestablecerPasswordUsuario` (línea 197)
+**Archivo de ruta:** `routes/auth.js:87-92`
+**Controlador:** `controllers/auth.js` — `reestablecerPassword` (línea 449) → `email/servicios-correo-reestablecer-password.js` — `reestablecerPasswordUsuario` (línea 197)
 
 > **Actualizado 2026-11-17 (drift corregido, E1a):** la nota anterior "esta operación no revoca sesiones" era falsa desde el commit `f022c39`: el guardado de la contraseña, el `$inc` de `tokenVersion` y el borrado de todas las filas `UserToken` corren juntos en `session.withTransaction` (`email/servicios-correo-reestablecer-password.js:229-240`).
 
@@ -407,7 +407,7 @@ Content-Type: application/json
 |---|---|---|---|---|
 | 429 | `FLOOD_BLOCKED` | Rate Limit Exceeded | "Demasiadas solicitudes desde esta conexión, intenta de nuevo más tarde" | `middlewares/rate-limiter.js:44-48` (:41-51) |
 | 429 | `RECOVERY_BLOCKED` | Rate Limit Exceeded | "Demasiados intentos de restablecimiento de contraseña, intenta de nuevo en 15 minutos" | `middlewares/rate-limiter.js:125-130` (:122-136) |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "El password es obligatorio: debe tener al menos 8 caracteres" | `routes/auth.js:88` + `middlewares/validar-campos.js:28` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "El password es obligatorio: debe tener al menos 8 caracteres" | `routes/auth.js:89` + `middlewares/validar-campos.js:28` |
 | 401 | `TOKEN_EXPIRED` | Authentication Required | "El enlace ha expirado" | `helpers/validar-jwt.js:30` |
 | 401 | `UNAUTHORIZED` | Authentication Required | "Token inválido" (firma inválida, mal formado o token ausente) | `helpers/validar-jwt.js:32` |
 | 500 | `INTERNAL_ERROR` | Internal Server Error | "Correo no está en el token" | `email/servicios-correo-reestablecer-password.js:202` |
@@ -415,14 +415,14 @@ Content-Type: application/json
 | 401 | `UNAUTHORIZED` | Authentication Required | "La cuenta no ha sido verificada" | `email/servicios-correo-reestablecer-password.js:206` |
 | 401 | `UNAUTHORIZED` | Authentication Required | "El token de restablecimiento de contraseña no es válido o ha expirado" (hash ≠ `reset_password_token`: token ya usado o reemitido) | `email/servicios-correo-reestablecer-password.js:208-210` |
 | 500 | `INTERNAL_ERROR` | Internal Server Error | "Configuración de tokens incompleta" (falta `RESET_PASSWORD_SECRET`) | `helpers/validar-jwt.js:25` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | `error.message` del error no controlado (catch-all; incluye un fallo de la transacción de revocación) | `controllers/auth.js:411-412` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | `error.message` del error no controlado (catch-all; incluye un fallo de la transacción de revocación) | `controllers/auth.js:459` |
 
 ### Notas para el Frontend
 - Token expirado o inválido responde **401** (`TOKEN_EXPIRED` / `UNAUTHORIZED`). Excepción a distinguir por `code`: usuario inexistente o eliminado sigue respondiendo **500** `INTERNAL_ERROR` "Correo no existe en la base de datos" (`email/servicios-correo-reestablecer-password.js:205` usa `InternalError`).
 - El éxito elimina la sesión de recuperación opaca (`reset_sesion_token` y `reset_sesion_expira`, `email/servicios-correo-reestablecer-password.js:219-220`): descartar el `data.token` de `password-olvidado` guardado en sessionStorage.
-- ⚠ **Política de contraseña inconsistente:** el registro exige mayúscula, minúscula, número y carácter especial (`routes/usuarios.js:51-52`); este endpoint solo exige 8 caracteres. El frontend debe aplicar la política del registro.
+- ⚠ **Política de contraseña inconsistente:** el registro exige mayúscula, minúscula, número y carácter especial (`routes/usuarios.js:65-69`); este endpoint solo exige 8 caracteres. El frontend debe aplicar la política del registro.
 - **Revoca todas las sesiones** (E1a): `tokenVersion` se incrementa y se borran todas las filas `UserToken` del usuario (`email/servicios-correo-reestablecer-password.js:234-236`). Cualquier dispositivo con sesión abierta recibirá `401 SESSION_REVOKED` en su siguiente petición autenticada y en `POST /api/auth/refresh` (ver [README § Errores comunes de la sesión](README.md#errores-comunes-de-la-sesión-de-usuario)).
-- **Aviso de seguridad (2026-11-25):** tras el reset se crea una `Notificacion` in-app `tipo: "seguridad"` ("Tu contraseña se restableció y se cerraron todas tus sesiones.") con push y correo (sin cooldown), best-effort y después de responder (`controllers/auth.js:425`; `helpers/avisos-cuenta.js:32-62`). El tipo `seguridad` **no** se puede silenciar.
+- **Aviso de seguridad (2026-11-25):** tras el reset se crea una `Notificacion` in-app `tipo: "seguridad"` ("Tu contraseña se restableció y se cerraron todas tus sesiones.") con push y correo (sin cooldown), best-effort y después de responder (`controllers/auth.js:456`; `helpers/avisos-cuenta.js:32-74`). El tipo `seguridad` **no** se puede silenciar.
 - Tras el éxito, el frontend debe redirigir al login (no hay cookies nuevas).
 
 ---
@@ -430,8 +430,8 @@ Content-Type: application/json
 ## [POST] /api/auth/refresh
 
 **Descripción:** Renueva la sesión identificada por el claim `sid` del refresh token. Comprueba la firma (HS256), que la sesión exista y no haya vencido en `UserToken`, que el hash del refresh sea el vigente, el estado de la cuenta y el `tokenVersion`; registra señales de riesgo informativas y rota el par de tokens con una actualización atómica condicionada al hash vigente. Un refresh anterior reutilizado **dentro** de la gracia de 30 s es una carrera legítima (409); **fuera** de la gracia es reuso y revoca **solo esa sesión**.
-**Archivo de ruta:** `routes/auth.js:93`
-**Controlador:** `controllers/auth.js` — `refreshToken` (línea 434); `esCarreraLegitima` (línea 429)
+**Archivo de ruta:** `routes/auth.js:95`
+**Controlador:** `controllers/auth.js` — `refreshToken` (línea 481); `esCarreraLegitima` (línea 476)
 
 > **Actualizado 2026-11-17 (E3b + E4 + E5a).** Cambia el contrato completo respecto a la versión anterior de este archivo: (1) la sesión se identifica por `sid`, no por buscar el hash; (2) el reuso ya **no** incrementa `tokenVersion` ni cierra todas las sesiones: borra solo la sesión afectada y responde `401 SESSION_REVOKED`; (3) nuevo `409 CONFLICT` para la carrera legítima; (4) el refresh **sí** revisa el estado de la cuenta (`403 ACCOUNT_RESTRICTED` para estatus 2/3, sin borrar la sesión); (5) `expiraEn` desliza con tope absoluto de 90 días; (6) señales de riesgo `ip_nueva` / `ua_nuevo` solo informativas. Los mensajes "Sesión comprometida" y el 401 "Token no válido o expirado con borrado del registro" ya no existen.
 
@@ -446,20 +446,20 @@ Content-Type: application/json
   - **Ya no es un cubo por IP**: 10/15 min por sesión. Muchas pestañas/dispositivos tras la misma IP ya no comparten el límite fino; el techo compartido es el de 300 por IP.
 
 ### Parámetros de entrada
-Ninguno en body/params/query. Cookie `refreshToken` obligatoria. Cabeceras leídas para metadata y señales de riesgo: `User-Agent` y la IP vía `ipCliente(req)` (`controllers/auth.js:485`, `helpers/obtener-informacion-dispositivo.js:14`).
+Ninguno en body/params/query. Cookie `refreshToken` obligatoria. Cabeceras leídas para metadata y señales de riesgo: `User-Agent` y la IP vía `ipCliente(req)` (`controllers/auth.js:532`, `helpers/obtener-informacion-dispositivo.js:14`).
 
-### Orden de comprobación (`controllers/auth.js:434-534`)
-1. Sin cookie `refreshToken` → 401 `UNAUTHORIZED` (`:437-439`).
-2. `jwt.verify` con `algorithms: ['HS256']` (`helpers/tokensUtils.js:76-78`): vencido → 401 `UNAUTHORIZED`; firma inválida, malformado u otro algoritmo → 403 `FORBIDDEN` (`:441-450`).
-3. Sin `sid` o `type !== 'refresh'` (refresh anterior al rediseño) → 401 `SESSION_REVOKED` (`:452-455`).
-4. Consulta en paralelo `UserToken.findOne({ sessionId: sid, userId: id })` y `Usuario.findById(id)` (`:459-462`).
-5. Sesión inexistente o `expiraEn <= ahora` → 401 `SESSION_REVOKED`, sin efectos (`:465`).
-6. Hash recibido ≠ `token` vigente: si es `tokenAnterior` y `rotadoAt` está dentro de `GRACIA_ROTACION_MS` (30 s, `helpers/vigencia-sesion.js:73`) → 409 `CONFLICT` sin cookies (`:467-470`); si no → **reuso**: `UserToken.deleteOne` de **esa** sesión, log `[SEGURIDAD] Reuso de refresh token` y 401 `SESSION_REVOKED` (`:471-475`).
-7. Estado de la cuenta con `errorEstadoCuenta` (`helpers/estado-cuenta-sesion.js:17-28`); la sesión **no** se borra (`:478-479`).
-8. `tokenVersion` de la cuenta ≠ claim → 401 `SESSION_REVOKED` (`:481`).
-9. Señales de riesgo (`helpers/senales-riesgo-sesion.js:42-59`) y emisión de los tokens nuevos con el mismo `sid` (`:485-491`).
-10. Rotación atómica `findOneAndUpdate({ _id, token: hashRecibido, expiraEn: { $gt: ahora } })` que escribe `token`, `tokenAnterior`, `rotadoAt`, `lastUsed`, `expiraEn`, `ipUltima`, `userAgent`, `deviceName` y los operadores de señales (`:494-511`). Si no gana (otra petición rotó antes o la sesión se cerró): 409 si es carrera legítima, si no 401 `SESSION_REVOKED` (`:512-518`).
-11. Log `[RIESGO]` solo si la rotación ganó y hubo señales (`:520-523`); cookies nuevas (`:526-529`) y 200 (`:530`).
+### Orden de comprobación (`controllers/auth.js:481-582`)
+1. Sin cookie `refreshToken` → 401 `UNAUTHORIZED` (`:484-486`).
+2. `jwt.verify` con `algorithms: ['HS256']` (`helpers/tokensUtils.js:76-78`): vencido → 401 `UNAUTHORIZED`; firma inválida, malformado u otro algoritmo → 403 `FORBIDDEN` (`:488-497`).
+3. Sin `sid` o `type !== 'refresh'` (refresh anterior al rediseño) → 401 `SESSION_REVOKED` (`:499-502`).
+4. Consulta en paralelo `UserToken.findOne({ sessionId: sid, userId: id })` y `Usuario.findById(id)` (`:506-509`).
+5. Sesión inexistente o `expiraEn <= ahora` → 401 `SESSION_REVOKED`, sin efectos (`:512`).
+6. Hash recibido ≠ `token` vigente: si es `tokenAnterior` y `rotadoAt` está dentro de `GRACIA_ROTACION_MS` (30 s, `helpers/vigencia-sesion.js:73`) → 409 `CONFLICT` sin cookies (`:514-517`); si no → **reuso**: `UserToken.deleteOne` de **esa** sesión, log `[SEGURIDAD] Reuso de refresh token` y 401 `SESSION_REVOKED` (`:519-521`).
+7. Estado de la cuenta con `errorEstadoCuenta` (`helpers/estado-cuenta-sesion.js:17-28`); la sesión **no** se borra (`:525-526`).
+8. `tokenVersion` de la cuenta ≠ claim → 401 `SESSION_REVOKED` (`:528`).
+9. Señales de riesgo (`helpers/senales-riesgo-sesion.js:42-59`) y emisión de los tokens nuevos con el mismo `sid` (`:530-538`).
+10. Rotación atómica `findOneAndUpdate({ _id, token: hashRecibido, expiraEn: { $gt: ahora } })` que escribe `token`, `tokenAnterior`, `rotadoAt`, `lastUsed`, `expiraEn`, `ipUltima`, `userAgent`, `deviceName` y los operadores de señales (`:541-557`). Si no gana (otra petición rotó antes o la sesión se cerró): 409 si es carrera legítima, si no 401 `SESSION_REVOKED` (`:558-565`).
+11. Log `[RIESGO]` solo si la rotación ganó y hubo señales (`:568-570`); cookies nuevas (`:573-576`) y 200 (`:577`).
 
 ### Ejemplo de request
 ```http
@@ -480,19 +480,19 @@ Cookie: refreshToken=eyJhbGciOiJIUzI1NiJ9…
 |---|---|---|---|---|
 | 429 | `REFRESH_BLOCKED` | Rate Limit Exceeded | "Demasiadas solicitudes de renovación de token desde esta conexión, intenta de nuevo más tarde" (techo por IP) | `middlewares/rate-limiter.js:227-232` (limiter `:224-233`) |
 | 429 | `REFRESH_BLOCKED` | Rate Limit Exceeded | "Demasiadas solicitudes de renovación de token, intenta de nuevo en 15 minutos" (cubo por sesión, `sid`) | `middlewares/rate-limiter.js:240-245` (limiter `:237-247`) |
-| 401 | `UNAUTHORIZED` | Authentication Required | "No hay cookies de sesion para hacer refresh token" | `controllers/auth.js:438` |
-| 401 | `UNAUTHORIZED` | Authentication Required | "Token no válido o expirado" (refresh con `exp` vencido; no borra nada) | `controllers/auth.js:446` |
-| 403 | `FORBIDDEN` | Forbidden | "Token no registrado" (firma inválida, token malformado u otro algoritmo; no borra nada) | `controllers/auth.js:449` |
-| 401 | `SESSION_REVOKED` | Authentication Required | "La sesión fue cerrada. Inicia sesión nuevamente." — refresh sin `sid` o sin `type: 'refresh'` | `controllers/auth.js:454` (clase `errors/error-classes.js:59-63`) |
-| 401 | `SESSION_REVOKED` | Authentication Required | Mismo texto — sesión inexistente (logout, cierre remoto, reset de contraseña, TTL) o vencida (`expiraEn <= ahora`) | `controllers/auth.js:465` |
-| 409 | `CONFLICT` | Conflict | "La sesión ya se renovó en otra solicitud; reintenta con las cookies actuales" (refresh anterior dentro de la gracia de 30 s; sin cookies nuevas, sin cambios) | `controllers/auth.js:469` y `:515` |
-| 401 | `SESSION_REVOKED` | Authentication Required | Mismo texto — **reuso** fuera de la gracia: se borra solo esa sesión | `controllers/auth.js:474` |
-| 401 | `UNAUTHORIZED` | Authentication Required | "Token no válido - usuario no existe" (usuario inexistente o `estatus: 4`) | `helpers/estado-cuenta-sesion.js:20` vía `controllers/auth.js:479` |
-| 403 | `FORBIDDEN` | Forbidden | "Cuenta no activada. El usuario debe verificar su cuenta" (`estatus: 0` o `email_validated: false`) | `helpers/estado-cuenta-sesion.js:23` vía `controllers/auth.js:479` |
-| 403 | `ACCOUNT_RESTRICTED` | Forbidden | "Tu cuenta está restringida" (`estatus` 2, 3 o cualquier otro ≠ 1); **la sesión no se borra** | `helpers/estado-cuenta-sesion.js:26` (clase `errors/error-classes.js:78-82`) vía `controllers/auth.js:479` |
-| 401 | `SESSION_REVOKED` | Authentication Required | Mismo texto — `tokenVersion` de la cuenta distinto del claim (revocación masiva posterior) | `controllers/auth.js:481` |
-| 401 | `SESSION_REVOKED` | Authentication Required | Mismo texto — la rotación atómica no ganó y no es carrera legítima (la sesión se cerró entre la lectura y la escritura) | `controllers/auth.js:517` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | `error.message` del error no controlado (p. ej. fallo de BD) | `controllers/auth.js:533` |
+| 401 | `UNAUTHORIZED` | Authentication Required | "No hay cookies de sesion para hacer refresh token" | `controllers/auth.js:485` |
+| 401 | `UNAUTHORIZED` | Authentication Required | "Token no válido o expirado" (refresh con `exp` vencido; no borra nada) | `controllers/auth.js:493` |
+| 403 | `FORBIDDEN` | Forbidden | "Token no registrado" (firma inválida, token malformado u otro algoritmo; no borra nada) | `controllers/auth.js:496` |
+| 401 | `SESSION_REVOKED` | Authentication Required | "La sesión fue cerrada. Inicia sesión nuevamente." — refresh sin `sid` o sin `type: 'refresh'` | `controllers/auth.js:501` (clase `errors/error-classes.js:59-63`) |
+| 401 | `SESSION_REVOKED` | Authentication Required | Mismo texto — sesión inexistente (logout, cierre remoto, reset de contraseña, TTL) o vencida (`expiraEn <= ahora`) | `controllers/auth.js:512` |
+| 409 | `CONFLICT` | Conflict | "La sesión ya se renovó en otra solicitud; reintenta con las cookies actuales" (refresh anterior dentro de la gracia de 30 s; sin cookies nuevas, sin cambios) | `controllers/auth.js:516` y `:562` |
+| 401 | `SESSION_REVOKED` | Authentication Required | Mismo texto — **reuso** fuera de la gracia: se borra solo esa sesión | `controllers/auth.js:521` |
+| 401 | `UNAUTHORIZED` | Authentication Required | "Token no válido - usuario no existe" (usuario inexistente o `estatus: 4`) | `helpers/estado-cuenta-sesion.js:20` vía `controllers/auth.js:525-526` |
+| 403 | `FORBIDDEN` | Forbidden | "Cuenta no activada. El usuario debe verificar su cuenta" (`estatus: 0` o `email_validated: false`) | `helpers/estado-cuenta-sesion.js:23` vía `controllers/auth.js:525-526` |
+| 403 | `ACCOUNT_RESTRICTED` | Forbidden | "Tu cuenta está restringida" (`estatus` 2, 3 o cualquier otro ≠ 1); **la sesión no se borra** | `helpers/estado-cuenta-sesion.js:26` (clase `errors/error-classes.js:78-82`) vía `controllers/auth.js:525-526` |
+| 401 | `SESSION_REVOKED` | Authentication Required | Mismo texto — `tokenVersion` de la cuenta distinto del claim (revocación masiva posterior) | `controllers/auth.js:528` |
+| 401 | `SESSION_REVOKED` | Authentication Required | Mismo texto — la rotación atómica no ganó y no es carrera legítima (la sesión se cerró entre la lectura y la escritura) | `controllers/auth.js:564` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | `error.message` del error no controlado (p. ej. fallo de BD) | `controllers/auth.js:580` |
 
 ### Notas para el Frontend
 - No envía body; el navegador debe incluir la cookie (`credentials: 'include'`).
@@ -510,13 +510,13 @@ Cookie: refreshToken=eyJhbGciOiJIUzI1NiJ9…
 ## [POST] /api/auth/logout
 
 **Descripción:** Cierra la sesión actual. Identifica la sesión por el `sid` del `accessToken` o, si falta o no es válido, del `refreshToken` (en ambos casos exige firma HS256 y acepta tokens expirados), borra su fila `UserToken` por `sessionId` + `userId` y **siempre** limpia las cookies `accessToken` y `refreshToken`, haya o no sesión.
-**Archivo de ruta:** `routes/auth.js:96`
-**Controlador:** `controllers/auth.js` — `logout` (línea 554), `sesionIdentificable` (línea 542) → `helpers/cerrar-sesion-cookies.js` — `cerrarSesionCookies` (línea 17)
+**Archivo de ruta:** `routes/auth.js:98`
+**Controlador:** `controllers/auth.js` — `logout` (línea 601), `sesionIdentificable` (línea 589) → `helpers/cerrar-sesion-cookies.js` — `cerrarSesionCookies` (línea 17)
 
 > **Actualizado 2026-11-17 (E3).** Antes la fila se buscaba por el hash del refresh y solo se leía la cookie `refreshToken`. Ahora se usa el `sid` (primero del access) y la fila se borra con `deleteOne({ sessionId, userId })` (`helpers/cerrar-sesion-cookies.js:19-21`). Como cada request autenticado valida el `sid` contra `UserToken`, el access token queda **inválido al instante** en el servidor (H24 resuelto).
 
 ### Autenticación y permisos
-- Requiere token: **No.** Las cookies son opcionales: solo sirven para identificar qué fila borrar. Sin ellas, con firma inválida, con otro algoritmo o con tokens sin `sid`, no se borra nada y la respuesta es la misma (`controllers/auth.js:542-553`).
+- Requiere token: **No.** Las cookies son opcionales: solo sirven para identificar qué fila borrar. Sin ellas, con firma inválida, con otro algoritmo o con tokens sin `sid`, no se borra nada y la respuesta es la misma (`controllers/auth.js:589-600`).
 - Cadena de middlewares: `logout` (sin middlewares).
 - Rate limiter: **ninguno**.
 
@@ -540,7 +540,7 @@ Cookie: accessToken=eyJhbGciOiJIUzI1NiJ9…; refreshToken=eyJhbGciOiJIUzI1NiJ9�
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde se lanza |
 |---|---|---|---|---|
-| 500 | `INTERNAL_ERROR` | Internal Server Error | "Hubo un error al cerrar la sesión: <mensaje original>" si falla el borrado en `UserToken` (verificado por `test/logout.test.js`) | `helpers/cerrar-sesion-cookies.js:25` → `controllers/auth.js:564` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | "Hubo un error al cerrar la sesión: <mensaje original>" si falla el borrado en `UserToken` (verificado por `test/logout.test.js`) | `helpers/cerrar-sesion-cookies.js:25` → `controllers/auth.js:611` |
 
 Nunca responde `401`.
 
@@ -554,9 +554,11 @@ Nunca responde `401`.
 
 ## [GET] /api/auth/me
 
-**Descripción:** Devuelve el perfil básico del usuario autenticado a partir de la cookie `accessToken`.
-**Archivo de ruta:** `routes/auth.js:98-101`
-**Controlador:** `controllers/auth.js` — `getMe` (línea 227)
+**Descripción:** Devuelve el perfil básico del usuario autenticado a partir de la cookie `accessToken`, junto con sus insignias permanentes (`insignias`) y el progreso de la campaña **Usuarios Fundadores** (`fundador`).
+**Archivo de ruta:** `routes/auth.js:100-103`
+**Controlador:** `controllers/auth.js` — `getMe` (línea 260)
+
+> **Actualizado 2026-12-03 (Fase 1–2 de Usuarios Fundadores, commit `33841d0`):** la respuesta es **aditiva**. Agrega `data.usuario.insignias` (arreglo, `[]` si no tiene) y `data.usuario.fundador` (objeto de progreso o `null`). No cambian parámetros, autenticación ni códigos de error.
 
 ### Autenticación y permisos
 - Requiere token: **Sí, cookie `accessToken`** con `sid` de una sesión viva.
@@ -575,7 +577,7 @@ Cookie: accessToken=eyJhbGciOiJIUzI1NiJ9…
 
 ### Ejemplo de response — éxito
 - Código de estado: `200`
-- Forma según `Usuario.toJSON` (`models/Usuario.js:206-214`): se eliminan `_id`, `password`, `verificacion_token`, `reset_password_token`, `reset_sesion_token`, `reset_sesion_expira`, `tokenVersion`, `url_history` y `__v`, y se agrega `uid`.
+- Forma según `Usuario.toJSON` (`models/Usuario.js:261-268`): se eliminan `_id`, `password`, `verificacion_token`, `reset_password_token`, `reset_sesion_token`, `reset_sesion_expira`, `tokenVersion`, `url_history` y `__v`, y se agrega `uid`. La consulta selecciona `nombre_completo lugar_radicacion imagen_perfil correo url genero fecha_nacimiento nombre_completo_changed_at insignias` (`controllers/auth.js:266`), así que el resto de campos del modelo **no** viaja en la respuesta.
 ```json
 {
   "success": true,
@@ -590,11 +592,34 @@ Cookie: accessToken=eyJhbGciOiJIUzI1NiJ9…
       "url": "ana-lopez-3f9a1",
       "genero": "FEMENINO",
       "fecha_nacimiento": "1995-05-10T00:00:00.000Z",
-      "nombre_completo_changed_at": null
+      "nombre_completo_changed_at": null,
+      "insignias": [
+        { "tipo": "fundador", "otorgadaAt": "2026-12-14T06:10:00.000Z" }
+      ],
+      "fundador": {
+        "meta": 3,
+        "posteos": 5,
+        "faltan": 0,
+        "cierre": "2026-12-14T05:59:59.999Z",
+        "abierto": true,
+        "esFundador": true
+      }
     }
   }
 }
 ```
+
+**Campos de Usuarios Fundadores:**
+
+- `insignias`: arreglo; cada elemento es `{ tipo, otorgadaAt }`. `tipo` es extensible (hoy solo `fundador`). `[]` cuando la cuenta no tiene insignias (no se omite). Se lee del campo del modelo que la consulta selecciona (`controllers/auth.js:266`), sin proyección adicional.
+- `fundador`: resultado de `progresoFundador()` (`helpers/usuarios-fundadores.js:64-76`) con forma **fija** `{ meta, posteos, faltan, cierre, abierto, esFundador }`:
+  - `meta`: constante `META_POSTEOS_FUNDADOR` = **3** (`helpers/usuarios-fundadores.js:7`).
+  - `posteos`: posteos válidos contados (`isDeleted: false`, `ocultoPorModeracion` distinto de `true`, `fecha_creacion <= cierre`; `publico` y `perfil` cuentan igual, `helpers/usuarios-fundadores.js:44-52`).
+  - `faltan`: `max(0, 3 − posteos)`.
+  - `cierre`: ISO 8601 del cierre de la campaña, `2026-12-14T05:59:59.999Z` (`helpers/usuarios-fundadores.js:13`).
+  - `abierto`: `true` si aún no se alcanza el cierre (`helpers/usuarios-fundadores.js:73`).
+  - `esFundador`: `true` si la cuenta ya tiene `insignias[].tipo === 'fundador'` (`controllers/auth.js:281`).
+  - **`fundador` es `null`** si el conteo de posteos falló (`Posteo.countDocuments` lanzó); `/me` responde igual `200` (`controllers/auth.js:47-54,277-282`). El frontend debe ocultar la barra de progreso en ese caso.
 
 ### Códigos de error posibles
 Errores de `verificarTokenSesion` (comunes a **todas** las rutas con sesión; ver [README § Errores comunes de la sesión](README.md#errores-comunes-de-la-sesión-de-usuario)):
@@ -609,20 +634,21 @@ Errores de `verificarTokenSesion` (comunes a **todas** las rutas con sesión; ve
 | 403 | `ACCOUNT_RESTRICTED` | Forbidden | "Tu cuenta está restringida" (`estatus` 2 o 3) | `helpers/estado-cuenta-sesion.js:26` vía `:48-49` |
 | 401 | `UNAUTHORIZED` | Authentication Required | "Sesión expirada - inicia sesión nuevamente" (`tokenVersion` distinto, con la sesión todavía viva) | `middlewares/validar-jwt-cookies-sesion.js:52` |
 | 500 | `INTERNAL_ERROR` | Internal Server Error | Fallo de BD en el middleware (nunca 401) | `middlewares/validar-jwt-cookies-sesion.js:67-68` → `middlewares/error-handler.js:108-118` |
-| 404 | `NOT_FOUND` | Resource Not Found | "Usuario no existe" (inalcanzable en la práctica: el middleware ya validó) | `controllers/auth.js:236` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | `error.message` del error no controlado | `controllers/auth.js:245` |
+| 404 | `NOT_FOUND` | Resource Not Found | "Usuario no existe" (inalcanzable en la práctica: el middleware ya validó; además el `select` no trae `estatus`, así que la comprobación `estatus === 4` no se cumple por esta vía) | `controllers/auth.js:273` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | `error.message` del error no controlado | `controllers/auth.js:290` |
 
 ### Notas para el Frontend
 - ⚠ **Discrepancia de contrato:** la respuesta de `/me` trae `uid` pero **no** `_id`; el `data.usuario` del login trae `_id` y `uid`. Usar `uid` en ambos casos.
 - `imagen_perfil.secure_url` se entrega en la respuesta (a diferencia de los posteos, donde `secure_url` se oculta por política; ver [posteos.md](posteos.md)).
 - Usar esta ruta para restaurar sesión al cargar la app: `401 UNAUTHORIZED` → intentar `POST /api/auth/refresh` una vez; `401 SESSION_REVOKED` o `403 ACCOUNT_RESTRICTED` → ir al login sin refresh.
+- **Usuarios Fundadores:** `insignias` y `fundador` son **aditivos**; trátalos como opcionales si la respuesta viene de una caché anterior. `insignias` siempre es arreglo (`[]` sin insignias) y cada elemento expone solo `tipo` y `otorgadaAt`. `fundador === null` significa "no se pudo calcular" (oculta la barra), **no** "no participa". Usa `fundador.abierto` para decidir si muestras la cuenta atrás hacia `fundador.cierre`. Contrato del frontend: `docs/specs/SPECS-FRONTEND-USUARIOS-FUNDADORES.md`.
 
 ---
 
 ## [GET] /api/auth/sesiones
 
 **Descripción:** Lista las sesiones vigentes (`expiraEn > now`) del usuario autenticado, de la más reciente a la más antigua por `lastUsed`, con la IP enmascarada y la marca `esActual` para la sesión desde la que se consulta (E6).
-**Archivo de ruta:** `routes/auth.js:104-107`
+**Archivo de ruta:** `routes/auth.js:106-109`
 **Controlador:** `controllers/sesiones.js` — `listarSesiones` (línea 26)
 
 > **Nuevo 2026-11-17 (E6, commit `1f9b243`).**
@@ -691,7 +717,7 @@ Cookie: accessToken=eyJhbGciOiJIUzI1NiJ9…
 ## [DELETE] /api/auth/sesiones/otras
 
 **Descripción:** Cierra **todas** las sesiones del usuario excepto la actual. Exige la contraseña actual (step-up). No incrementa `tokenVersion`: la sesión actual sigue viva y las demás reciben `401 SESSION_REVOKED` en su siguiente petición (E6).
-**Archivo de ruta:** `routes/auth.js:110-119` (declarada **antes** de `/sesiones/:sessionId`, para que `otras` no se interprete como id)
+**Archivo de ruta:** `routes/auth.js:112-121` (declarada **antes** de `/sesiones/:sessionId`, para que `otras` no se interprete como id)
 **Controlador:** `controllers/sesiones.js` — `cerrarOtrasSesiones` (línea 80)
 
 > **Nuevo 2026-11-17 (E6, commit `1f9b243`).**
@@ -707,7 +733,7 @@ Cookie: accessToken=eyJhbGciOiJIUzI1NiJ9…
 ### Parámetros de entrada
 | Ubicación | Campo | Tipo | Requerido | Validación exacta |
 |---|---|---|---|---|
-| body | `passwordActual` | string | Sí | `isString()` (`"La contraseña actual debe ser texto"`), `notEmpty()` (`"La contraseña actual es obligatoria"`), `isLength({max: 128})` (`"La contraseña actual es demasiado larga"`) (`routes/auth.js:114-117`). Se compara con bcrypt contra el hash almacenado (`controllers/sesiones.js:87`) |
+| body | `passwordActual` | string | Sí | `isString()` (`"La contraseña actual debe ser texto"`), `notEmpty()` (`"La contraseña actual es obligatoria"`), `isLength({max: 128})` (`"La contraseña actual es demasiado larga"`) (`routes/auth.js:116-119`). Se compara con bcrypt contra el hash almacenado (`controllers/sesiones.js:87`) |
 
 ### Ejemplo de request
 ```http
@@ -733,7 +759,7 @@ Cookie: accessToken=eyJhbGciOiJIUzI1NiJ9…
 | 401 / 403 / 500 | `UNAUTHORIZED` · `SESSION_REVOKED` · `FORBIDDEN` · `ACCOUNT_RESTRICTED` · `INTERNAL_ERROR` | — | Errores comunes de `verificarTokenSesion` (tabla de `GET /api/auth/me`) | `middlewares/validar-jwt-cookies-sesion.js:58-70` |
 | 429 | `SESIONES_BLOCKED` | Rate Limit Exceeded | "Demasiadas operaciones sobre tus sesiones, intenta de nuevo más tarde" | `middlewares/rate-limiter.js:401-406` |
 | 429 | `PASSWORD_BLOCKED` | Rate Limit Exceeded | "Demasiados intentos de cambio de contraseña, intenta de nuevo más tarde" | `middlewares/rate-limiter.js:391-396` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | `"La solicitud contiene errores de validación"` (literal de `middlewares/validar-campos.js:28`; no incluye número de errores) con `errors[].field = "passwordActual"` y los mensajes de la tabla de entrada (body `{}` → 422, verificado por `test/integration/sesiones-activas.test.js:213-219`) | `routes/auth.js:114-118` + `middlewares/validar-campos.js:28` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | `"La solicitud contiene errores de validación"` (literal de `middlewares/validar-campos.js:28`; no incluye número de errores) con `errors[].field = "passwordActual"` y los mensajes de la tabla de entrada (body `{}` → 422, verificado por `test/integration/sesiones-activas.test.js:213-219`) | `routes/auth.js:116-120` + `middlewares/validar-campos.js:28` |
 | 404 | `NOT_FOUND` | Resource Not Found | "Usuario no encontrado" (casi inalcanzable: el middleware ya validó al usuario) | `controllers/sesiones.js:84` |
 | 401 | `INVALID_CURRENT_PASSWORD` | Authentication Required | "La contraseña actual es incorrecta" (default de la clase, `errors/error-classes.js:33-37`); no cierra nada (verificado por `test/integration/sesiones-activas.test.js:199-210`) | `controllers/sesiones.js:88` |
 | 500 | `INTERNAL_ERROR` | Internal Server Error | "Hubo un problema al procesar la solicitud" | `controllers/sesiones.js:22` |
@@ -749,7 +775,7 @@ Cookie: accessToken=eyJhbGciOiJIUzI1NiJ9…
 ## [DELETE] /api/auth/sesiones/:sessionId
 
 **Descripción:** Cierra una sesión propia por su `sessionId`. Si es la sesión actual equivale a logout (borra la fila y limpia ambas cookies). Una sesión ajena, vencida o inexistente responde 404 sin revelar si existe (E6).
-**Archivo de ruta:** `routes/auth.js:120-125`
+**Archivo de ruta:** `routes/auth.js:122-127`
 **Controlador:** `controllers/sesiones.js` — `cerrarSesion` (línea 52)
 
 > **Nuevo 2026-11-17 (E6, commit `1f9b243`).**
@@ -762,7 +788,7 @@ Cookie: accessToken=eyJhbGciOiJIUzI1NiJ9…
 ### Parámetros de entrada
 | Ubicación | Campo | Tipo | Requerido | Validación exacta |
 |---|---|---|---|---|
-| params | `sessionId` | string | Sí | `isUUID(4)`; mensaje `"El id de sesión no es válido"` → 422 (`routes/auth.js:123`) |
+| params | `sessionId` | string | Sí | `isUUID(4)`; mensaje `"El id de sesión no es válido"` → 422 (`routes/auth.js:125`) |
 
 ### Ejemplo de request
 ```http
@@ -784,7 +810,7 @@ Cookie: accessToken=eyJhbGciOiJIUzI1NiJ9…
 | 429 | `FLOOD_BLOCKED` | Rate Limit Exceeded | "Demasiadas acciones desde esta conexión, intenta de nuevo más tarde" | `middlewares/rate-limiter.js:285-290` |
 | 401 / 403 / 500 | `UNAUTHORIZED` · `SESSION_REVOKED` · `FORBIDDEN` · `ACCOUNT_RESTRICTED` · `INTERNAL_ERROR` | — | Errores comunes de `verificarTokenSesion` (tabla de `GET /api/auth/me`) | `middlewares/validar-jwt-cookies-sesion.js:58-70` |
 | 429 | `SESIONES_BLOCKED` | Rate Limit Exceeded | "Demasiadas operaciones sobre tus sesiones, intenta de nuevo más tarde" | `middlewares/rate-limiter.js:401-406` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | `"La solicitud contiene errores de validación"` (literal de `middlewares/validar-campos.js:28`) con `errors: [{ field: "sessionId", message: "El id de sesión no es válido" }]` (p. ej. `no-es-uuid`, verificado por `test/integration/sesiones-activas.test.js:175-176`) | `routes/auth.js:123-124` + `middlewares/validar-campos.js:28` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | `"La solicitud contiene errores de validación"` (literal de `middlewares/validar-campos.js:28`) con `errors: [{ field: "sessionId", message: "El id de sesión no es válido" }]` (p. ej. `no-es-uuid`, verificado por `test/integration/sesiones-activas.test.js:175-176`) | `routes/auth.js:125-126` + `middlewares/validar-campos.js:28` |
 | 404 | `NOT_FOUND` | Resource Not Found | "Sesión no encontrada" (ajena, vencida o inexistente; no se borra nada) | `controllers/sesiones.js:67` |
 | 500 | `INTERNAL_ERROR` | Internal Server Error | "Hubo un problema al procesar la solicitud" (incluye un fallo de `cerrarSesionCookies`) | `controllers/sesiones.js:22` |
 

@@ -4,7 +4,7 @@ Volver al [índice](README.md). Convenciones globales: [README § Convenciones g
 
 > **Actualizado 2026-11-10:** el hallazgo "Toggle de comentarios con strings" está **mitigado en el código**: `routes/comentarios.js:61` usa `isBoolean({ strict: true })` y solo un booleano JSON real pasa la validación; strings y números reciben 422 `VALIDATION_FAILED` (verificado en ejecución con `express-validator` 7.3.2 + `validator` 13.15.35). Ver notas del [toggle](#put-apicomentariosposteoidcomentariostoggle).
 
-Montaje: `models/server.js:138`. Modelo: `models/Comentario.js` (soft delete, `timestamps`). Validación de texto compartida: `middlewares/validar-texto.js` (`crearValidadorTexto({ opcional: false, max: 250 })`).
+Montaje: `models/server.js:146`. Modelo: `models/Comentario.js` (soft delete, `timestamps`). Validación de texto compartida: `middlewares/validar-texto.js` (`crearValidadorTexto({ opcional: false, max: 250 })`).
 
 > **Ejemplos:** **[EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]**.
 
@@ -78,7 +78,7 @@ Cookie: accessToken=…
 | 401 | `UNAUTHORIZED` | Authentication Required | "No hay token en la petición" / "Token no válido" | `middlewares/validar-jwt-cookies-sesion.js:60,34` |
 | 401 / 403 / 500 | `SESSION_REVOKED` · `ACCOUNT_RESTRICTED` · `FORBIDDEN` · `INTERNAL_ERROR` | — | Errores comunes de la sesión (sesión cerrada o vencida, cuenta restringida o no activada, fallo de BD): ver [README § Errores comunes de la sesión de usuario](README.md#errores-comunes-de-la-sesión-de-usuario) | `middlewares/validar-jwt-cookies-sesion.js:38,46,48-49,67-68` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "El ID del posteo no es válido" | `routes/comentarios.js:23` + `middlewares/validar-campos.js:28` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "El campo de texto contiene caracteres no permitidos" (`errors[].message`: "El texto es obligatorio.", "El campo de texto contiene caracteres no permitidos.", "El texto no puede exceder 250 caracteres.", "Solo se permiten enlaces de Google Maps (https://maps.app.goo.gl/...).") | `middlewares/validar-texto.js:73` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "El campo de texto contiene caracteres no permitidos" (`errors[].message`: "El texto es obligatorio.", "El campo de texto contiene caracteres no permitidos.", "El texto no puede exceder 250 caracteres.", "Solo se permiten enlaces de Google Maps (https://maps.app.goo.gl/...).") | `middlewares/validar-texto.js:99` |
 | 404 | `NOT_FOUND` | Resource Not Found | `El posteo con ID: <id> …` | `helpers/validar-id-posteo.js:19,23,30` |
 | 404 | `NOT_FOUND` | Resource Not Found | "El posteo no existe" / "El posteo ha sido eliminado" (defensivos) | `controllers/comentarios.js:21,25` |
 | 403 | `FORBIDDEN` | Forbidden | "Los comentarios están desactivados en este posteo" | `controllers/comentarios.js:29` |
@@ -88,7 +88,7 @@ Cookie: accessToken=…
 - El `detail` de 422 es siempre "El campo de texto contiene caracteres no permitidos", incluso si el motivo es la longitud. Muestra `errors[].message`.
 - Límite de 250 caracteres UTF-16. Un emoji simple cuenta 2; una familia ZWJ puede contar 11.
 - El texto se recorta (`trim`) antes de guardar. Un texto de solo espacios cuenta como vacío y responde 422.
-- Solo se aceptan URLs de Google Maps (`https://maps.app.goo.gl/…`, `https://www.google.com/maps/…`, `https://goo.gl/maps/…`, `https://maps.google.com/…`). Cualquier otra URL responde 422 con `errors[].code: "URL_NOT_ALLOWED"`; usa ese `code`, no el texto.
+- Solo se aceptan URLs de Google Maps (lista completa: `https://maps.app.goo.gl/…`, `https://goo.gl/maps/…`, `https://maps.google.com/…`, `https://maps.google.com.mx/…`, `https://[www.]google.com/maps…`, `https://[www.]google.com.mx/maps…`; fuente: `HOSTS_MAPAS` en `helpers/enlaces-permitidos.js`). Cualquier otra URL responde 422 con `errors[].code: "URL_NOT_ALLOWED"`; usa ese `code`, no el texto.
 - `comentarioLimiter` cuenta todos los intentos, incluidos los rechazados por validación.
 - ⚠ Tras responder `201`, el controlador ejecuta la notificación (`await notificar(...)`, `controllers/comentarios.js:63-87`) dentro del mismo `try`. `notificar()` **nunca lanza** (`helpers/notificar.js:257-260`), así que hoy no puede llamarse `next(InternalError)` con la respuesta ya enviada; el riesgo existía con el código anterior (H20 residual). Si un efecto posterior empieza a lanzar, vuelve a aplicar.
 - **Notificación (2026-11-25):** el autor del posteo recibe `Notificacion` in-app `tipo: "comentario"` (`mensaje: "comentó tu publicación"`), push (`tag: comentario-<posteoId>`) y **correo con cooldown de 15 min por usuario y tipo** (`NOTIF_CORREO_COOLDOWN_MIN`). **Ya no** es «solo el primer comentario»: lo limita el cooldown. Canales silenciables con `push.comentario` / `correo.comentario` (`controllers/comentarios.js:59-87`).
