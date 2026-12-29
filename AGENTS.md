@@ -80,6 +80,7 @@ Copied from `.env.example`. Key vars: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_API_UR
   - `changelog-writer`: drafts entries from git history (writes to `CHANGELOG.md`)
   - `contrato-api`: endpoint-by-endpoint check of every API call in this app against the backend's canonical `docs/api/` + `inventario-endpoints.json` (repo `login-autenticacion`) — method, path, auth, payload, pagination, and error-`code` handling (writes to `reports/api-contract/`); broader architecture drift remains `technical-analysis`'s job
   - `espejo-api`: syncs this repo's `docs/api/` mirror from the backend's canonical `docs/api/` by running `scripts/sincronizar-docs-api.mjs` (compares by default, writes only with `--copiar`), and summarizes the endpoint changes; never edits the files by hand, deletes or commits. Stops if either repo has uncommitted changes in `docs/api/` or if a file was edited here. Run it before `contrato-api`
+  - When to run each one (order and triggers): `docs/agent-workflows.md`
 
 ## Posteo visibility (`visibilidad`)
 
