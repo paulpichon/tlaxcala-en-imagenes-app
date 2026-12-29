@@ -41,4 +41,32 @@ Pantallas con **datos falsos** para revisar el diseño. No llaman al backend y n
 - Los lugares vecinos (Tlaxcala y Chiautempan, Tetlatlahuca y Zacatelco) se enciman en el teléfono con el estado completo a la vista. Se dejan así: se separan al acercar y todos están en la lista.
 - Los círculos miden de 22 a 34 px, menos que los 44 px del estándar, porque a 44 px se roban el toque entre sí. La lista sí cumple.
 
+## Negocios (en espera hasta después del carnaval)
+
+- **Directorio:** `/prototipos/negocios`. **Ficha:** `/prototipos/negocios/flores-del-portal`. **Registro:** `/prototipos/negocios/registrar`.
+- La barra amarilla simula la hora, para probar «Abierto ahora», y los estados cargando, vacío, error y «Ya tiene 2 negocios».
+- En la ficha, «Cómo llegar» abre nuestro mapa; en el paso 3 del registro se marca el punto. La barra amarilla prueba «Mapa caído» y «Ubicación negada».
+- Casos útiles: `plomeria-ramos` (sin local ni fotos), `ferreteria-el-tornillo` (con local pero sin punto), `consultorio-dental-sonrie` (cédula) y `la-nube-pulqueria?vista=publica` (aviso de mayoría de edad).
+- En el registro, busca «cachorros» (se revisa antes) o «tarot» (no se admite).
+- **Mis negocios:** `/prototipos/negocios/mis-negocios`. La barra amarilla cambia el estado: publicado, en revisión, rechazado, oculto, sin negocios, cargando y error. «Editar» usa los mismos pasos del registro, por separado.
+- **Publicar una foto:** `/prototipos/negocios/publicar`, o el botón «Publicar mi foto de aquí» de una ficha. Lo publicado aparece en la ficha del negocio hasta recargar la página.
+- Usa `Marco`, `Encabezado` y estilos de `explorar/`: si se borra esa carpeta, hay que moverlos.
+- Especificación: `engineering/working/feature-specs/2026-12-28-feature-spec-negocios.md`, en el backend.
+
+| Aquí | En la versión real |
+|---|---|
+| `_datos/negocios.ts`, inventados | `GET /api/negocios` |
+| `_datos/giros.ts` | `GET /api/negocios/giros`; el semáforo lo decide el servidor |
+| WhatsApp y llamar muestran una nota | Abren la aplicación y cuentan el toque |
+| Las fotos elegidas se ven, pero no se suben | Subida a Cloudinary, de una en una |
+| Municipios de los ejemplos y localidad escrita a mano | Selector de municipio y localidad de la app |
+| «Mi ubicación» es siempre el centro de Tlaxcala | GPS, usado solo en el teléfono |
+| Municipio propuesto: la cabecera de ejemplo más cercana | `controllers/ubicacion.js`, con los polígonos reales |
+| `MapaPunto`, aparte de `MapaExplorar` | Un solo componente con `maplibre-gl` |
+| `PublicarFoto`, copia de `CrearPosteoModal` | Una sección más en el modal de siempre |
+| Etiquetas, pausas y ediciones en memoria (`_datos/memoria.ts`) | Guardadas en el backend |
+| Eliminar solo pide confirmar | También pide la contraseña |
+| Contadores de «Últimos 30 días» inventados | Toques reales, sin contar los del dueño |
+| Registrar no guarda nada | `POST /api/negocios` |
+
 Para quitarlo todo basta con borrar la carpeta `src/app/prototipos`.
