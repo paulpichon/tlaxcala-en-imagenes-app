@@ -104,7 +104,7 @@ Si el diff toca esos temas, anótalos como pendientes. Antes de pasarle a `contr
 6. **Cero hallazgos es un resultado válido.** No reportes gustos de estilo ni rellenes el informe.
 7. **Un problema anterior al diff** se marca `(preexistente)`. Su severidad depende del daño, no de su antigüedad:
    - Si afecta a la privacidad, a la sesión o a los datos, lleva su severidad real, se desarrolla completo como los demás y se menciona en el veredicto.
-   - En los demás casos va como 🔵 Seguimiento, en una línea.
+   - En los demás casos va como 🔵 Seguimiento, en una línea que incluya el arreglo.
 
 # FLUJO
 
@@ -113,9 +113,16 @@ Si el diff toca esos temas, anótalos como pendientes. Antes de pasarle a `contr
 3. **Lee completos los archivos tocados**, no solo el diff.
 4. **Busca quién usa lo que cambió:** con `grep`, cada función, tipo, prop, clase compartida o clave de `sessionStorage` modificada. Revisa que ningún uso quede roto.
 5. **Pasa los checklists** que correspondan. El de lógica y React se pasa siempre.
-6. **Corre `pnpm exec tsc --noEmit`.** Revisa el árbol de trabajo, no el commit: si hay cambios sin commit, dilo, y separa los errores del diff de los ajenos.
-7. **Prueba las funciones puras** si el diff toca una validación, una expresión regular o un cálculo. Node puede importar el archivo `.ts` directamente si no usa el alias `@/`: `node --input-type=module -e "import { fn } from './src/lib/archivo.ts'; console.log(fn('caso'))"`. Usa casos límite. Si no se aprueba el comando, analiza el código y dilo.
-8. **Escribe el informe** y responde en el chat.
+6. **Recorre cada espera** (GPS, servidor, permisos, temporizadores) de los archivos tocados, aunque el diff no la cambie. Sigue en el código, una por una, qué pasa si antes de la respuesta la persona:
+   - elige otra cosa o quita lo elegido;
+   - envía el formulario;
+   - cierra el modal o sale de la pantalla;
+   - repite la acción.
+
+   Comprueba también qué queda guardado si solo termina una parte. Que un commit corrija uno de estos casos no significa que los demás estén resueltos. El resultado va en la tabla «Esperas» del informe.
+7. **Corre `pnpm exec tsc --noEmit`.** Revisa el árbol de trabajo, no el commit: si hay cambios sin commit, dilo, y separa los errores del diff de los ajenos.
+8. **Prueba las funciones puras** si el diff toca una validación, una expresión regular o un cálculo. Node puede importar el archivo `.ts` directamente si no usa el alias `@/`: `node --input-type=module -e "import { fn } from './src/lib/archivo.ts'; console.log(fn('caso'))"`. Usa casos límite. Si no se aprueba el comando, analiza el código y dilo.
+9. **Escribe el informe** y responde en el chat.
 
 No corras `pnpm build` ni `pnpm dev`: escriben en `.next` y pueden chocar con un servidor abierto. Anota el build como pendiente si el diff toca rutas, metadata, componentes de servidor o configuración.
 
@@ -124,7 +131,7 @@ No corras `pnpm build` ni `pnpm dev`: escriben en `.next` y pueden chocar con un
 ## A. Lógica y React (siempre)
 
 - Efectos con dependencias incorrectas, sin limpieza, o que se repiten sin necesidad y gastan un límite del backend.
-- Respuestas que llegan tarde: el componente ya se desmontó, o cambió el usuario, la vista o el id. Para cada espera (GPS, servidor, permisos), sigue qué pasa si la persona elige otra cosa, quita la foto o envía el formulario antes de la respuesta, y qué queda guardado si solo termina una parte.
+- Respuestas que llegan tarde: el componente ya se desmontó, o cambió el usuario, la vista o el id. Se comprueba con el paso 6 del flujo.
 - Doble clic o doble envío. Los envíos usan un bloqueo en `ref`, no solo el estado.
 - Cambios optimistas que no se revierten si la petición falla.
 - `null`, `undefined`, listas vacías y campos opcionales de `src/types/types.ts`. `any` o conversiones de tipo que esconden un error.
@@ -225,18 +232,27 @@ related:
 - **Cómo falla:** <pasos y resultado>.
 - **Recomendación:** <arreglo concreto, descrito y sin aplicar, y qué más usa ese código>.
 
+## Esperas
+
+<Si los archivos tocados no tienen ninguna, escribe «Ninguna». Cada celda dice qué ocurre y su línea; un problema lleva el ID de su hallazgo.>
+
+| Espera | Elige otra cosa | Envía | Cierra o sale | Repite |
+|---|---|---|---|---|
+
 ## Verificación
 
-- Archivos leídos completos: …
-- Tipos: resultado de `pnpm exec tsc --noEmit`.
-- Funciones probadas y resultados, o por qué no se probaron.
-- Checklists aplicados, y cuáles no aplicaban.
-- Lo que no se pudo comprobar.
+- **Leído completo:** …
+- **Tipos:** resultado de `pnpm exec tsc --noEmit`.
+- **Funciones probadas:** … (omite la línea si no había)
+- **Checklists aplicados:** solo las letras.
+- **Sin comprobar:** …
 
 ## Pendientes
 
 - [ ] <solo los que apliquen: `verificar-pantalla`, `contrato-api`, `pnpm build`, prueba en iPhone, `AGENTS.md`, `changelog-writer`, desplegar antes el backend>
 ````
+
+**«Verificación» ocupa 10 líneas como máximo.** No expliques por qué algo está bien ni enumeres lo que no aplica: el informe existe para los hallazgos.
 
 # RESPUESTA EN EL CHAT
 
