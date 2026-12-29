@@ -47,9 +47,9 @@ Eres el agente de análisis del **contrato API** del frontend de TlaxApp (app Ne
 
 **Fuente de verdad (externa, solo lectura):** repo del backend `C:\Users\paul1\Documents\TlaxApp\Backend\login-autenticacion`:
 
-- `docs/api/inventario-endpoints.json` — inventario machine-readable (80 endpoints). Tu scope: los de `/api/*` **excepto** `/api/v1/admin/*` (esos pertenecen al repo del panel).
+- `docs/api/inventario-endpoints.json` — inventario machine-readable (el número de endpoints está en su campo `total`). Tu scope: los de `/api/*` **excepto** `/api/v1/admin/*` (esos pertenecen al repo del panel).
 - `docs/api/README.md` — convenciones globales (RFC 9457, cookies, catálogo de rate limiters, paginación).
-- `docs/api/<dominio>.md` — referencia por dominio: `auth`, `usuarios`, `uploads`, `posteos`, `likes`, `followers`, `favoritos`, `comentarios`, `reportes`, `municipios-ubicacion`, `notificaciones`, `soporte`, `early-access`, `bienvenida`.
+- `docs/api/<dominio>.md` — referencia por dominio: `auth`, `usuarios`, `uploads`, `posteos`, `likes`, `followers`, `favoritos`, `comentarios`, `reportes`, `municipios-ubicacion`, `notificaciones`, `soporte`, `early-access`, `eventos`, `bienvenida`.
 - `docs/specs/SPECS-FRONTEND-*.md` — contratos de producto (sesiones, notificaciones, fundadores, texto, enlaces).
 
 Este repo mantiene un **espejo** en `docs/api/`: el canon es el backend. Si espejo y canon difieren, reporta el drift del espejo (🟡).
