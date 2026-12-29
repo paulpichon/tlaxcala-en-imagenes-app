@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useNotificaciones } from "@/context/NotificacionesContext"; // 👈 nuevo import
-import { FiHome, FiBell, FiPlusCircle, FiSliders, FiAlignJustify } from "react-icons/fi";
+import { FiHome, FiBell, FiPlusCircle, FiSliders, FiAlignJustify, FiMap } from "react-icons/fi";
 import Image from "next/image";
 import CrearPosteoModal from "./CrearPosteoModal";
 import { obtenerImagenPerfilUsuario } from "@/lib/cloudinary/obtenerImagenPerfilUsuario";
 import { avatarMiniLoader } from "@/lib/cloudinary/cloudinaryLoader";
 import { useLogout } from "../hooks/auth/logout";
+import { tieneInsigniaFundador } from "@/lib/fundadores";
 
 interface Props {
   onPostCreated?: () => void;
@@ -32,11 +33,17 @@ export default function MenuPrincipal({ onPostCreated }: Props) {
   /** Una sección sigue activa en sus subpáginas (p. ej. /configuracion/sesiones). */
   const esActivo = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
+  // Explorar está en prueba con Usuarios Fundadores: solo para ellos ocupa el lugar de
+  // «Configuraciones», que pasa a «Cuenta». Al abrirlo a todos se quita esta condición.
+  const conExplorar = tieneInsigniaFundador(user?.insignias);
+
   const baseLinks = [
     { name: "Inicio", href: "/inicio", icon: FiHome },
     { name: "Notificaciones", href: "/notificaciones", icon: FiBell },
     { name: "Postear", action: () => setShowCrearPost(true), icon: FiPlusCircle },
-    { name: "Configuraciones", href: "/configuracion", icon: FiSliders },
+    conExplorar
+      ? { name: "Explorar", href: "/explorar", icon: FiMap }
+      : { name: "Configuraciones", href: "/configuracion", icon: FiSliders },
   ];
 
   // Nota: el polling de notificaciones vive SOLO en NotificacionesContext.
@@ -154,6 +161,16 @@ export default function MenuPrincipal({ onPostCreated }: Props) {
                   Favoritos
                 </Link>
               </li>
+              {conExplorar && (
+                <li>
+                  <Link
+                    className={`dropdown-item ${esActivo("/configuracion") ? "linkActivoDropdown fw-light" : ""}`}
+                    href="/configuracion"
+                  >
+                    Configuraciones
+                  </Link>
+                </li>
+              )}
             </ul>
           )}
         </li>
