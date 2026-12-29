@@ -151,6 +151,7 @@ export default function EditarPosteoModal({
     obtenerUbicacion,
     loadingUbicacion,
     ubicacionError,
+    cancelarDeteccion,
     municipioId,
     ciudad,
     estado,
@@ -180,6 +181,7 @@ export default function EditarPosteoModal({
   }, [toastMessage]);
 
   useEffect(() => {
+    cancelarDeteccion();
     setVisibilidad(posteo?.visibilidad ?? "publico");
     if (posteo?.ubicacion) {
       const ubicacionNormalizada = normalizarUbicacionBackend(posteo.ubicacion);
@@ -260,6 +262,7 @@ export default function EditarPosteoModal({
   };
 
   const eliminarUbicacion = () => {
+    cancelarDeteccion();
     setMunicipioId(null);
     setCiudad(null);
     setEstado(null);
@@ -272,7 +275,8 @@ export default function EditarPosteoModal({
   // Envuelve al GPS para adoptar la localidad sugerida por el backend
   const detectarUbicacion = async () => {
     const resultado = await obtenerUbicacion();
-    const cercana = resultado?.localidadCercana;
+    if (!resultado) return null; // falló o se canceló: no tocar lo elegido a mano
+    const cercana = resultado.localidadCercana;
     setLocalidad(
       cercana ? { clave: cercana.clave, nombre: cercana.nombre } : null
     );
@@ -508,6 +512,7 @@ export default function EditarPosteoModal({
                     municipio={municipioId}
                     localidadClave={localidad?.clave ?? null}
                     onSelect={(id, data, localidadSel) => {
+                      cancelarDeteccion();
                       // Cambiar de municipio abandona el GPS detectado.
                       // Cambiar sólo la localidad conserva lat/lng (esExacta: true).
                       if (id !== municipioId) {

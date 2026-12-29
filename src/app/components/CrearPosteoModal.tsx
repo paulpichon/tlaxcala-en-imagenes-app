@@ -53,6 +53,7 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
 
     // 🌍 ubicación
     detectarUbicacion,
+    cancelarDeteccion,
     lat,
     lng,
     municipioId,
@@ -93,6 +94,7 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
   // 📍 QUITAR UBICACIÓN
   // -------------------------
   const eliminarUbicacion = () => {
+    cancelarDeteccion();
     setMunicipioId(null);
     setCiudad(null);
     setEstado(null);
@@ -361,6 +363,7 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
                         etiqueta="Elegir municipio"
                         opcionVacia="Sin municipio"
                         onSelect={(id, data, localidadSel) => {
+                          cancelarDeteccion();
                           // Cambiar de municipio abandona el GPS detectado
                           // (las coordenadas corresponden al municipio anterior).
                           // Cambiar sólo la localidad conserva lat/lng (esExacta: true).

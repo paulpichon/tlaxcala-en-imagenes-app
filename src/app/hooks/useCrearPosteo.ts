@@ -77,7 +77,7 @@ export function useCrearPosteo(
     yaSeRecordo.current = false;
 
     // Reset ubicación
-    setUbicacionError(null);
+    cancelarDeteccion();
     setMunicipioId(null);
     setCiudad(null);
     setEstado(null);
@@ -125,7 +125,7 @@ export function useCrearPosteo(
     obtenerUbicacion,
     loadingUbicacion,
     ubicacionError,
-    setUbicacionError,
+    cancelarDeteccion,
     municipioId,
     ciudad,
     estado,
@@ -149,7 +149,8 @@ export function useCrearPosteo(
   // Si no hay sugerencia (localidad_cercana: null) se limpia la selección.
   const detectarUbicacion = async () => {
     const resultado = await obtenerUbicacion();
-    const cercana = resultado?.localidadCercana;
+    if (!resultado) return null; // falló o se canceló: no tocar lo elegido a mano
+    const cercana = resultado.localidadCercana;
     setLocalidad(
       cercana ? { clave: cercana.clave, nombre: cercana.nombre } : null
     );
@@ -290,6 +291,7 @@ export function useCrearPosteo(
 
     // ubicación
     detectarUbicacion,
+    cancelarDeteccion,
     lat,
     lng,
     municipioId,

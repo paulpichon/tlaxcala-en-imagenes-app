@@ -77,7 +77,8 @@ const prepararCrear = async (p, gps = "negado") => {
     window.__gps = 0;
     navigator.geolocation.getCurrentPosition = (ok, mal) => {
       window.__gps++;
-      if (modo === "negado") mal({ code: 1, message: "User denied Geolocation" });
+      if (modo === "lento") window.__responderGps = () => ok({ coords: { latitude: 19.41, longitude: -98.14 } });
+      else if (modo === "negado") mal({ code: 1, message: "User denied Geolocation" });
       else ok({ coords: { latitude: 19.04, longitude: -98.2 } });
     };
   }, gps);
@@ -87,6 +88,22 @@ const prepararCrear = async (p, gps = "negado") => {
   await elegirFoto(p);
   await p.espera(500);
   p.comprobar((await p.evaluar(() => window.__gps)) === 0, "pide el GPS sin tocar el botón");
+};
+const responderGps = (p) => p.evaluar(() => window.__responderGps());
+const elegirLocalidad = (p, valor) =>
+  p.evaluar((v) => {
+    const s = document.querySelector("[role=dialog] [aria-label='Seleccionar localidad']");
+    s.value = v;
+    s.dispatchEvent(new Event("change", { bubbles: true }));
+  }, valor);
+/** Lo elegido a mano mientras el GPS buscaba se conserva y se envía sin coordenadas. */
+const mandaLoElegido = async (p) => {
+  const visto = await p.evaluar(() => [...document.querySelectorAll("[role=dialog] select")].map((s) => s.value).join());
+  p.comprobar(visto === "m33,0024" && (await p.hayTexto("Selección manual")), `el GPS tardío cambia lo elegido: ${visto}`);
+  await pulsar(p, "Publicar");
+  await p.espera(200);
+  const e = await envios(p);
+  p.comprobar(e.length === 1 && e[0].municipio === "m33" && e[0].localidadClave === "0024" && !("lat" in e[0]) && !("lng" in e[0]), `envío: ${JSON.stringify(e)}`);
 };
 const verSeccion = (p) => p.evaluar(() => document.querySelector("[role=dialog] select").scrollIntoView({ block: "end" }));
 const publicado = async (p) => {
@@ -317,6 +334,8 @@ export default {
         p.comprobar(!(await p.hayTexto("No pudimos detectarla")) && (await p.hayTexto("Selección manual")), "el fallo sigue tras elegir el municipio");
         // Una foto nueva no hereda el aviso de fallo
         await pulsar(p, "Quitar");
+        await p.espera(200);
+        p.comprobar(!(await p.hayTexto("No pudimos detectarla")), "al quitar el municipio reaparece un fallo anterior del GPS");
         await pulsar(p, "Estoy aquí ahora");
         await p.espera(300);
         await pulsar(p, "Quitar imagen");
@@ -342,6 +361,73 @@ export default {
         const e = await envios(p);
         p.comprobar(e.length === 1 && sinLugar(e[0]), `envía el lugar sin que se vea: ${JSON.stringify(e)}`);
         await publicado(p);
+      },
+    },
+    // La persona elige a mano mientras el GPS todavía busca
+    "gps-tardio-fuera": {
+      anchos: [390],
+      api: { "POST /api/ubicacion/reverse": { estado: 404, error: { code: "NOT_FOUND", status: 404 } } },
+      async pasos(p) {
+        await prepararCrear(p, "lento");
+        await pulsar(p, "Estoy aquí ahora");
+        await p.espera(100);
+        await elegirMunicipio(p, "m33");
+        await p.espera(400);
+        await elegirLocalidad(p, "0024");
+        await responderGps(p);
+        await p.espera(500);
+        await mandaLoElegido(p);
+      },
+    },
+    "gps-tardio-dentro": {
+      anchos: [390],
+      api: { "POST /api/ubicacion/reverse": { datos: { municipio: { _id: "m5", nombreMunicipio: "Apizaco", nombreEntidad: "Tlaxcala" }, localidad_cercana: null }, retraso: 1200 } },
+      async pasos(p) {
+        await prepararCrear(p, "lento");
+        await pulsar(p, "Estoy aquí ahora");
+        await responderGps(p);
+        await p.espera(100);
+        await elegirMunicipio(p, "m33");
+        await p.espera(400);
+        await elegirLocalidad(p, "0024");
+        await p.espera(1300);
+        await mandaLoElegido(p);
+      },
+    },
+    "gps-tardio-otra-foto": {
+      anchos: [390],
+      async pasos(p) {
+        await prepararCrear(p, "lento");
+        await pulsar(p, "Estoy aquí ahora");
+        await pulsar(p, "Quitar imagen");
+        await p.espera(200);
+        await elegirFoto(p);
+        await p.espera(400);
+        await responderGps(p);
+        await p.espera(500);
+        p.comprobar(!(await p.hayTexto("Detectada automáticamente")), "la foto nueva recibe la ubicación pedida para la anterior");
+      },
+    },
+    "gps-tardio-editar": {
+      anchos: [390],
+      api: { "POST /api/ubicacion/reverse": { estado: 404, error: { code: "NOT_FOUND", status: 404 } } },
+      async pasos(p) {
+        enviados = [];
+        await p.evaluar(() => {
+          navigator.geolocation.getCurrentPosition = (ok) => {
+            window.__responderGps = () => ok({ coords: { latitude: 19.41, longitude: -98.14 } });
+          };
+        });
+        await abrirOpcion(p, "Editar");
+        await pulsar(p, "Detectar mi ubicación");
+        await p.espera(100);
+        await elegirMunicipio(p, "m33");
+        await p.espera(400);
+        await responderGps(p);
+        await p.espera(500);
+        await pulsar(p, "Guardar");
+        await p.espera(300);
+        p.comprobar(enviados.length === 1 && enviados[0].municipio === "m33" && !("lat" in enviados[0]), `envío: ${JSON.stringify(enviados)}`);
       },
     },
     editar: {

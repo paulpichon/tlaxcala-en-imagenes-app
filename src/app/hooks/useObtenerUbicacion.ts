@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { apiPost, getUserMessage } from "@/lib/apiClient";
 import { ApiResponse, LocalidadCercana } from "@/types/types";
@@ -25,8 +25,24 @@ export function useObtenerUbicacion() {
   const [localidadCercana, setLocalidadCercana] =
     useState<LocalidadCercana | null>(null);
 
-  // ⚡ Función reutilizable
+  // Número de la última detección: una respuesta de otra anterior se descarta
+  const deteccion = useRef(0);
+
+  /**
+   * Descarta la detección en curso y su aviso de error. Hay que llamarla cuando la
+   * persona elige o quita la ubicación, o cambia de foto: si no, el GPS que responde
+   * tarde reemplaza su elección o le añade las coordenadas de donde está.
+   */
+  const cancelarDeteccion = () => {
+    deteccion.current++;
+    setLoadingUbicacion(false);
+    setUbicacionError(null);
+  };
+
+  /** Devuelve `null` si falla o si se canceló mientras respondía. */
   const obtenerUbicacion = async () => {
+    const propia = ++deteccion.current;
+    const cancelada = () => propia !== deteccion.current;
     try {
       setLoadingUbicacion(true);
       setUbicacionError(null);
@@ -43,10 +59,7 @@ export function useObtenerUbicacion() {
           }
         );
       });
-      // ! NUEVO 
-      // Guardamos las coordenadas locales
-      setLat(coords.latitude);
-      setLng(coords.longitude);
+      if (cancelada()) return null;
 
       // 2️⃣ Consultar backend para convertir coords → municipio + localidad cercana
       const data = await apiPost<ApiResponse<{
@@ -59,9 +72,13 @@ export function useObtenerUbicacion() {
         lng: coords.longitude,
       });
 
+      if (cancelada()) return null;
+
       const cercana = data.data.localidad_cercana || null;
 
-      // 3️⃣ Guardar valores
+      // 3️⃣ Guardar valores. Las coordenadas van siempre junto con su municipio
+      setLat(data.data.municipio ? coords.latitude : null);
+      setLng(data.data.municipio ? coords.longitude : null);
       setMunicipioId(data.data.municipio?._id || null);
       setCiudad(data.data.municipio?.nombreMunicipio || null);
       setEstado(data.data.municipio?.nombreEntidad || null);
@@ -78,12 +95,13 @@ export function useObtenerUbicacion() {
         localidadCercana: cercana,
       };
     } catch (err) {
+      if (cancelada()) return null;
       const msg = getUserMessage(err, 'obtener_ubicacion');
       console.error(msg, err);
       setUbicacionError(msg);
       return null;
     } finally {
-      setLoadingUbicacion(false);
+      if (!cancelada()) setLoadingUbicacion(false);
     }
   };
 
@@ -93,7 +111,7 @@ export function useObtenerUbicacion() {
     obtenerUbicacion,
     loadingUbicacion,
     ubicacionError,
-    setUbicacionError,
+    cancelarDeteccion,
 
     municipioId,
     ciudad,
