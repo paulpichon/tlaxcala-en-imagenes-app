@@ -94,6 +94,7 @@ export function useCrearPosteo(
   */
   const processFile = (f: File | null) => {
     if (!f) {
+      cancelarDeteccion();
       setFile(null);
       setPreview(null);
       return;

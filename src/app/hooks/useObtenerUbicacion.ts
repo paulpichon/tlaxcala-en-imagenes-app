@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { apiPost, getUserMessage } from "@/lib/apiClient";
 import { ApiResponse, LocalidadCercana } from "@/types/types";
@@ -27,6 +27,14 @@ export function useObtenerUbicacion() {
 
   // Número de la última detección: una respuesta de otra anterior se descarta
   const deteccion = useRef(0);
+
+  // Al desmontar (cerrar la edición) ya no se consulta el lugar
+  useEffect(
+    () => () => {
+      deteccion.current++;
+    },
+    []
+  );
 
   /**
    * Descarta la detección en curso y su aviso de error. Hay que llamarla cuando la

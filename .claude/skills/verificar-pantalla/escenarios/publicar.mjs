@@ -8,6 +8,8 @@ const feed = (p) => ({ datos: [p, posteo(2, { _idUsuario: usuario(5) })], pagina
 const MUNICIPIOS = [["Apizaco", 5], ["Tlaxcala", 33]].map(([nombreMunicipio, claveMunicipio]) => ({ _id: `m${claveMunicipio}`, claveEntidad: 29, nombreEntidad: "Tlaxcala", claveMunicipio, nombreMunicipio, codigoPostal: "90300" }));
 
 let enviados = [];
+let consultasGps = 0;
+const APIZACO = { municipio: { _id: "m5", nombreMunicipio: "Apizaco", nombreEntidad: "Tlaxcala" }, localidad_cercana: null };
 
 const dialogos = (p) => p.evaluar(() => document.querySelectorAll("[role=dialog]").length);
 const scrollLibre = (p) => p.evaluar(() => document.body.style.overflow !== "hidden");
@@ -105,6 +107,12 @@ const mandaLoElegido = async (p) => {
   const e = await envios(p);
   p.comprobar(e.length === 1 && e[0].municipio === "m33" && e[0].localidadClave === "0024" && !("lat" in e[0]) && !("lng" in e[0]), `envío: ${JSON.stringify(e)}`);
 };
+/** Botón principal del modal de encima (el último del pie). */
+const principal = (p) =>
+  p.evaluar(() => {
+    const b = [...[...document.querySelectorAll("[role=dialog]")].at(-1).querySelectorAll("button")].at(-1);
+    return { texto: b.innerText, off: b.disabled };
+  });
 const verSeccion = (p) => p.evaluar(() => document.querySelector("[role=dialog] select").scrollIntoView({ block: "end" }));
 const publicado = async (p) => {
   await p.espera(1900);
@@ -401,11 +409,65 @@ export default {
         await pulsar(p, "Estoy aquí ahora");
         await pulsar(p, "Quitar imagen");
         await p.espera(200);
+        p.comprobar((await principal(p)).texto === "Publicar", "sin foto sigue diciendo que ubica");
         await elegirFoto(p);
         await p.espera(400);
         await responderGps(p);
         await p.espera(500);
         p.comprobar(!(await p.hayTexto("Detectada automáticamente")), "la foto nueva recibe la ubicación pedida para la anterior");
+      },
+    },
+    // Con la detección en curso no se publica: saldría sin la ubicación que la persona pidió
+    "gps-espera": {
+      api: { "POST /api/ubicacion/reverse": { datos: APIZACO } },
+      async pasos(p) {
+        await prepararCrear(p, "lento");
+        await p.evaluar(() => document.querySelectorAll("[role=dialog] [aria-pressed]")[1].click());
+        await pulsar(p, "Estoy aquí ahora");
+        await p.espera(200);
+        const b = await principal(p);
+        p.comprobar(b.off && b.texto === "Ubicando…", `se puede publicar mientras detecta: ${JSON.stringify(b)}`);
+        await verSeccion(p);
+        await p.revisar("detectando");
+        await comprobarCaja(p, "detectando");
+        // Siempre hay salida sin esperar al GPS
+        await pulsar(p, "Quitar");
+        await p.espera(200);
+        p.comprobar(!(await principal(p)).off && (await p.hayTexto("Estoy aquí ahora")), "«Quitar» no detiene la detección");
+        await pulsar(p, "Estoy aquí ahora");
+        await p.espera(100);
+        await responderGps(p);
+        await p.espera(500);
+        await pulsar(p, "Publicar");
+        await p.espera(200);
+        const e = await envios(p);
+        p.comprobar(e.length === 1 && e[0].municipio === "m5" && e[0].lat === "19.41", `envío: ${JSON.stringify(e)}`);
+        await publicado(p);
+      },
+    },
+    "gps-espera-editar": {
+      anchos: [360, 390],
+      api: { "POST /api/ubicacion/reverse": () => (consultasGps++, { datos: APIZACO }) },
+      async pasos(p) {
+        consultasGps = 0;
+        await p.evaluar(() => {
+          navigator.geolocation.getCurrentPosition = (ok) => {
+            window.__responderGps = () => ok({ coords: { latitude: 19.41, longitude: -98.14 } });
+          };
+        });
+        await abrirOpcion(p, "Editar");
+        await pulsar(p, "Detectar mi ubicación");
+        await p.espera(200);
+        const b = await principal(p);
+        p.comprobar(b.off && b.texto === "Ubicando…", `se puede guardar mientras detecta: ${JSON.stringify(b)}`);
+        await p.revisar("detectando");
+        // Cerrar abandona la detección: el lugar ya no se consulta
+        await p.tecla("Escape");
+        await p.espera(200);
+        p.comprobar((await dialogos(p)) === 1, "no deja cerrar mientras detecta");
+        await responderGps(p);
+        await p.espera(400);
+        p.comprobar(consultasGps === 0, "consulta el lugar con el modal cerrado");
       },
     },
     "gps-tardio-editar": {

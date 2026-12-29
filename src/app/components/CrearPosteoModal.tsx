@@ -324,8 +324,8 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
                           </div>
                         )}
 
-                        {/* Botón para quitar ubicación */}
-                        {(ciudad || municipioId) && (
+                        {/* Botón para quitar ubicación, o dejar de esperar al GPS */}
+                        {(ciudad || municipioId || loadingUbicacion) && (
                           <button
                           type="button"
                           onClick={eliminarUbicacion}
@@ -450,10 +450,10 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
               <button
                 type="button"
                 className={`btn btn-tlx ${formulario.publicar}`}
-                disabled={loading || !file}
+                disabled={loading || loadingUbicacion || !file}
                 onClick={handleSubmit}
               >
-                {loading ? "Publicando..." : "Publicar"}
+                {loading ? "Publicando..." : loadingUbicacion ? "Ubicando…" : "Publicar"}
               </button>
             </div>
           </div>

@@ -476,8 +476,8 @@ export default function EditarPosteoModal({
                       </button>
                     )}
 
-                    {/* Si ya hay datos, mostrar botón de quitar */}
-                    {(ciudad || municipioId) && (
+                    {/* Botón para quitar ubicación, o dejar de esperar al GPS */}
+                    {(ciudad || municipioId || loadingUbicacion) && (
                       <button
                       type="button"
                       onClick={eliminarUbicacion}
@@ -596,10 +596,10 @@ export default function EditarPosteoModal({
               <button
                 type="button"
                 className={`btn btn-tlx ${perfil.boton_confirmar}`}
-                disabled={ocupado}
+                disabled={ocupado || loadingUbicacion}
                 onClick={handleGuardar}
               >
-                {loading ? "Guardando..." : "Guardar"}
+                {loading ? "Guardando..." : loadingUbicacion ? "Ubicando…" : "Guardar"}
               </button>
             </div>
           </div>
