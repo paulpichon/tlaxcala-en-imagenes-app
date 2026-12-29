@@ -57,6 +57,14 @@ export interface CrearPosteoModalProps {
   show: boolean;
   onClose: () => void;
   onPostCreated?: (newPost?: Posteo) => void;
+  /** Lugar ya elegido para cada foto; la persona lo puede cambiar o quitar. */
+  ubicacionInicial?: UbicacionInicial;
+}
+/** Municipio y localidad sin coordenadas, como una selección manual. */
+export interface UbicacionInicial {
+  municipioId: string;
+  municipioNombre: string;
+  localidad: SeleccionLocalidad | null;
 }
 //  interface para las props del componente PosteoCard
 export interface PosteoCardProps {
@@ -489,6 +497,57 @@ export interface Notificacion {
   // tipo. Usar solo con el router interno y tras `enlaceInternoSeguro`.
   enlace?: string;
 };
+// ======================================
+// 📅 Explorar: eventos
+// ======================================
+// Contrato: `login-autenticacion/docs/specs/SPECS-FRONTEND-APP-EVENTOS.md`.
+
+/** Rango de la lista, en hora de Tlaxcala. */
+export type CuandoEventos = 'hoy' | 'fin' | '30d';
+/** Por dónde llegó la persona a Explorar. Solo sirve para medir. */
+export type OrigenExplorar = 'menu' | 'resumen' | 'aviso';
+export type EstadoEvento = 'programado' | 'modificado' | 'cancelado';
+
+/** Lo propio de quien consulta, más el conteo. Lo devuelven `PUT` y `DELETE /:id/asistencia`. */
+export interface AsistenciaEvento {
+  id: string;
+  voyAIr: boolean;
+  /** `null`: no habrá recordatorio, así que no se promete. */
+  recordatorioAt: string | null;
+  /** `null` con menos de 5 personas: no se muestra ni se calcula aquí. */
+  asistentes: number | null;
+}
+export interface Evento extends AsistenciaEvento {
+  titulo: string;
+  /** ISO en UTC. Se muestran siempre en hora de Tlaxcala (`fechasTlaxcala.ts`). */
+  inicio: string;
+  fin: string;
+  /** Igual en todos los días de una feria. En el mapa, una serie cuenta como un evento. */
+  serie: string | null;
+  lugar: string;
+  localidad: {
+    municipio: string;
+    municipioNombre: string | null;
+    clave: string;
+    nombre: string | null;
+  };
+  /** [lng, lat]. Sin coordenadas, el evento sale en la lista y no en el mapa. */
+  coordenadas: [number, number] | null;
+  /** Puede venir `""`. */
+  costo: string;
+  /** `public_id` de Cloudinary. */
+  cartel: string | null;
+  estado: EstadoEvento;
+  /** Qué cambió o por qué se canceló. */
+  aviso: string | null;
+  publicador: { tipo: string; nombre: string | null };
+}
+export interface EventoDetalle extends Evento {
+  /** Puede venir `""` y tener varias líneas. */
+  descripcion: string;
+  otrosDias: { id: string; inicio: string; estado: EstadoEvento }[];
+}
+
 // ======================================
 // 📦 Favoritos
 // ======================================

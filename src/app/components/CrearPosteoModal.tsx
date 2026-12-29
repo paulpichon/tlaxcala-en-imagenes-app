@@ -21,7 +21,7 @@ import { insertEmojiAtCursor } from "../lib/emoji";
 // Formatos exactos en lugar de image/*, para no ofrecer los que la app rechaza
 const FORMATOS = ALLOWED_MIME_TYPES.join(",");
 
-export default function CrearPosteoModal({ show, onClose, onPostCreated }: CrearPosteoModalProps) {
+export default function CrearPosteoModal({ show, onClose, onPostCreated, ubicacionInicial }: CrearPosteoModalProps) {
   const [toastMessage, setToastMessage] = useState("");
   const [toastType, setToastType] = useState<"success" | "danger" | "creacion">("creacion");
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -71,7 +71,7 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated }: Crear
     setLng,
     loadingUbicacion,
     ubicacionError,
-  } = useCrearPosteo(onPostCreated, handleSuccess);
+  } = useCrearPosteo(onPostCreated, handleSuccess, ubicacionInicial);
 
   // ✅ Se ejecuta solo cuando el posteo se crea correctamente
   function handleSuccess() {

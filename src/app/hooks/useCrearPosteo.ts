@@ -6,7 +6,7 @@ import {
 } from "@/lib/validaciones";
 import { ZodError } from "zod";
 import { useAuth } from "@/context/AuthContext";
-import { Posteo, ApiResponse, SeleccionLocalidad, Visibilidad } from "@/types/types";
+import { Posteo, ApiResponse, SeleccionLocalidad, UbicacionInicial, Visibilidad } from "@/types/types";
 import { useObtenerUbicacion } from "./useObtenerUbicacion";
 import {
   apiPost,
@@ -21,7 +21,8 @@ import { sumarPosteoFundador } from "@/lib/fundadores";
 
 export function useCrearPosteo(
   onPostCreated?: (newPost?: Posteo) => void,
-  onSuccess?: () => void
+  onSuccess?: () => void,
+  ubicacionInicial?: UbicacionInicial
 ) {
   const { fetchWithAuth, user, updateUser, refrescarUsuario } = useAuth();
 
@@ -76,13 +77,13 @@ export function useCrearPosteo(
     setRecordandoUbicacion(false);
     yaSeRecordo.current = false;
 
-    // Reset ubicación
+    // Reset ubicación: vacía, o la que propone quien abrió el formulario (un evento)
     cancelarDeteccion();
-    setMunicipioId(null);
-    setCiudad(null);
-    setEstado(null);
-    setPais(null);
-    setLocalidad(null);
+    setMunicipioId(ubicacionInicial?.municipioId ?? null);
+    setCiudad(ubicacionInicial?.municipioNombre ?? null);
+    setEstado(ubicacionInicial ? "Tlaxcala" : null);
+    setPais(ubicacionInicial ? "México" : null);
+    setLocalidad(ubicacionInicial?.localidad ?? null);
     setLat(null); // sin esto, la siguiente publicación enviaría las coordenadas de esta
     setLng(null);
   };

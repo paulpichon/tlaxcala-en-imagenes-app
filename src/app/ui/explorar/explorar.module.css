@@ -1,0 +1,140 @@
+/* /explorar y la ficha de un evento */
+
+/* Lista. El margen inferior evita que el menú fijo tape el final. */
+.seccion {
+  padding-bottom: 96px;
+}
+.titulo {
+  font-size: var(--tlx-letra-md);
+  font-weight: 600;
+}
+.dia {
+  color: var(--tlx-cafe-enlace);
+  font-size: var(--tlx-letra-base);
+  font-weight: 600;
+}
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--tlx-borde);
+  color: var(--tlx-texto);
+  text-decoration: none;
+}
+.fila:focus-visible {
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .fila:hover {
+    background-color: var(--tlx-fondo-gris);
+  }
+}
+.nombre {
+  font-weight: 600;
+}
+.dos_lineas {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.detalle {
+  color: var(--tlx-texto-secundario);
+  font-size: var(--tlx-letra-sm);
+}
+.icono_estado {
+  color: var(--tlx-beige);
+}
+
+/* Insignias de una fila */
+.insignia,
+.etiqueta {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border: 1px solid var(--tlx-beige);
+  border-radius: var(--tlx-radio-pildora);
+  background-color: var(--tlx-beige);
+  color: var(--tlx-cafe);
+  font-size: var(--tlx-letra-xs);
+  font-weight: 600;
+}
+.etiqueta_peligro {
+  border-color: var(--tlx-peligro);
+  background-color: transparent;
+  color: var(--tlx-peligro);
+}
+.etiqueta_aviso {
+  border-color: var(--tlx-aviso-borde);
+  background-color: var(--tlx-aviso-fondo);
+  color: var(--tlx-aviso-texto);
+}
+
+/* Ficha */
+.cartel {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background-color: var(--tlx-fondo-gris);
+  object-fit: contain;
+}
+.titulo_evento {
+  font-size: var(--tlx-letra-xl);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.dato {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.dato > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--tlx-cafe-enlace);
+}
+.enlace_mapa {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+}
+.boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.recuadro {
+  border: 1px solid var(--tlx-beige);
+  border-radius: var(--tlx-radio-tarjeta);
+  background-color: var(--tlx-beige-suave);
+}
+.descripcion {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.otro_dia {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--tlx-borde);
+  border-radius: var(--tlx-radio-pildora);
+  color: var(--tlx-texto);
+  font-weight: 600;
+  text-decoration: none;
+}
+.publicador {
+  border-top: 1px solid var(--tlx-borde);
+}

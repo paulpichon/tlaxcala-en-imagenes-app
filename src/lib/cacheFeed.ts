@@ -49,13 +49,14 @@ export function marcarCambioDePestana() {
   ultimoCambioPestana = Date.now();
 }
 
+/** `true` si la pantalla se monta por «Atrás» / «Adelante». */
+export function vieneDeHistorial() {
+  return Date.now() - ultimaNavegacionHistorial < VENTANA_RESTAURACION_MS;
+}
+
 /** `true` si el feed se monta por «Atrás» / «Adelante» o por un cambio de pestaña. */
 export function vieneDeHistorialOPestana() {
-  const ahora = Date.now();
-  return (
-    ahora - ultimaNavegacionHistorial < VENTANA_RESTAURACION_MS ||
-    ahora - ultimoCambioPestana < VENTANA_RESTAURACION_MS
-  );
+  return vieneDeHistorial() || vieneDeCambioDePestana();
 }
 
 /** `true` si el feed se monta por un cambio de pestaña. */

@@ -54,6 +54,12 @@ export const ApiErrorCode = {
   PASSWORD_BLOCKED: 'PASSWORD_BLOCKED',
   // 30 / 15 min por usuario, compartido por los endpoints de sesiones activas (E6).
   SESIONES_BLOCKED: 'SESIONES_BLOCKED',
+  // 30 / 15 min por usuario: marcar y quitar «Voy a ir».
+  EVENTO_BLOCKED: 'EVENTO_BLOCKED',
+
+  // 409 al marcar «Voy a ir»: el evento cambió desde que se abrió la ficha.
+  EVENTO_CANCELADO: 'EVENTO_CANCELADO',
+  EVENTO_TERMINADO: 'EVENTO_TERMINADO',
 
   // Otros
   FILE_ERROR: 'FILE_ERROR',
@@ -258,6 +264,9 @@ export type Operacion =
   | 'cargar_sesiones'
   | 'cerrar_sesion'
   | 'cerrar_otras_sesiones'
+  | 'cargar_eventos'
+  | 'cargar_evento'
+  | 'asistencia_evento'
   | 'default';
 
 const MENSAJES_POR_DEFECTO: Record<Operacion, string> = {
@@ -299,6 +308,9 @@ const MENSAJES_POR_DEFECTO: Record<Operacion, string> = {
   cargar_sesiones: 'No se pudieron cargar tus sesiones activas. Intenta de nuevo.',
   cerrar_sesion: 'No se pudo cerrar la sesión. Intenta de nuevo.',
   cerrar_otras_sesiones: 'No se pudieron cerrar las demás sesiones. Intenta de nuevo.',
+  cargar_eventos: 'No pudimos cargar los eventos. Intenta de nuevo.',
+  cargar_evento: 'No pudimos cargar el evento. Intenta de nuevo.',
+  asistencia_evento: 'No se pudo guardar tu asistencia. Intenta de nuevo.',
   default: 'Ocurrió un error inesperado. Intenta de nuevo.',
 };
 
