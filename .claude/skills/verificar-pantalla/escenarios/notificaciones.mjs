@@ -149,6 +149,28 @@ export default {
         p.comprobar((await tarjetas(p)) === 7, "«Reintentar» no cargó la lista");
       },
     },
+    // Avisos de Explorar: de sistema, sin emisor ni referencia, y se abren con `enlace`
+    explorar: {
+      api: {
+        "GET /api/notificaciones": pagina([
+          notificacion(0, { ...sistema("evento_recordatorio", "Mañana a las 11:00 a. m.: «Feria del pan», en Explanada."), referencia: undefined, enlace: "/explorar/evento/66a1f0c2b3d4e5f601234567" }),
+          notificacion(1, { ...sistema("evento_cambio", "Se canceló «Feria del pan»: Por lluvia"), referencia: undefined, enlace: "https://evil.example/explorar" }),
+          notificacion(2, { ...sistema("resumen_semanal", "Este fin en Tlaxcala: 6 eventos"), referencia: undefined, enlace: "/explorar" }),
+        ]),
+        "PATCH /api/notificaciones/marcar-notificacion-leida/:id": { datos: {} },
+      },
+      async pasos(p) {
+        p.comprobar((await p.evaluar(() => document.querySelectorAll(".list-group-item img").length)) === 0, "un aviso de sistema muestra avatar");
+        const abrir = (n) => p.evaluar((i) => document.querySelectorAll(".list-group-item > button")[i].click(), n);
+        await abrir(1);
+        await p.espera(400);
+        p.comprobar((await p.evaluar(() => location.pathname)) === "/notificaciones", "navega con un enlace externo");
+        await abrir(0);
+        await p.espera(900);
+        const ruta = await p.evaluar(() => location.pathname);
+        p.comprobar(ruta === "/explorar/evento/66a1f0c2b3d4e5f601234567", `no abre el evento: ${ruta}`);
+      },
+    },
     "error-eliminar": {
       anchos: [360],
       api: { "DELETE /api/notificaciones/eliminar-notificacion/:id": FALLO },

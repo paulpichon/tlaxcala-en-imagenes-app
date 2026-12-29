@@ -7,7 +7,7 @@ import { avatarMiniLoader } from "@/lib/cloudinary/cloudinaryLoader";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { Notificacion } from "@/types/types";
-import { FiMoreVertical, FiTrash2, FiShield, FiHeart, FiLock, FiFlag, FiBell } from "react-icons/fi";
+import { FiMoreVertical, FiTrash2, FiShield, FiHeart, FiLock, FiFlag, FiBell, FiCalendar, FiClock, FiMap } from "react-icons/fi";
 import type { IconType } from "react-icons";
 import estilos from "@/app/ui/notificaciones/Notificaciones.module.css";
 
@@ -19,6 +19,9 @@ const ICONOS_SISTEMA: Partial<Record<Notificacion["tipo"], { Icono: IconType; co
   reporte_descartado: { Icono: FiFlag, color: "var(--tlx-aviso-texto)" },
   seguridad: { Icono: FiLock, color: "var(--tlx-cafe-enlace)" },
   sistema: { Icono: FiBell, color: "var(--tlx-texto-secundario)" },
+  evento_recordatorio: { Icono: FiClock, color: "var(--tlx-cafe-enlace)" },
+  evento_cambio: { Icono: FiCalendar, color: "var(--tlx-aviso-texto)" },
+  resumen_semanal: { Icono: FiMap, color: "var(--tlx-cafe-enlace)" },
 };
 
 interface Props {

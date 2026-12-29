@@ -450,7 +450,11 @@ export type TipoNotificacion =
   | "reporte_resuelto"
   | "reporte_descartado"
   | "seguridad"
-  | "sistema";
+  | "sistema"
+  // Explorar: también de sistema; se abren con `enlace` (`/explorar/evento/<id>`).
+  | "evento_recordatorio"
+  | "evento_cambio"
+  | "resumen_semanal";
 // Iterface para las notificaciones
 export interface Notificacion {
   _id: string;

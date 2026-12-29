@@ -13,6 +13,7 @@ import NotificacionItem from "./NotificacionItem";
 
 // Los chips de la Fase 6 (`nueva_publicacion`, `seguridad`) se añaden cuando el
 // backend con esa fase esté desplegado: antes, `?tipo=` con esos valores da `422`.
+// Lo mismo vale para los avisos de Explorar (`evento_*`, `resumen_semanal`).
 const FILTROS: { valor: FiltroNotificaciones; etiqueta: string }[] = [
   { valor: null, etiqueta: "Todas" },
   { valor: "follow", etiqueta: "Seguidores" },
@@ -263,13 +264,17 @@ export default function ListaNotificaciones() {
                               return;
                             }
                             // Resto de avisos de sistema sin `enlace` (moderación,
-                            // reportes, bienvenidas antiguas): no navegan. Anonimato
+                            // reportes, bienvenidas antiguas) y avisos de Explorar que
+                            // llegaran sin un `enlace` válido: no navegan. Anonimato
                             // de reportes: nunca abrir el posteo reportado.
                             if (
                               notif.tipo === "posteo_eliminado_moderacion" ||
                               notif.tipo === "reporte_resuelto" ||
                               notif.tipo === "reporte_descartado" ||
-                              notif.tipo === "sistema"
+                              notif.tipo === "sistema" ||
+                              notif.tipo === "evento_recordatorio" ||
+                              notif.tipo === "evento_cambio" ||
+                              notif.tipo === "resumen_semanal"
                             ) {
                               return;
                             }
