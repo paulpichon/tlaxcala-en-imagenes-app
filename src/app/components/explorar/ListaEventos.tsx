@@ -1,14 +1,27 @@
 import Link from "next/link";
 import { FiCheck, FiChevronRight } from "react-icons/fi";
 import { nombreLocalidad, yaEmpezo } from "@/lib/eventos";
-import { grupoDeFecha, textoHora } from "@/lib/fechasTlaxcala";
+import { distanciaKm, textoDistancia, type Punto } from "@/lib/distancia";
+import { grupoDeFecha, textoDiaCorto, textoHora } from "@/lib/fechasTlaxcala";
 import type { CuandoEventos, Evento } from "@/types/types";
 import estilos from "@/app/ui/explorar/explorar.module.css";
 
-function Fila({ evento, cuando, ahora }: { evento: Evento; cuando: CuandoEventos; ahora: number }) {
+interface PropsFila {
+  evento: Evento;
+  cuando: CuandoEventos;
+  ahora: number;
+  /** Solo en la lista por cercanía, que no tiene encabezados de día. */
+  km?: number;
+}
+
+function Fila({ evento, cuando, ahora, km }: PropsFila) {
   const cancelado = evento.estado === "cancelado";
   const hora = yaEmpezo(evento, ahora) ? `Hasta las ${textoHora(evento.fin)}` : textoHora(evento.inicio);
-  const detalle = [hora, nombreLocalidad(evento)];
+  const detalle = [
+    km !== undefined && !yaEmpezo(evento, ahora) && textoDiaCorto(evento.inicio),
+    hora,
+    nombreLocalidad(evento),
+  ];
   return (
     <li>
       <Link href={`/explorar/evento/${evento.id}?cuando=${cuando}`} className={estilos.fila}>
@@ -17,6 +30,11 @@ function Fila({ evento, cuando, ahora }: { evento: Evento; cuando: CuandoEventos
             {evento.titulo}
           </span>
           <span className={`${estilos.detalle} d-block text-truncate`}>{detalle.filter(Boolean).join(" · ")}</span>
+          {km !== undefined && (
+            <span className={`${estilos.detalle} d-block`}>
+              {km === Infinity ? "Sin ubicación en el mapa" : `Está ${textoDistancia(km)}`}
+            </span>
+          )}
           {evento.asistentes !== null && !cancelado && (
             <span className={`${estilos.detalle} d-block`}>{evento.asistentes} personas van a ir</span>
           )}
@@ -38,10 +56,26 @@ interface Props {
   eventos: Evento[];
   cuando: CuandoEventos;
   ahora: number;
+  /** Posición de la persona. Con ella se ordena por cercanía. */
+  desde: Punto | null;
 }
 
-/** Eventos agrupados por día de Tlaxcala. */
-export default function ListaEventos({ eventos, cuando, ahora }: Props) {
+/** Eventos agrupados por día de Tlaxcala o, con `desde`, del más cercano al más lejano. */
+export default function ListaEventos({ eventos, cuando, ahora, desde }: Props) {
+  if (desde) {
+    const porCercania = eventos
+      .map((evento) => ({ evento, km: evento.coordenadas ? distanciaKm(desde, evento.coordenadas) : Infinity }))
+      // Sin esto, dos eventos sin coordenadas darían NaN
+      .sort((a, b) => (a.km === b.km ? 0 : a.km - b.km));
+    return (
+      <ul className="list-unstyled m-0">
+        {porCercania.map(({ evento, km }) => (
+          <Fila key={evento.id} evento={evento} cuando={cuando} ahora={ahora} km={km} />
+        ))}
+      </ul>
+    );
+  }
+
   const grupos = new Map<string, Evento[]>();
   for (const evento of eventos) {
     const grupo = grupoDeFecha(evento.inicio, ahora);

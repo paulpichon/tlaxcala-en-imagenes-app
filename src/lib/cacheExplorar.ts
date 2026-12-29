@@ -13,6 +13,8 @@ interface ListaGuardada {
   scrollY: number;
 }
 
+type CambiosEvento = Partial<Evento> & { id: string };
+
 const TTL_LISTA_MS = 10 * 60 * 1000;
 // Ventana para asociar el montaje de la lista con la navegación que lo provocó
 const VENTANA_VUELTA_MS = 3000;
@@ -23,6 +25,7 @@ let guardada: (ListaGuardada & { en: number }) | null = null;
 // «Atrás» lo detecta `cacheFeed`: su listener de `popstate` se registra antes que el de
 // Next, que monta la lista en cuanto termina el suyo. Uno registrado aquí llegaría tarde.
 let ultimaVuelta = 0;
+const listasMontadas = new Set<(cambios: CambiosEvento) => void>();
 const conteosRecientes = new Map<string, { asistentes: number | null; en: number }>();
 
 /** La flecha «Volver» de la ficha es un enlace normal: así cuenta como volver. */
@@ -43,16 +46,28 @@ export function leerLista(uid: string | undefined, cuando: CuandoEventos): Lista
   return vale ? guardada : null;
 }
 
-/** La ficha siempre trae el dato más nuevo: se copia a la lista guardada. */
-export function actualizarEventoGuardado(cambios: Partial<Evento> & { id: string }) {
-  if (!guardada) return;
-  guardada.eventos = guardada.eventos.map((e) => (e.id === cambios.id ? { ...e, ...cambios } : e));
+/** Devuelve `eventos` con los cambios de uno de ellos. */
+export const aplicarCambios = (eventos: Evento[], cambios: CambiosEvento) =>
+  eventos.map((e) => (e.id === cambios.id ? { ...e, ...cambios } : e));
+
+/** Avisa a la lista montada: «Voy a ir» puede responder cuando la persona ya volvió. */
+export function escucharCambios(alCambiar: (cambios: CambiosEvento) => void) {
+  listasMontadas.add(alCambiar);
+  return () => {
+    listasMontadas.delete(alCambiar);
+  };
+}
+
+/** La ficha siempre trae el dato más nuevo: se copia a la lista guardada y a la montada. */
+export function actualizarEvento(cambios: CambiosEvento) {
+  if (guardada) guardada.eventos = aplicarCambios(guardada.eventos, cambios);
+  listasMontadas.forEach((alCambiar) => alCambiar(cambios));
 }
 
 /** Tras marcar o quitar «Voy a ir». */
 export function anotarAsistencia(asistencia: AsistenciaEvento) {
   conteosRecientes.set(asistencia.id, { asistentes: asistencia.asistentes, en: Date.now() });
-  actualizarEventoGuardado(asistencia);
+  actualizarEvento(asistencia);
 }
 
 /** Pone el conteo que devolvió «Voy a ir» mientras la lista pueda traer el anterior. */

@@ -13,7 +13,7 @@ import {
   isNotFound,
   isValidationFailed,
 } from "@/lib/apiClient";
-import { actualizarEventoGuardado, anotarAsistencia, marcarVuelta } from "@/lib/cacheExplorar";
+import { actualizarEvento, anotarAsistencia, marcarVuelta } from "@/lib/cacheExplorar";
 import { descargarIcs } from "@/lib/calendario";
 import { detalleLoader } from "@/lib/cloudinary/cloudinaryLoader";
 import { admiteFotos, enlaceComoLlegar, lugarCompleto, ubicacionDeEvento, yaTermino } from "@/lib/eventos";
@@ -53,7 +53,7 @@ export default function DetalleEvento({ id, cuando }: Props) {
       if (propia !== carga.current) return;
       setEvento(nuevo);
       const { descripcion: _descripcion, otrosDias: _otrosDias, ...comun } = nuevo;
-      actualizarEventoGuardado(comun);
+      actualizarEvento(comun);
     } catch (err) {
       if (propia === carga.current) setError(err);
     }

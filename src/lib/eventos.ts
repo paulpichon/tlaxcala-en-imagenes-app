@@ -1,4 +1,6 @@
 import type { CuandoEventos, Evento, OrigenExplorar, UbicacionInicial } from "@/types/types";
+import type { PuntosMapa } from "@/app/components/explorar/MapaExplorar";
+import type { Punto } from "@/lib/distancia";
 import { DIA_MS } from "@/lib/fechasTlaxcala";
 
 export const CUANDO_EVENTOS: { valor: CuandoEventos; etiqueta: string }[] = [
@@ -28,6 +30,31 @@ export const nombreLocalidad = (e: Evento) => e.localidad.nombre ?? e.localidad.
 /** «Recinto ferial, Val'Quirico, Nativitas», sin repetir ni dejar huecos. */
 export const lugarCompleto = (e: Evento) =>
   [...new Set([e.lugar, e.localidad.nombre, e.localidad.municipioNombre].filter(Boolean))].join(", ");
+
+/** Agrupa los eventos por localidad. */
+export const claveLugar = (e: Evento) => `${e.localidad.municipio}-${e.localidad.clave}`;
+
+/** Un punto por localidad, con cuántos eventos tiene. Los días de una feria cuentan como uno. */
+export function puntosDeEventos(eventos: Evento[]): PuntosMapa {
+  const lugares = new Map<string, { nombre: string; coordenadas: Punto; distintos: Set<string> }>();
+  for (const e of eventos) {
+    if (e.estado === "cancelado" || !e.coordenadas) continue;
+    const clave = claveLugar(e);
+    const lugar = lugares.get(clave) ?? { nombre: nombreLocalidad(e) || e.lugar, coordenadas: e.coordenadas, distintos: new Set() };
+    lugar.distintos.add(e.serie ?? e.id);
+    lugares.set(clave, lugar);
+  }
+  return {
+    type: "FeatureCollection",
+    features: [...lugares]
+      .sort(([, a], [, b]) => b.distintos.size - a.distintos.size)
+      .map(([clave, { nombre, coordenadas, distintos: { size } }]) => ({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: coordenadas },
+        properties: { clave, texto: String(size), etiqueta: `${nombre}, ${size} ${size === 1 ? "evento" : "eventos"}` },
+      })),
+  };
+}
 
 export function enlaceComoLlegar(e: Evento): string {
   const destino = e.coordenadas

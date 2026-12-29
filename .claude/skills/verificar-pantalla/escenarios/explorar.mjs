@@ -55,6 +55,17 @@ const texto = (p, selector) => p.evaluar((s) => document.querySelector(s)?.inner
 const ruta = (p) => p.evaluar(() => location.pathname + location.search);
 const hayBoton = (p, t) => p.evaluar((x) => [...document.querySelectorAll("main button, main a")].some((b) => b.innerText.trim() === x), t);
 const pulsar = (p, t) => p.evaluar((x) => [...document.querySelectorAll("main button")].find((b) => b.innerText.trim() === x).click(), t);
+const filas = (p) => p.evaluar(() => [...document.querySelectorAll("main li a")].map((a) => a.innerText.replace(/\s+/g, " ")));
+const marcadores = (p) => p.evaluar(() => [...document.querySelectorAll(".maplibregl-marker")].map((m) => `${m.getAttribute("aria-label")}${m.getAttribute("aria-pressed") === "true" ? "*" : ""}`));
+/** Sustituye el GPS y cuenta las veces que se pide. */
+const simularGps = (p, resultado) =>
+  p.evaluar((r) => {
+    window.__gps = 0;
+    navigator.geolocation.getCurrentPosition = (bien, mal) => {
+      window.__gps++;
+      setTimeout(() => (r.code ? mal({ code: r.code, PERMISSION_DENIED: 1 }) : bien({ coords: r })), 300);
+    };
+  }, resultado);
 const ultimoLibre = (p) =>
   p.evaluar(() => {
     const filas = [...document.querySelectorAll("main li a, main article p")];
@@ -91,9 +102,123 @@ export default {
         p.comprobar(main.includes("10:00 a. m. · Apizaco"), "la hora no es la de Tlaxcala");
         p.comprobar(main.includes("34 personas van a ir") && main.split("personas").length === 2, "muestra un conteo que no debe");
         p.comprobar(!main.includes("Movimiento"), "muestra el selector de capas");
+        // Aquí el servidor del mapa está bloqueado: la lista sigue completa
+        p.comprobar(main.includes("El mapa no está disponible"), "no avisa que el mapa falló");
         await p.bajar();
         p.comprobar(await ultimoLibre(p), "el menú tapa la última fila");
         await p.revisar("final");
+      },
+    },
+    // Con el mapa real de OpenFreeMap: necesita internet
+    mapa: {
+      red: ["https://tiles.openfreemap.org"],
+      async pasos(p) {
+        await p.espera(1500);
+        await p.reposo();
+        const m = await marcadores(p);
+        p.comprobar(m.join() === "Tlaxcala, 1 evento,Apizaco, 1 evento,Huamantla, 1 evento", `marcadores ${m}`);
+        const mapa = await p.evaluar(() => {
+          const c = document.querySelector(".maplibregl-map");
+          const r = c.querySelector(".maplibregl-ctrl-attrib").getBoundingClientRect();
+          const menu = document.querySelector(".contenedor_menu_lateral_inferior").getBoundingClientRect();
+          return { atribucion: c.querySelector(".maplibregl-ctrl-attrib").innerText, visible: innerWidth >= 768 || r.bottom <= menu.top, lienzo: Boolean(c.querySelector("canvas")) };
+        });
+        p.comprobar(mapa.lienzo && mapa.atribucion.includes("OpenStreetMap") && mapa.visible, `atribución ${JSON.stringify(mapa)}`);
+        await p.revisar("cargado");
+        const lugar = () => p.evaluar(() => document.querySelector('[aria-label^="Huamantla"]').style.transform);
+        const antes = await lugar();
+        await p.evaluar(() => { const b = document.querySelector('[aria-label^="Apizaco"]'); b.focus(); b.querySelector("span").click(); });
+        await p.espera(300);
+        p.comprobar((await filas(p)).length === 2 && (await marcadores(p)).includes("Apizaco, 1 evento*"), "elegir un lugar no filtra la lista");
+        p.comprobar(await p.evaluar(() => document.activeElement.getAttribute("aria-label").startsWith("Apizaco")), "elegir un lugar pierde el foco");
+        await p.revisar("elegido");
+        await p.clic("Ver todos los lugares");
+        p.comprobar((await filas(p)).length === 6, "no se quita la selección");
+        await p.clic("Acercar");
+        await p.espera(600);
+        const cerca = await lugar();
+        p.comprobar(cerca !== antes, "no se acerca");
+        await p.clic("30 días");
+        await p.espera(300);
+        p.comprobar((await lugar()) === cerca, "cambiar de fechas mueve el mapa");
+        await p.clic("Hoy");
+        p.comprobar((await marcadores(p)).length === 0 && (await p.evaluar(() => Boolean(document.querySelector(".maplibregl-map canvas")))), "sin eventos, el mapa no queda vacío");
+      },
+    },
+    "sin-webgl": {
+      anchos: [360],
+      red: ["https://tiles.openfreemap.org"],
+      ruta: "/inicio",
+      async pasos(p) {
+        const cargados = () => p.evaluar(() => performance.getEntriesByType("resource").some((r) => /maplibre|openfreemap/.test(r.name) || (/\.js$/.test(r.name) && r.decodedBodySize > 800_000)));
+        await p.espera(1500); // también lo que se precarga por estar «Explorar» en el menú
+        p.comprobar(!(await cargados()), "/inicio descarga el mapa");
+        await p.evaluar(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+        await p.clic("Explorar");
+        await p.espera(1000);
+        p.comprobar((await p.hayTexto("El mapa no está disponible")) && (await filas(p)).length === 6, "sin WebGL no queda la lista");
+        p.comprobar(await cargados(), "la comprobación de /inicio ya no reconoce el mapa");
+      },
+    },
+    cerca: {
+      anchos: [360, 1280],
+      async pasos(p) {
+        await simularGps(p, { longitude: -98.14, latitude: 19.41 });
+        p.comprobar((await p.evaluar(() => window.__gps)) === 0, "pide la ubicación sin tocar el botón");
+        const antes = pedidas.length;
+        await p.clic("Cerca de mí");
+        const f = await filas(p);
+        p.comprobar(f[0].startsWith("Feria del pan") && f[0].includes("Está a menos de 1 km") && f.at(-1).includes("Sin ubicación en el mapa"), `orden ${JSON.stringify(f)}`);
+        p.comprobar(await p.hayTexto("Más cerca de ti"), "no cambia el título");
+        await p.revisar("ordenada");
+        const guardado = await p.evaluar(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, location.href, document.cookie]));
+        p.comprobar(!/19\.41|98\.14/.test(guardado) && pedidas.length === antes, "guarda o envía la ubicación");
+        await p.clic("Cerca de mí");
+        p.comprobar((await filas(p))[0].startsWith("Noche de música"), "no vuelve al orden por fecha");
+        // Tocar otra vez mientras busca lo cancela
+        await p.evaluar(() => { const b = [...document.querySelectorAll("main button")].find((x) => x.innerText.includes("Cerca de mí")); b.click(); });
+        await p.espera(100);
+        await p.evaluar(() => [...document.querySelectorAll("main button")].find((x) => x.innerText.includes("Buscando")).click());
+        await p.espera(500);
+        p.comprobar(await p.hayTexto("Próximos eventos"), "no se puede cancelar la búsqueda");
+      },
+    },
+    "cerca-negada": {
+      anchos: [360],
+      async pasos(p) {
+        await simularGps(p, { code: 1 });
+        await p.clic("Cerca de mí");
+        await p.espera(300);
+        p.comprobar((await p.hayTexto("No tenemos permiso para ver tu ubicación")) && (await filas(p)).length === 6, "no explica el permiso");
+        await p.revisar("aviso");
+        await simularGps(p, { code: 3 });
+        await p.clic("Cerca de mí");
+        await p.espera(300);
+        p.comprobar(await p.hayTexto("No pudimos obtener tu ubicación"), "no explica el fallo");
+      },
+    },
+    // «Explorar» en lugar de «Configuraciones», que pasa a «Cuenta»
+    menu: {
+      ruta: "/inicio",
+      async pasos(p) {
+        const enlaces = () => p.evaluar(() => [...document.querySelectorAll(".menu_inferior_lateral a")].map((a) => a.getAttribute("href")).join());
+        p.comprobar((await enlaces()) === "/inicio,/notificaciones,/explorar,/ana-lopez", `menú ${await enlaces()}`);
+        await p.clic("Más opciones");
+        p.comprobar((await enlaces()).endsWith("/favoritos,/configuracion"), `cuenta ${await enlaces()}`);
+        await p.revisar("cuenta");
+        await p.clic("Explorar");
+        p.comprobar((await ruta(p)) === "/explorar", "no abre Explorar");
+        p.comprobar(await p.evaluar(() => document.querySelector('.menu_inferior_lateral a[href="/explorar"]').className.includes("link-activo")), "no marca Explorar");
+      },
+    },
+    "menu-sin-insignia": {
+      anchos: [360],
+      ruta: "/inicio",
+      sesion: usuario(0, { url: "ana-lopez" }),
+      async pasos(p) {
+        await p.clic("Más opciones");
+        const enlaces = await p.evaluar(() => [...document.querySelectorAll(".menu_inferior_lateral a")].map((a) => a.getAttribute("href")).join());
+        p.comprobar(enlaces === "/inicio,/notificaciones,/configuracion,/ana-lopez,/favoritos", `el menú cambió: ${enlaces}`);
       },
     },
     fechas: {
@@ -135,6 +260,21 @@ export default {
         await p.espera(500);
         p.comprobar(Math.abs((await p.evaluar(() => scrollY)) - y) <= 2, "la flecha no vuelve al mismo punto");
         p.comprobar(pedidas.length === antes, "volvió a pedir la lista");
+      },
+    },
+    // Volver antes de que responda «Voy a ir»
+    "volver-antes": {
+      anchos: [360],
+      api: { "PUT /api/eventos/:id/asistencia": ({ params }) => ({ datos: { id: params.id, voyAIr: true, recordatorioAt: null, asistentes: 7 }, retraso: 1500 }) },
+      async pasos(p) {
+        await p.clic("Carrera sin lugar");
+        await pulsar(p, "Voy a ir");
+        await p.espera(100);
+        await p.evaluar(() => history.back());
+        await p.espera(500);
+        p.comprobar(!(await p.hayTexto("7 personas")), "la prueba no llegó antes de la respuesta");
+        await p.reposo();
+        p.comprobar((await filas(p)).some((f) => f.startsWith("Carrera") && f.includes("7 personas") && f.includes("Vas a ir")), "la lista no refleja la respuesta");
       },
     },
     errores: {

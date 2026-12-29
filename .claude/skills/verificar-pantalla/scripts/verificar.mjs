@@ -179,7 +179,7 @@ try {
   const origen = `http://localhost:${puerto}`;
   procesos.push(spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(puerto)], { cwd: raiz, stdio: "ignore" }));
   procesos.push(
-    spawn(buscarNavegador(), ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${perfilChrome}`, "--no-first-run", "about:blank"], { stdio: "ignore" })
+    spawn(buscarNavegador(), ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${perfilChrome}`, "--no-first-run", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" })
   );
 
   let destino;
@@ -206,6 +206,7 @@ try {
     });
 
   let api = {};
+  let red = []; // orígenes externos que el caso sí puede consultar
   let enVuelo = 0;
   let ultimaActividad = 0;
   let registro = { errores: new Set(), sinSimular: new Set(), bloqueadas: new Set() };
@@ -228,6 +229,7 @@ try {
     const url = new URL(q.request.url);
     if (url.origin === origen || /^(data|blob):$/.test(url.protocol)) return enviar("Fetch.continueRequest", { requestId: q.requestId });
     if (url.hostname.endsWith("cloudinary.com")) return responder(q, 200, FOTO, "image/svg+xml");
+    if (red.includes(url.origin)) return enviar("Fetch.continueRequest", { requestId: q.requestId });
     if (!url.pathname.startsWith("/api/")) {
       registro.bloqueadas.add(url.origin);
       return enviar("Fetch.failRequest", { requestId: q.requestId, errorReason: "BlockedByClient" });
@@ -306,6 +308,7 @@ try {
       const sesion = caso.sesion === undefined ? escenario.sesion : caso.sesion;
       const apiSesion = sesion ? { datos: { usuario: sesion } } : { estado: 401, error: { code: "UNAUTHORIZED", status: 401 } };
       api = { ...API_COMUN, "GET /api/auth/me": apiSesion, ...escenario.api, ...caso.api };
+      red = caso.red ?? escenario.red ?? [];
       const movil = ancho < 768;
       await enviar("Emulation.setDeviceMetricsOverride", { width: ancho, height: ALTOS[ancho] ?? 800, deviceScaleFactor: movil ? 2 : 1, mobile: movil });
       await enviar("Emulation.setTouchEmulationEnabled", { enabled: movil });

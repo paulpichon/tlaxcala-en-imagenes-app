@@ -75,6 +75,104 @@
   color: var(--tlx-aviso-texto);
 }
 
+/* Mapa */
+.mapa {
+  position: relative;
+  z-index: 0; /* los marcadores no tapan los encabezados fijos */
+  height: 44vh;
+  height: 44dvh;
+  min-height: 280px;
+  max-height: 420px;
+  border-bottom: 1px solid var(--tlx-borde);
+  background-color: var(--tlx-fondo-gris);
+}
+.lienzo {
+  width: 100%;
+  height: 100%;
+}
+.marcador {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  pointer-events: none; /* solo responde el cuadro: los 44px taparían a los vecinos */
+}
+.punto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--tlx-cafe);
+  border-radius: var(--tlx-radio);
+  background-color: var(--tlx-beige);
+  color: var(--tlx-cafe);
+  cursor: pointer;
+  font-size: var(--tlx-letra-sm);
+  font-weight: 700;
+  pointer-events: auto;
+}
+.marcador[aria-pressed="true"] {
+  z-index: 20 !important; /* sobre el orden que trae en línea */
+}
+.marcador[aria-pressed="true"] .punto {
+  background-color: var(--tlx-cafe);
+  color: var(--tlx-fondo);
+}
+.marcador:focus-visible {
+  outline: 0;
+}
+.marcador:focus-visible .punto {
+  box-shadow: 0 0 0 0.25rem var(--tlx-cafe-enlace);
+}
+.aviso_mapa {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--tlx-fondo-gris);
+  color: var(--tlx-texto-secundario);
+  font-size: var(--tlx-letra-sm);
+}
+.cerrar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+}
+.cerca {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--tlx-borde);
+  border-radius: var(--tlx-radio-pildora);
+  background-color: var(--tlx-fondo);
+  font-size: var(--tlx-letra-sm);
+  font-weight: 600;
+}
+.cerca::after {
+  position: absolute;
+  inset: -6px 0;
+  content: "";
+}
+.cerca_activa {
+  border-color: var(--tlx-beige);
+  background-color: var(--tlx-beige);
+  color: var(--tlx-cafe);
+}
+
 /* Ficha */
 .cartel {
   display: block;

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { conConteosRecientes, guardarLista, leerLista } from "@/lib/cacheExplorar";
+import { aplicarCambios, conConteosRecientes, escucharCambios, guardarLista, leerLista } from "@/lib/cacheExplorar";
 import { obtenerEventos } from "@/lib/explorarApi";
 import type { CuandoEventos, Evento, OrigenExplorar } from "@/types/types";
 
@@ -46,6 +46,16 @@ export function useEventos(cuando: CuandoEventos, origen: OrigenExplorar) {
     };
   }, [clave, cuando, origen, fetchWithAuth]);
 
+  useEffect(
+    () =>
+      escucharCambios((cambios) => {
+        if (!actual.current) return;
+        actual.current = { ...actual.current, eventos: aplicarCambios(actual.current.eventos, cambios) };
+        setResultado(actual.current);
+      }),
+    []
+  );
+
   // Para guardar la lista al salir
   const vista = useRef({ uid, cuando, clave });
   useEffect(() => {
@@ -79,5 +89,7 @@ export function useEventos(cuando: CuandoEventos, origen: OrigenExplorar) {
     cargando: !vigente,
     error: vigente?.error,
     reintentar,
+    /** `true` si esta visita vuelve a la lista de antes. */
+    restaurada: restaurada !== null,
   };
 }
