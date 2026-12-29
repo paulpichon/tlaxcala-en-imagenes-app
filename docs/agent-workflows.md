@@ -11,7 +11,8 @@ Qué agente de `.opencode/agents/` conviene correr según lo que acabas de hacer
 | Actualizar `docs/api/` en el backend | `espejo-api` → commit → `contrato-api` | Ver [El backend cambió el contrato](#el-backend-cambió-el-contrato) |
 | Agregar o cambiar llamadas a la API en esta app | `contrato-api` | Aunque el backend no haya cambiado |
 | Crear o cambiar una pantalla, modal o estilo | Skill `verificar-pantalla` | Obligatoria antes del commit. No es un agente |
-| Terminar una función completa | `contrato-api` si usa la API, y `changelog-writer` después del commit | Ver [Terminaste una implementación](#terminaste-una-implementación) |
+| Terminar una función o un arreglo importante | `contrato-api` si usa la API; después del commit, `code-reviewer` y `changelog-writer` | Ver [Terminaste una implementación](#terminaste-una-implementación) |
+| Tocar la sesión, las notificaciones push o la publicación | `code-reviewer` y también `/code-review` | Son las zonas más delicadas: conviene una segunda revisión |
 | Cambiar la arquitectura (contexts, sesión, rutas, `apiClient`) | `documentador` → `technical-analysis` | En ese orden: el segundo usa el informe del primero |
 | Actualizar dependencias | `dependency-auditor` → `pnpm build` | El agente solo reporta |
 | Preparar un cambio grande o riesgoso | `technical-analysis` | Pídele el análisis de impacto antes de programar |
@@ -26,6 +27,7 @@ Ninguno modifica el código de la app ni hace commit.
 |---|---|---|---|
 | `espejo-api` | Copia `docs/api/` del backend a este repo y resume qué endpoints cambian | `docs/api/` | `@espejo-api sincroniza docs/api` |
 | `contrato-api` | Compara cada llamada de la app con el contrato del backend | `reports/api-contract/` | `@contrato-api revisa el contrato completo` |
+| `code-reviewer` | Revisa una implementación contra las reglas de `AGENTS.md` y busca errores | `reports/code-reviews/` | `@code-reviewer revisa HEAD` |
 | `documentador` | Genera un informe completo de cómo está construida la app | `reports/documentador/` | `@documentador genera el informe` |
 | `technical-analysis` | Audita la arquitectura, la seguridad y el rendimiento, o el impacto de un cambio | `reports/technical-analysis/` | `@technical-analysis analiza el impacto de <cambio>` |
 | `dependency-auditor` | Busca paquetes desactualizados, vulnerables u obsoletos | `reports/dependency-auditor/` | `@dependency-auditor audita las dependencias` |
@@ -46,12 +48,15 @@ pnpm build
         ↓
 commit en desarrollo         ← código y reporte
         ↓
-revisión de código           ← ver la nota
+code-reviewer                ← revisa el commit
+        ↓
+corregir 🔴 y 🟠, y commit    ← correcciones e informe
         ↓
 changelog-writer             ← al cerrar la función, no en cada commit
 ```
 
-- **Revisión de código:** este repo no tiene un agente `code-reviewer` como el del backend. Se hace con `/code-review` en Claude Code.
+- **Qué revisa `code-reviewer`:** por defecto, el último commit. Si la función tiene varios, pásale el rango: `@code-reviewer revisa <hash inicial>..HEAD`. El hash inicial no se incluye. También acepta «los cambios sin commit».
+- **`/code-review` de Claude Code** no lo sustituye: es una segunda opinión para las zonas delicadas.
 - **`changelog-writer` va después del commit** porque trabaja con el historial de git: lo que no tiene commit puede quedar fuera. Revisa que la entrada siga el formato por fechas que ya usa `CHANGELOG.md`.
 - **iPhone:** `verificar-pantalla` no sustituye la prueba en un iPhone real.
 
@@ -98,9 +103,8 @@ Los plazos son una sugerencia; lo importante es correrlos también cuando ocurre
 - **Correr un agente a mitad de una implementación:** el código todavía va a cambiar y habrá que repetirlo.
 - **Aplicar un hallazgo sin comprobarlo:** los reportes pueden equivocarse, sobre todo en la solución que proponen. Confirma en el código antes de corregir.
 
-## `contrato-api` o `technical-analysis`
+## Cuál elegir si dudas
 
+- **`code-reviewer`:** ¿lo que acabo de hacer está bien?
 - **`contrato-api`:** ¿las llamadas de la app coinciden con lo que el backend acepta y responde?
-- **`technical-analysis`:** ¿la app está bien construida?
-
-Para dudas sobre un endpoint, usa el primero. Para todo lo demás, el segundo.
+- **`technical-analysis`:** ¿la app completa está bien construida?
