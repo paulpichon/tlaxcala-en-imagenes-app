@@ -213,6 +213,7 @@ export interface DispositivoPush {
 // Solo afectan al push y al correo; `/notificaciones` siempre muestra todo.
 // No existen `correo.like` ni `correo.nueva_publicacion` (esos tipos nunca
 // envían correo) y la moderación no tiene clave: no se puede silenciar.
+// Tampoco `evento_cambio` (enviarla da `400`).
 export interface PreferenciasNotificaciones {
   push: {
     follow: boolean;
@@ -220,6 +221,8 @@ export interface PreferenciasNotificaciones {
     like: boolean;
     nueva_publicacion: boolean;
     sistema: boolean;
+    /** Desde V4 de Explorar. Un backend anterior no la manda: no mostrar su interruptor. */
+    evento_recordatorio?: boolean;
   };
   correo: {
     follow: boolean;

@@ -19,11 +19,13 @@ import notificacionesdStyles from "@/app/ui/configuracion/notificaciones/Notific
 type ToastState = { message: string; type?: "success" | "danger" | "warning" };
 
 /**
- * Tipos con interruptor. Moderación, seguridad y el resultado de los reportes no
- * se listan: no tienen clave y no se pueden silenciar. `like` y
+ * Tipos con interruptor. Moderación, seguridad, el resultado de los reportes y los
+ * cambios de un evento (`evento_cambio`) no se listan: no tienen clave y no se pueden silenciar. `like` y
  * `nueva_publicacion` solo tienen push (no existen `correo.like` ni
  * `correo.nueva_publicacion`): su celda de correo queda vacía.
  * `nueva_publicacion` llega desactivada por defecto (Fase 6).
+ * Solo se muestra el tipo cuya clave venga en `preferencias.push`: un backend
+ * anterior a V4 de Explorar no manda `evento_recordatorio`.
  */
 const TIPOS_PREFERENCIA: {
   tipo: keyof PreferenciasNotificaciones["push"];
@@ -38,6 +40,7 @@ const TIPOS_PREFERENCIA: {
     etiqueta: "Publicaciones de quienes sigues",
     soloPush: true,
   },
+  { tipo: "evento_recordatorio", etiqueta: "Recordatorio de eventos a los que vas", soloPush: true },
   { tipo: "sistema", etiqueta: "Avisos de TlaxApp" },
 ];
 
@@ -260,7 +263,7 @@ export default function ConfiguracionNotificaciones() {
               </div>
 
               <ul className="list-unstyled mb-0">
-                {TIPOS_PREFERENCIA.map(({ tipo, etiqueta, soloPush }) => (
+                {TIPOS_PREFERENCIA.filter(({ tipo }) => typeof preferencias.push[tipo] === "boolean").map(({ tipo, etiqueta, soloPush }) => (
                   <li key={tipo} className="d-flex align-items-center py-3 border-bottom">
                     <span className="flex-grow-1 pe-2">{etiqueta}</span>
                     {CANALES.map(({ canal, etiqueta: etiquetaCanal }) =>
@@ -305,8 +308,9 @@ export default function ConfiguracionNotificaciones() {
               <p className="text-secondary small mt-3 mb-0">
                 Los avisos push solo llegan a los dispositivos donde activaste las
                 notificaciones. Los avisos de seguridad de tu cuenta, los de la
-                moderación de tus publicaciones y el resultado de tus reportes
-                siempre se envían.
+                moderación de tus publicaciones, el resultado de tus reportes y
+                los cambios o cancelaciones de los eventos a los que vas siempre
+                se envían.
               </p>
             </>
           )}

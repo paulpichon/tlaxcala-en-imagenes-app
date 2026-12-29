@@ -129,7 +129,7 @@ export default {
     "GET /api/notificaciones/preferencias": {
       datos: {
         preferencias: {
-          push: { follow: true, comentario: true, like: true, nueva_publicacion: false, sistema: true },
+          push: { follow: true, comentario: true, like: true, nueva_publicacion: false, sistema: true, evento_recordatorio: true },
           correo: { follow: true, comentario: false, sistema: true },
         },
       },
