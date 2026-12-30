@@ -33,6 +33,8 @@ const abrirMenu = async (p, n) => {
 };
 
 let intentos = 0;
+let eventosPedidos = [];
+const RESUMEN = "Este fin en Tlaxcala: 8 eventos\n• Feria del pan, en Apizaco: viernes 7:00 p. m. y otro día\n• Recorrido nocturno por las haciendas pulqueras, en Huamantla: sábado 8:30 p. m.\nY 6 más";
 
 export default {
   ruta: "/notificaciones",
@@ -149,13 +151,35 @@ export default {
         p.comprobar((await tarjetas(p)) === 7, "«Reintentar» no cargó la lista");
       },
     },
+    // El resumen trae un renglón por evento, y al abrirlo la lista sabe de dónde viene
+    resumen: {
+      sesion: { ...usuario(0), insignias: [{ tipo: "fundador", otorgadaAt: "2026-12-14T18:00:00Z" }] },
+      api: {
+        "GET /api/notificaciones": pagina([
+          notificacion(0, { ...sistema("resumen_semanal", RESUMEN), referencia: undefined, enlace: "/explorar?cuando=fin&origen=resumen" }),
+        ]),
+        "PATCH /api/notificaciones/marcar-notificacion-leida/:id": { datos: {} },
+        "GET /api/eventos": ({ query }) => {
+          eventosPedidos.push(`${query.get("cuando")}/${query.get("origen")}`);
+          return { datos: [] };
+        },
+      },
+      async pasos(p) {
+        eventosPedidos = [];
+        const visible = await p.evaluar(() => document.querySelector(".list-group-item > button").innerText);
+        p.comprobar(visible.includes(RESUMEN), `el resumen perdió sus renglones: ${JSON.stringify(visible)}`);
+        await p.evaluar(() => document.querySelector(".list-group-item > button").click());
+        await p.espera(900);
+        p.comprobar(eventosPedidos.join() === "fin/resumen", `no manda el origen: ${eventosPedidos}`);
+      },
+    },
     // Avisos de Explorar: de sistema, sin emisor ni referencia, y se abren con `enlace`
     explorar: {
       api: {
         "GET /api/notificaciones": pagina([
           notificacion(0, { ...sistema("evento_recordatorio", "Mañana a las 11:00 a. m.: «Feria del pan», en Explanada."), referencia: undefined, enlace: "/explorar/evento/66a1f0c2b3d4e5f601234567" }),
           notificacion(1, { ...sistema("evento_cambio", "Se canceló «Feria del pan»: Por lluvia"), referencia: undefined, enlace: "https://evil.example/explorar" }),
-          notificacion(2, { ...sistema("resumen_semanal", "Este fin en Tlaxcala: 6 eventos"), referencia: undefined, enlace: "/explorar" }),
+          notificacion(2, { ...sistema("resumen_semanal", RESUMEN), referencia: undefined, enlace: "/explorar?cuando=fin&origen=resumen" }),
         ]),
         "PATCH /api/notificaciones/marcar-notificacion-leida/:id": { datos: {} },
       },

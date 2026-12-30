@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { leerRegreso } from '@/lib/rutas';
 
 export default function AlreadyAuthRedirect({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -11,7 +12,7 @@ export default function AlreadyAuthRedirect({ children }: { children: React.Reac
   useEffect(() => {
     if (!loading && user) {
       // Redirige si ya hay sesión activa
-      router.replace('/inicio'); // o la ruta principal de tu app
+      router.replace(leerRegreso() ?? '/inicio'); // o la ruta principal de tu app
     }
   }, [user, loading, router]);
 

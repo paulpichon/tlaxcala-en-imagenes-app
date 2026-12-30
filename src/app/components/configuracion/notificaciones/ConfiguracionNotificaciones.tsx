@@ -25,7 +25,7 @@ type ToastState = { message: string; type?: "success" | "danger" | "warning" };
  * `correo.nueva_publicacion`): su celda de correo queda vacía.
  * `nueva_publicacion` llega desactivada por defecto (Fase 6).
  * Solo se muestra el tipo cuya clave venga en `preferencias.push`: un backend
- * anterior a V4 de Explorar no manda `evento_recordatorio`.
+ * anterior a V4 y V4c de Explorar no manda `evento_recordatorio` ni `resumen_semanal`.
  */
 const TIPOS_PREFERENCIA: {
   tipo: keyof PreferenciasNotificaciones["push"];
@@ -41,6 +41,7 @@ const TIPOS_PREFERENCIA: {
     soloPush: true,
   },
   { tipo: "evento_recordatorio", etiqueta: "Recordatorio de eventos a los que vas", soloPush: true },
+  { tipo: "resumen_semanal", etiqueta: "Resumen semanal de eventos", soloPush: true },
   { tipo: "sistema", etiqueta: "Avisos de TlaxApp" },
 ];
 

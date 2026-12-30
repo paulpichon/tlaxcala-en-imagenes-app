@@ -16,8 +16,9 @@ type RespuestaPreferencias = ApiResponse<{ preferencias: PreferenciasNotificacio
  *
  * - `disponible` es `false` si el backend aún no tiene la Fase 4 (`404`): la
  *   pantalla oculta la sección en lugar de mostrar un error.
- * - `push.evento_recordatorio` es opcional: un backend anterior a V4 no la manda
- *   y la rechaza con `400`. La pantalla solo muestra las claves que llegaron.
+ * - `push.evento_recordatorio` y `push.resumen_semanal` son opcionales: un backend
+ *   anterior a V4 y V4c de Explorar no las manda y las rechaza con `400`. La pantalla
+ *   solo muestra las claves que llegaron.
  * - El cambio es optimista; si el `PUT` falla se revierte esa clave.
  * - Solo hay un `PUT` en curso a la vez (`guardando`): cada respuesta trae las
  *   preferencias completas, y dos en paralelo podrían llegar desordenadas y

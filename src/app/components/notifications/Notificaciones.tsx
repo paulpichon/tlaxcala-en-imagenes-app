@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { isToday, isThisWeek, isThisMonth } from "date-fns";
 import { Notificacion } from "@/types/types";
 import { useNotifications, FiltroNotificaciones } from "@/app/hooks/useNotifications";
+import { enlaceInternoSeguro } from "@/lib/rutas";
 import { useNotificaciones } from "@/context/NotificacionesContext";
 import { FiBell, FiTrash2 } from "react-icons/fi";
 import estilos from "@/app/ui/notificaciones/Notificaciones.module.css";
@@ -21,19 +22,6 @@ const FILTROS: { valor: FiltroNotificaciones; etiqueta: string }[] = [
   { valor: "like", etiqueta: "Me gusta" },
   { valor: "posteo_eliminado_moderacion", etiqueta: "Moderación" },
 ];
-
-/**
- * Ruta interna relativa del mismo formato que valida el backend
- * (`Notificacion.enlace`): empieza con una sola `/`, sin `//host`, `\`,
- * esquema ni espacios.
- */
-const RUTA_INTERNA = /^\/(?!\/)[A-Za-z0-9\-._~/?=&%]*$/;
-
-/** Devuelve `enlace` si es una ruta interna segura; si no, `null` (se ignora). */
-function enlaceInternoSeguro(enlace: unknown): string | null {
-  if (typeof enlace !== "string" || enlace.length > 200) return null;
-  return RUTA_INTERNA.test(enlace) ? enlace : null;
-}
 
 export default function ListaNotificaciones() {
   const router = useRouter();

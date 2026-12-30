@@ -21,7 +21,7 @@ export const metadata: Metadata = {
  */
 export default function LayoutExplorar({ children }: { children: ReactNode }) {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute regresar>
       <div className="contenedor_principal">
         <div className="row g-0">
           <div className="col-md-2">

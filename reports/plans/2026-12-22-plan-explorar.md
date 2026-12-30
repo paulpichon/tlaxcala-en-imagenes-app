@@ -10,12 +10,12 @@ related: "login-autenticacion/engineering/working/implementation-plans/2026-12-2
 
 > **EN CURSO.** Paúl dio la señal de inicio el 2026-12-24. Empieza el backend; la app sigue cuando exista el contrato de Eventos en `docs/specs/`.
 
-**Estado del backend (2026-12-29):** listos los modelos (V1), los endpoints del panel (V2), los de la app (V3) y los avisos (V4), sin desplegar. Contrato: `login-autenticacion/docs/specs/SPECS-FRONTEND-APP-EVENTOS.md`. Las sugerencias esperan a V8b y la ficha pública, a V7c.
+**Estado del backend (2026-12-29):** listos los modelos (V1), los endpoints del panel (V2), los de la app (V3), los avisos (V4 y V4b), el resumen semanal (V4c) y la medición (V4d), sin desplegar. Contrato: `login-autenticacion/docs/specs/SPECS-FRONTEND-APP-EVENTOS.md`. Las sugerencias esperan a V8b y la ficha pública, a V7c.
 
-**Estado de la app (2026-12-29):** la capa Eventos está construida en `desarrollo`, sin desplegar: A1 a A6, A9, B y C. Se probó con la API simulada, no con el backend real ni en un iPhone. **No publicar antes que el backend V4.**
+**Estado de la app (2026-12-29):** la capa Eventos está construida en `desarrollo`, sin desplegar: A1 a A6, A9, B y C. Se probó con la API simulada, no con el backend real ni en un iPhone. **No publicar antes que el backend V4.** El backend no debe desplegarse un jueves entre las 10:00 y las 20:55 si la app aún no tiene `/explorar`: el resumen saldría con un enlace que no abre.
 
 - Informes: `reports/code-reviews/2026-12-29-code-review-explorar-eventos.md`, `reports/api-contract/2026-12-29_18-00-00_contrato-api.md` y `reports/dependency-auditor/2026-12-29-frontend.md`.
-- Falta: `resumen_semanal` en A1b, la variable del mapa en local y en Vercel (B3), aprobar el borrador de privacidad (C3) y las pruebas de D sin marcar.
+- Falta: copiar `docs/api/` cuando el backend haga commit de sus cambios y repetir `contrato-api`, la variable del mapa en local y en Vercel (B3), aprobar el borrador de privacidad (C3) y las pruebas de D sin marcar.
 
 **Decisiones del 2026-12-28:**
 
@@ -50,7 +50,7 @@ Al implementarse el backend, mandan los contratos de `docs/specs/`.
 ## A. Eventos: lista y ficha (V6 y V7), sin mapa
 
 - [x] **A1a.** `evento_recordatorio`, `evento_cambio` y `resumen_semanal` en `types.ts`, `NotificacionItem` y `Notificaciones`. Se puede adelantar.
-- [ ] **A1b.** En la configuración, las preferencias de push de `evento_recordatorio` (hecha) y `resumen_semanal` (espera al backend, que hoy rechaza esa clave). `evento_cambio` no se silencia. La del correo del resumen se agrega cuando exista.
+- [x] **A1b.** En la configuración, las preferencias de push de `evento_recordatorio` (hecha) y `resumen_semanal` (hecha, V4c). `evento_cambio` no se silencia. La del correo del resumen se agrega cuando exista.
 - [x] **A2.** Tipos de la respuesta y `src/lib/explorarApi.ts`.
 - [x] **A3.** `/explorar` con «Hoy», «Este fin» (inicial) y «30 días», agrupada por día. Manda `origen`. Pide los datos al abrir, sin refresco automático. Sin selector de capas mientras solo exista Eventos.
 - [x] **A4.** `/explorar/evento/[id]`: «Voy a ir», recordatorio prometido solo si `recordatorioAt` existe, «Cómo llegar» y «Otros días» de la serie.
@@ -93,7 +93,8 @@ Al implementarse el backend, mandan los contratos de `docs/specs/`.
 - [ ] Quitar `SoloFundadores` y su etiqueta; aplicar el menú nuevo a todos.
 - [ ] Ficha de evento sin cuenta, generada en el servidor, con vista previa (Open Graph) y datos `Event`. Revisar qué protege hoy las rutas y `robots.ts`. Las demás pantallas de Explorar siguen pidiendo sesión.
 - [ ] «Compartir», que no se muestra durante la prueba.
-- [ ] Tras crear cuenta o iniciar sesión, volver al evento. Solo aceptar rutas internas.
+- [x] Tras iniciar sesión, volver a Explorar (`?volver=`, solo rutas de `/explorar`). Se adelantó por el botón del correo de V4b. Está en `src/lib/rutas.ts`.
+- [ ] Tras crear cuenta o restablecer la contraseña, volver al evento.
 - [ ] Probar un enlace real en WhatsApp, en un teléfono sin sesión.
 - [ ] Publicar la política de privacidad.
 

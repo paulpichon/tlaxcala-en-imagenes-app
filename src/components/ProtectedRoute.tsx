@@ -5,17 +5,25 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 // Spinner de carga
 import Spinner from '@/app/components/spinner';
+import { loginConRegreso } from '@/lib/rutas';
 
-export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
+interface Props {
+  children: React.ReactNode;
+  /** Al iniciar sesión se regresa a esta pantalla. Solo Explorar: ver `leerRegreso`. */
+  regresar?: boolean;
+}
+
+export default function ProtectedRoute({ children, regresar = false }: Props) {
   const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     // Solo redirige si ya terminó de cargar y no hay usuario
     if (!loading && !user) {
-      router.push('/cuentas/login');
+      if (regresar) router.replace(loginConRegreso());
+      else router.push('/cuentas/login');
     }
-  }, [user, loading, router]);
+  }, [user, loading, router, regresar]);
 
   // Puedes mostrar una pantalla de carga mientras se verifica
   if (loading || !user) {

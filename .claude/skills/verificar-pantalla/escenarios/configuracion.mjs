@@ -129,7 +129,7 @@ export default {
     "GET /api/notificaciones/preferencias": {
       datos: {
         preferencias: {
-          push: { follow: true, comentario: true, like: true, nueva_publicacion: false, sistema: true, evento_recordatorio: true },
+          push: { follow: true, comentario: true, like: true, nueva_publicacion: false, sistema: true, evento_recordatorio: true, resumen_semanal: true },
           correo: { follow: true, comentario: false, sistema: true },
         },
       },
@@ -252,6 +252,53 @@ export default {
         await p.evaluar(() => document.getElementById("apellido").scrollIntoView({ block: "start" }));
         await p.evaluar(() => scrollBy(0, -160));
         await p.revisar("avisos");
+      },
+    },
+    // Avisos de Explorar: solo se ofrece la clave que el backend manda
+    "preferencias-eventos": {
+      ruta: "/configuracion/notificaciones",
+      api: {
+        "PUT /api/notificaciones/preferencias": ({ body }) => {
+          enviado = body;
+          return {
+            datos: {
+              preferencias: {
+                push: { follow: true, comentario: true, like: true, nueva_publicacion: false, sistema: true, evento_recordatorio: true, resumen_semanal: false },
+                correo: { follow: true, comentario: false, sistema: true },
+              },
+            },
+          };
+        },
+      },
+      async pasos(p) {
+        enviado = null;
+        const resumen = () => p.evaluar(() => document.querySelector("[aria-label='Push: Resumen semanal de eventos']")?.checked);
+        p.comprobar((await resumen()) === true, "falta el interruptor del resumen");
+        p.comprobar(!(await p.evaluar(() => Boolean(document.querySelector("[aria-label='Correo: Resumen semanal de eventos']")))), "ofrece el resumen por correo");
+        await p.evaluar(() => document.querySelector("[aria-label='Push: Resumen semanal de eventos']").scrollIntoView({ block: "center" }));
+        await p.evaluar(() => document.querySelector("[aria-label='Push: Resumen semanal de eventos']").click());
+        await p.espera(500);
+        p.comprobar(JSON.stringify(enviado) === '{"push":{"resumen_semanal":false}}', `envió ${JSON.stringify(enviado)}`);
+        p.comprobar((await resumen()) === false, "no quedó apagado");
+        await p.revisar("resumen");
+      },
+    },
+    "preferencias-backend-anterior": {
+      ruta: "/configuracion/notificaciones",
+      anchos: [360],
+      api: {
+        "GET /api/notificaciones/preferencias": {
+          datos: {
+            preferencias: {
+              push: { follow: true, comentario: true, like: true, nueva_publicacion: false, sistema: true },
+              correo: { follow: true, comentario: false, sistema: true },
+            },
+          },
+        },
+      },
+      async pasos(p) {
+        p.comprobar(await p.hayTexto("Avisos de TlaxApp"), "no cargó las preferencias");
+        p.comprobar(!(await p.hayTexto("Resumen semanal de eventos")), "ofrece una clave que el backend rechaza");
       },
     },
     "password-form": {

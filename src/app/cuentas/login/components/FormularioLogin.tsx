@@ -5,6 +5,7 @@ import loginEstilos from "../../../ui/cuentas/login/login.module.css";
 import { useState } from 'react';
 import { z } from 'zod';
 import { apiPost, isApiError, isRateLimit, ApiErrorCode, getUserMessage } from '@/lib/apiClient';
+import { leerRegreso } from '@/lib/rutas';
 import { UsuarioLogueado, ApiResponse, MotivoCierreSesion } from '@/types/types';
 
 const schema = z.object({
@@ -60,7 +61,9 @@ export default function FormularioLogin() {
         );
   
         login(data.data.usuario);
-        router.push('/inicio');
+        const regreso = leerRegreso();
+        if (regreso) router.replace(regreso);
+        else router.push('/inicio');
       } catch (error) {
         if (isApiError(error)) {
           const code = error.data?.code;

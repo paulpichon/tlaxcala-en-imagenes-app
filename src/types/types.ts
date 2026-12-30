@@ -231,6 +231,8 @@ export interface PreferenciasNotificaciones {
     sistema: boolean;
     /** Desde V4 de Explorar. Un backend anterior no la manda: no mostrar su interruptor. */
     evento_recordatorio?: boolean;
+    /** Desde V4c de Explorar. Igual que la anterior. */
+    resumen_semanal?: boolean;
   };
   correo: {
     follow: boolean;

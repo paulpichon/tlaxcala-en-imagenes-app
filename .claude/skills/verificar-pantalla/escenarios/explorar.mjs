@@ -66,6 +66,20 @@ const simularGps = (p, resultado) =>
       setTimeout(() => (r.code ? mal({ code: r.code, PERMISSION_DENIED: 1 }) : bien({ coords: r })), 300);
     };
   }, resultado);
+/** Llena y envía el formulario de inicio de sesión. */
+const entrar = async (p) => {
+  await p.evaluar(() => {
+    const poner = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+    for (const [id, valor] of [["correo", "ana@ejemplo.com"], ["password", "Clave123"]]) {
+      const campo = document.getElementById(id);
+      poner.call(campo, valor);
+      campo.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  });
+  await p.espera(100);
+  await p.evaluar(() => document.querySelector("form button[type=submit]").click());
+  await p.espera(1200);
+};
 const ultimoLibre = (p) =>
   p.evaluar(() => {
     const filas = [...document.querySelectorAll("main li a, main article p")];
@@ -341,24 +355,63 @@ export default {
           await p.evaluar(() => document.querySelector('a[href="/cuentas/login"]').click());
           await p.espera(900);
         }
-        await p.evaluar(() => {
-          const poner = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
-          for (const [id, valor] of [["correo", "ana@ejemplo.com"], ["password", "Clave123"]]) {
-            const campo = document.getElementById(id);
-            poner.call(campo, valor);
-            campo.dispatchEvent(new Event("input", { bubbles: true }));
-          }
-        });
-        await p.espera(100);
-        await p.evaluar(() => document.querySelector("form button[type=submit]").click());
-        await p.espera(1200);
-        p.comprobar((await ruta(p)) === "/inicio", `no entró: ${await ruta(p)}`);
+        await entrar(p);
+        p.comprobar((await ruta(p)) === "/explorar/evento/sindatos?cuando=30d", `no regresó al evento: ${await ruta(p)}`);
         const antes = pedidas.length;
         for (let i = 0; i < 4 && !(await ruta(p)).startsWith("/explorar?"); i++) {
           await p.evaluar(() => history.back());
           await p.espera(900);
         }
         p.comprobar((await ruta(p)) === "/explorar?cuando=30d" && pedidas.length === antes + 1, `${await ruta(p)}: reutilizó la lista de la sesión anterior`);
+      },
+    },
+    // El botón del correo, en un teléfono sin sesión
+    "correo-sin-sesion": {
+      ruta: "/explorar/evento/feria1",
+      sesion: null,
+      api: { "POST /api/auth/login": { datos: { usuario: fundador } } },
+      async pasos(p) {
+        await p.espera(600);
+        p.comprobar((await ruta(p)) === "/cuentas/login?volver=%2Fexplorar%2Fevento%2Fferia1", `no pide iniciar sesión: ${await ruta(p)}`);
+        await p.revisar("login");
+        await entrar(p);
+        p.comprobar((await ruta(p)) === "/explorar/evento/feria1", `no regresó al evento: ${await ruta(p)}`);
+        p.comprobar(await p.hayTexto("Feria del pan"), "no cargó la ficha");
+      },
+    },
+    // `volver` lo puede armar cualquiera: solo vale Explorar
+    ...Object.fromEntries(
+      [
+        ["externo", "https://evil.example/explorar"],
+        ["sin-esquema", "//evil.example/explorar"],
+        ["diagonal-invertida", "/\\evil.example"],
+        ["script", "javascript:alert(1)"],
+        ["puntos", "/explorar/../cuentas/login"],
+        ["puntos-codificados", "/explorar/%2e%2e/cuentas/login"],
+        ["parecido", "/explorarX"],
+        ["login", "/cuentas/login"],
+      ].map(([nombre, volver]) => [
+        `volver-malo-${nombre}`,
+        {
+          anchos: [360],
+          ruta: `/cuentas/login?volver=${encodeURIComponent(volver)}`,
+          sesion: null,
+          api: { "POST /api/auth/login": { datos: { usuario: fundador } } },
+          async pasos(p) {
+            await entrar(p);
+            const destino = await p.evaluar(() => location.href.replace(location.origin, ""));
+            p.comprobar(destino === "/inicio", `llevó a ${destino}`);
+          },
+        },
+      ])
+    ),
+    // Con la sesión ya abierta, el login lleva directo
+    "volver-con-sesion": {
+      anchos: [360],
+      ruta: "/cuentas/login?volver=%2Fexplorar%3Fcuando%3Dfin%26origen%3Dresumen",
+      async pasos(p) {
+        await p.espera(900);
+        p.comprobar((await ruta(p)) === "/explorar?cuando=fin&origen=resumen", `llevó a ${await ruta(p)}`);
       },
     },
     // Volver antes de que responda «Voy a ir»
