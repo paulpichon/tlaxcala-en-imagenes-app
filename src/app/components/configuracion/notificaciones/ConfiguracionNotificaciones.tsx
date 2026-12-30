@@ -12,6 +12,7 @@ import type {
   DispositivoPush,
   PreferenciasNotificaciones,
 } from "@/types/types";
+import { useEsFundador } from "../../fundadores/SoloFundadores";
 import ToastGlobal from "../../ToastGlobal";
 import PantallaConfiguracion from "../PantallaConfiguracion";
 import notificacionesdStyles from "@/app/ui/configuracion/notificaciones/Notificaciones.module.css"
@@ -26,11 +27,13 @@ type ToastState = { message: string; type?: "success" | "danger" | "warning" };
  * `nueva_publicacion` llega desactivada por defecto (Fase 6).
  * Solo se muestra el tipo cuya clave venga en `preferencias.push`: un backend
  * anterior a V4 y V4c de Explorar no manda `evento_recordatorio` ni `resumen_semanal`.
+ * `soloFundadores`: avisos de Explorar, en prueba. Quitarlo al abrirlo a todos.
  */
 const TIPOS_PREFERENCIA: {
   tipo: keyof PreferenciasNotificaciones["push"];
   etiqueta: string;
   soloPush?: boolean;
+  soloFundadores?: boolean;
 }[] = [
   { tipo: "follow", etiqueta: "Nuevos seguidores" },
   { tipo: "comentario", etiqueta: "Comentarios en tus publicaciones" },
@@ -40,8 +43,8 @@ const TIPOS_PREFERENCIA: {
     etiqueta: "Publicaciones de quienes sigues",
     soloPush: true,
   },
-  { tipo: "evento_recordatorio", etiqueta: "Recordatorio de eventos a los que vas", soloPush: true },
-  { tipo: "resumen_semanal", etiqueta: "Resumen semanal de eventos", soloPush: true },
+  { tipo: "evento_recordatorio", etiqueta: "Recordatorio de eventos a los que vas", soloPush: true, soloFundadores: true },
+  { tipo: "resumen_semanal", etiqueta: "Resumen semanal de eventos", soloPush: true, soloFundadores: true },
   { tipo: "sistema", etiqueta: "Avisos de TlaxApp" },
 ];
 
@@ -58,6 +61,7 @@ function ultimoUso(d: DispositivoPush): string {
 }
 
 export default function ConfiguracionNotificaciones() {
+  const esFundador = useEsFundador();
   const {
     estado,
     esIOS,
@@ -264,7 +268,10 @@ export default function ConfiguracionNotificaciones() {
               </div>
 
               <ul className="list-unstyled mb-0">
-                {TIPOS_PREFERENCIA.filter(({ tipo }) => typeof preferencias.push[tipo] === "boolean").map(({ tipo, etiqueta, soloPush }) => (
+                {TIPOS_PREFERENCIA.filter(
+                  ({ tipo, soloFundadores }) =>
+                    typeof preferencias.push[tipo] === "boolean" && (esFundador || !soloFundadores)
+                ).map(({ tipo, etiqueta, soloPush }) => (
                   <li key={tipo} className="d-flex align-items-center py-3 border-bottom">
                     <span className="flex-grow-1 pe-2">{etiqueta}</span>
                     {CANALES.map(({ canal, etiqueta: etiquetaCanal }) =>
@@ -309,9 +316,11 @@ export default function ConfiguracionNotificaciones() {
               <p className="text-secondary small mt-3 mb-0">
                 Los avisos push solo llegan a los dispositivos donde activaste las
                 notificaciones. Los avisos de seguridad de tu cuenta, los de la
-                moderación de tus publicaciones, el resultado de tus reportes y
-                los cambios o cancelaciones de los eventos a los que vas siempre
-                se envían.
+                moderación de tus publicaciones
+                {esFundador
+                  ? ", el resultado de tus reportes y los cambios o cancelaciones de los eventos a los que vas"
+                  : " y el resultado de tus reportes"}{" "}
+                siempre se envían.
               </p>
             </>
           )}

@@ -113,6 +113,8 @@ const hayModal = (p) => p.evaluar(() => Boolean(document.querySelector("[role=di
 
 let enviado = null; // último cuerpo de PUT /api/usuarios/update
 
+const fundador = { ...yo, insignias: [{ tipo: "fundador", otorgadaAt: "2026-12-14T18:00:00Z" }] };
+
 export default {
   ruta: "/configuracion",
   sesion: yo,
@@ -256,6 +258,7 @@ export default {
     },
     // Avisos de Explorar: solo se ofrece la clave que el backend manda
     "preferencias-eventos": {
+      sesion: fundador,
       ruta: "/configuracion/notificaciones",
       api: {
         "PUT /api/notificaciones/preferencias": ({ body }) => {
@@ -283,7 +286,18 @@ export default {
         await p.revisar("resumen");
       },
     },
+    // Explorar está en prueba: a los demás no se les menciona, aunque el backend mande las claves
+    "preferencias-no-fundador": {
+      ruta: "/configuracion/notificaciones",
+      async pasos(p) {
+        p.comprobar(await p.hayTexto("Avisos de TlaxApp"), "no cargó las preferencias");
+        p.comprobar(!(await p.evaluar(() => /evento/i.test(document.body.innerText))), "menciona los eventos");
+        await p.evaluar(() => document.querySelector("[aria-label='Push: Avisos de TlaxApp']").scrollIntoView({ block: "center" }));
+        await p.revisar("pie");
+      },
+    },
     "preferencias-backend-anterior": {
+      sesion: fundador,
       ruta: "/configuracion/notificaciones",
       anchos: [360],
       api: {

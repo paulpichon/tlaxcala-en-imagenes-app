@@ -90,7 +90,7 @@ Al implementarse el backend, mandan los contratos de `docs/specs/`.
 ## E. Apertura a todos (V7c y V9), con aprobación de Paúl
 
 - [ ] Backend ya desplegado sin `requiereInsignia`, salvo en sugerencias.
-- [ ] Quitar `SoloFundadores` y su etiqueta; aplicar el menú nuevo a todos.
+- [ ] Quitar `SoloFundadores` y su etiqueta, y `soloFundadores` en `ConfiguracionNotificaciones`; aplicar el menú nuevo a todos.
 - [ ] Ficha de evento sin cuenta, generada en el servidor, con vista previa (Open Graph) y datos `Event`. Revisar qué protege hoy las rutas y `robots.ts`. Las demás pantallas de Explorar siguen pidiendo sesión.
 - [ ] «Compartir», que no se muestra durante la prueba.
 - [x] Tras iniciar sesión, volver a Explorar (`?volver=`, solo rutas de `/explorar`). Se adelantó por el botón del correo de V4b. Está en `src/lib/rutas.ts`.
