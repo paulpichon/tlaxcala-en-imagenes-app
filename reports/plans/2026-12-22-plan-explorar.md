@@ -15,7 +15,7 @@ related: "login-autenticacion/engineering/working/implementation-plans/2026-12-2
 **Estado de la app (2026-12-29):** la capa Eventos está construida en `desarrollo`, sin desplegar: A1 a A6, A9, B y C. Se probó con la API simulada, no con el backend real ni en un iPhone. **No publicar antes que el backend V4.** El backend no debe desplegarse un jueves entre las 10:00 y las 20:55 si la app aún no tiene `/explorar`: el resumen saldría con un enlace que no abre.
 
 - Informes: `reports/code-reviews/2026-12-29-code-review-explorar-eventos.md`, `reports/api-contract/2026-12-29_18-00-00_contrato-api.md` y `reports/dependency-auditor/2026-12-29-frontend.md`.
-- Falta: copiar `docs/api/` cuando el backend haga commit de sus cambios y repetir `contrato-api`, la variable del mapa en local y en Vercel (B3), aprobar el borrador de privacidad (C3) y las pruebas de D sin marcar.
+- Falta: la variable del mapa en local y en Vercel (B3), aprobar el borrador de privacidad (C3) y las pruebas de D sin marcar.
 
 **Decisiones del 2026-12-28:**
 

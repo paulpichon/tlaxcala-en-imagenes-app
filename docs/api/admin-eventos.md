@@ -1,12 +1,16 @@
-# Panel — Eventos de Explorar (V2) — [admin-eventos.md](admin-eventos.md)
+# Panel — Eventos de Explorar (V2 + avisos V4/V4b) — [admin-eventos.md](admin-eventos.md)
 
 Documentación de los **9 endpoints** del módulo «Eventos» de Explorar en el panel de administración, montados en `/api/v1/admin/eventos` desde `admin/routes/eventos.js` (wiring en `admin/routes/index.js:154`; base `/api/v1/admin` en `models/server.js:55,152`).
 
-**Fuentes de verdad leídas:** `admin/routes/eventos.js` (109 líneas), `admin/controllers/eventos.js` (374 líneas), `admin/helpers/cuerpo-evento.js` (101 líneas), `admin/helpers/lugar-evento.js` (49 líneas), `models/Evento.js` (171 líneas), `admin/helpers/permisos.js`, `admin/middlewares/rate-limiter.js`, `admin/middlewares/verificar-sesion.js`, `admin/middlewares/verificar-permiso.js`, `errors/error-classes.js:205-233`, `middlewares/validar-campos.js`, `middlewares/validar-texto.js`, `middlewares/validar-imagen-posteo.js`, `helpers/multer.js`, `helpers/responder.js`, `helpers/subir-archivo.js`, `helpers/validar-rango-fechas.js`, `helpers/asistentes-evento.js`, `helpers/fecha-tlaxcala.js`. Contrastado con `test/admin-eventos-rutas.test.js` y `test/integration/admin-eventos.test.js` (no se levantó el servidor).
+**Fuentes de verdad leídas:** `admin/routes/eventos.js` (109 líneas), `admin/controllers/eventos.js` (399 líneas), `admin/helpers/cuerpo-evento.js` (101 líneas), `admin/helpers/lugar-evento.js` (49 líneas), `models/Evento.js` (189 líneas), `models/AsistenciaEvento.js` (78 líneas), `helpers/avisos-eventos.js` (268 líneas), `helpers/correos-eventos.js` (252 líneas), `email/plantilla-correo-aviso-evento.js` (56 líneas), `jobs/avisos-eventos.js` (11 líneas), `helpers/preferencias-notificaciones.js`, `helpers/notificar.js`, `admin/helpers/permisos.js`, `admin/middlewares/rate-limiter.js`, `admin/middlewares/verificar-sesion.js`, `admin/middlewares/verificar-permiso.js`, `errors/error-classes.js:205-233`, `middlewares/validar-campos.js`, `middlewares/validar-texto.js`, `middlewares/validar-imagen-posteo.js`, `helpers/multer.js`, `helpers/responder.js`, `helpers/subir-archivo.js`, `helpers/validar-rango-fechas.js`, `helpers/asistentes-evento.js`, `helpers/fecha-tlaxcala.js`. Contrastado con `test/admin-eventos-rutas.test.js`, `test/integration/admin-eventos.test.js`, `test/integration/avisos-eventos.test.js` y los tests de V4b (no se levantó el servidor).
 
 **Generado:** 2026-12-28 17:36:36
-**Última revisión:** 2026-12-28 (creación del dominio; delta `2026-12-28_17-36-36_documentacion-endpoints.md`, rama `desarrollo`, HEAD `bbe758b`).
+**Última revisión:** 2026-12-29 (V4b correo de cancelación y cambio de última hora; delta `2026-12-29_20-46-19_documentacion-endpoints.md`, rama `desarrollo`, HEAD `7cb1e9b`).
 **Contrato frontend:** `docs/specs/SPECS-FRONTEND-PANEL-EVENTOS.md`.
+
+> **Revisión 2026-12-29 (V4b: `avisoPorCorreo` en `PUT /:id`, `correoPorAvisar` y `correos` en `GET /:id`, correo al cancelar).** Los 9 endpoints conservan rutas, permisos, errores y códigos. Cambios aditivos y de efecto secundario: (1) **`GET /:id`** agrega `correoPorAvisar: { dia: { personas, aTiempo }, serie }` (a cuántas personas les llegaría el correo si se avisa ahora y a cuántas **antes de que empiece** el día más próximo; aproximado con la cola actual y la cuota de `info`; en development solo cuenta `CAMPANAS_DEV_URLS`; `helpers/correos-eventos.js:207-234`) y `correos: { dia, serie }` con `{ pendientes, enviados, omitidos, fallidos, inciertos }` (`pendientes` = `pendiente` + `enviando`; `helpers/correos-eventos.js:188-201`; `admin/controllers/eventos.js:151-181`). `personasPorAvisar` sigue igual. (2) **`PUT /:id`** agrega `avisoPorCorreo: true|false` a la respuesta 200 (`admin/controllers/eventos.js:197-236`): `true` si el cambio avisado incluye `inicio`/`lugar`/`punto`/`municipio`/`localidadClave` (**no** solo `fin`) y `min(inicio anterior, nuevo) − ahora < 24 h`; guarda `Evento.correoCambio` (`models/Evento.js:47-60,153`), **interno: nunca sale en la API**. (3) **`POST /:id/cancelar`**: la respuesta no cambia; **toda** cancelación manda además correo (además de `evento_cambio`), encolado en `AsistenciaEvento.correoAviso` al terminar el aviso in-app (`helpers/correos-eventos.js:107-183`, cron `jobs/avisos-eventos.js:10`). Re-baseline de todas las citas de `admin/controllers/eventos.js`, `helpers/avisos-eventos.js`, `models/Evento.js` y `models/AsistenciaEvento.js`.
+>
+> **Revisión 2026-12-29 (V4: `evento_cambio` tras responder).** Los 9 endpoints **no cambian de contrato de request/response ni de errores** (`PUT /:id` y `POST /:id/cancelar` responden igual). Cambia el efecto secundario: **después de responder**, cuando `PUT /:id` genera un cambio avisado en un evento aprobado y siempre en `POST /:id/cancelar`, se llama a `avisarCambios({ ids })` (`admin/controllers/eventos.js:235,375`) vía `trasResponder`, que manda `evento_cambio` (in-app + push, **no silenciable**, sin correo hasta V4b) a quienes tocaron «Voy a ir»; el cron de 5 minutos completa lo que falte. En una cancelación de serie se agrupa un solo aviso por persona por `(serie, aviso)` con el enlace al día más próximo. Re-baseline de todas las citas de `admin/controllers/eventos.js` (+1 por comentario/import, +1 en `actualizarEvento`, +1 en `cancelarEvento`).
 
 > **Ejemplos:** todos los ejemplos JSON son **[EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]** (las formas y códigos están verificados por lectura de código y por los tests unitarios/integración del repo).
 
@@ -14,28 +18,29 @@ Documentación de los **9 endpoints** del módulo «Eventos» de Explorar en el 
 
 ## Modelo de dominio (lo que hay que saber antes de llamar)
 
-- **Un documento por día** (`models/Evento.js`). Los días de una feria comparten `serie` (`Schema.Types.ObjectId`, default `null`, `:74`), que asigna «Duplicar».
+- **Un documento por día** (`models/Evento.js`). Los días de una feria comparten `serie` (`Schema.Types.ObjectId`, default `null`, `:89`), que asigna «Duplicar».
 - **Dos ejes separados**:
-  - `revision` (`REVISIONES_EVENTO = ['borrador', 'pendiente', 'aprobado', 'rechazado']`, `:22`; default `borrador`). Hoy el panel solo produce `borrador` y `aprobado`: `POST /:id/publicar` pasa de borrador a `aprobado` (`admin/controllers/eventos.js:218-224`); el alta siempre nace `borrador` (`:174-180`). `pendiente`/`rechazado` existen en el enum pero ninguna ruta los asigna.
+  - `revision` (`REVISIONES_EVENTO = ['borrador', 'pendiente', 'aprobado', 'rechazado']`, `:22`; default `borrador`). Hoy el panel solo produce `borrador` y `aprobado`: `POST /:id/publicar` pasa de borrador a `aprobado` (`admin/controllers/eventos.js:242-248`); el alta siempre nace `borrador` (`:186-192`). `pendiente`/`rechazado` existen en el enum pero ninguna ruta los asigna.
   - `estado` (`ESTADOS_EVENTO = ['programado', 'modificado', 'cancelado']`, `:23`; default `programado`).
-- **`version`** (entero ≥ 0, `:130-135`) sube en cada cambio «avisado» (edición importante de un aprobado o cancelación). **No confundir con `__v`** (control de concurrencia optimista de Mongoose, `optimisticConcurrency: true`, `:146`).
-- **Reglas entre campos en `pre('validate')`** (`models/Evento.js:149-161`) — corren en `validate()`/`save()`/`create()`, **no** en `updateOne`/`findOneAndUpdate`:
-  - `fin` debe ser posterior a `inicio` y la duración no puede exceder 24 h (`DURACION_MAX_MS`, `:20,150-154`).
-  - `revision: 'aprobado'` exige `fuente` no vacía (`:155-157`).
-  - `estado !== 'programado'` exige `aviso` no vacío (`:158-160`).
+- **`version`** (entero ≥ 0, `:145-150`) sube en cada cambio «avisado» (edición importante de un aprobado o cancelación). **No confundir con `__v`** (control de concurrencia optimista de Mongoose, `optimisticConcurrency: true`, `:164`).
+- **Reglas entre campos en `pre('validate')`** (`models/Evento.js:167-179`) — corren en `validate()`/`save()`/`create()`, **no** en `updateOne`/`findOneAndUpdate`:
+  - `fin` debe ser posterior a `inicio` y la duración no puede exceder 24 h (`DURACION_MAX_MS`, `:20,168-172`).
+  - `revision: 'aprobado'` exige `fuente` no vacía (`:173-175`).
+  - `estado !== 'programado'` exige `aviso` no vacío (`:176-178`).
 - **Límites de texto** (`LIMITES_EVENTO`, `:25-32`; longitudes en **unidades UTF-16** tras `trim`): `titulo` 3-80, `descripcion` ≤1500, `lugar` 2-100, `costo` ≤60, `fuente` ≤300, `aviso` 5-200.
 - **`punto`** es GeoJSON `{ type: 'Point', coordinates: [longitud, latitud] }` (`PuntoSchema`, `:37-45`); es la sede pública del evento y **no se redondea**. Ausente usa el punto de la localidad en la app.
-- **`publicador`** (`PublicadorSchema`, `:47-54`): `{ tipo: 'tlaxapp'|'negocio'|'usuario' (default tlaxapp), usuario: ObjectId|null (default null) }`. El panel no permite fijarlo desde el body: el alta lo deja en el default.
-- **`cartel`**: `public_id` de Cloudinary (string o `null`, `:102`). Se sube a la carpeta `carteles-eventos` (`admin/controllers/eventos.js:31`, vía `helpers/subir-archivo.js:24` ⇒ `${FOLDER_PRINCIPAL_IMAGENES}/carteles-eventos/<idEvento>/<uuid>`).
-- **`creadoPor`/`actualizadoPor`** ref `Admin` (`:136-141`), se setean desde `req.admin._id`. Nunca salen en la serialización del panel.
-- **Serialización del panel** (`serializar`, `admin/controllers/eventos.js:77-99`), lista abierta a propósito:
+- **`publicador`** (`PublicadorSchema`, `:62-69`): `{ tipo: 'tlaxapp'|'negocio'|'usuario' (default tlaxapp), usuario: ObjectId|null (default null) }`. El panel no permite fijarlo desde el body: el alta lo deja en el default.
+- **`cartel`**: `public_id` de Cloudinary (string o `null`, `:117`). Se sube a la carpeta `carteles-eventos` (`admin/controllers/eventos.js:34`, vía `helpers/subir-archivo.js:24` ⇒ `${FOLDER_PRINCIPAL_IMAGENES}/carteles-eventos/<idEvento>/<uuid>`).
+- **`creadoPor`/`actualizadoPor`** ref `Admin` (`:154-159`), se setean desde `req.admin._id`. Nunca salen en la serialización del panel.
+- **Serialización del panel** (`serializar`, `admin/controllers/eventos.js:83-105`), lista abierta a propósito:
   `{ id, titulo, descripcion, inicio, fin, serie, lugar, localidad: { municipio, municipioNombre, clave, nombre }, punto: [lng,lat]|null, costo, cartel, fuente, publicador: { tipo, usuario }, revision, estado, aviso, version, asistentes (número real), createdAt, updatedAt }`.
   - `localidad` se arma en `nombresDeLugares` (`admin/helpers/lugar-evento.js:35-49`) con el nombre completo del catálogo (`nombreMunicipio`, `localidades[].nombre`); si el municipio o la localidad ya no existen en `Municipio`, los nombres son `null`.
   - `asistentes` es el **número real** de `AsistenciaEvento` (`contarAsistentes`, `helpers/asistentes-evento.js:14-21`); el mínimo de 5 (`asistentesVisibles`) es **solo de la app** (`:23`).
   - En JSON las `Date` salen como ISO 8601 UTC y los ObjectId como string.
-- **`aviso`** (5-200, una línea, solo enlaces de Google Maps): motivo del cambio o de la cancelación (`estado !== 'programado'` lo exige en el modelo). **Sí se expone a la app** como campo `aviso` (`controllers/eventos.js:66`; ver [eventos.md](eventos.md)); nunca se exponen a la app `fuente`, `revision`, `version`, ids de admin ni quiénes asisten.
-- **Transacción de «Duplicar»** (`admin/controllers/eventos.js:276-313`): `mongoose.connection.transaction` crea los borradores y escribe el primer día de la serie para serializar peticiones concurrentes (ver `POST /:id/duplicar`).
-- **Regla de edición**: un evento se edita cargando el documento completo y con `save()` (`models/Evento.js:8-12`). La única escritura directa es `POST /:id/cancelar` (`updateMany` con `$inc: { version: 1, __v: 1 }`, `admin/controllers/eventos.js:337-341`).
+- **`aviso`** (5-200, una línea, solo enlaces de Google Maps): motivo del cambio o de la cancelación (`estado !== 'programado'` lo exige en el modelo). **Sí se expone a la app** como campo `aviso` (`controllers/eventos.js:45`; ver [eventos.md](eventos.md)); nunca se exponen a la app `fuente`, `revision`, `version`, ids de admin ni quiénes asisten.
+- **Transacción de «Duplicar»** (`admin/controllers/eventos.js:301-338`): `mongoose.connection.transaction` crea los borradores y escribe el primer día de la serie para serializar peticiones concurrentes (ver `POST /:id/duplicar`).
+- **Regla de edición**: un evento se edita cargando el documento completo y con `save()` (`models/Evento.js:8-12`). La única escritura directa es `POST /:id/cancelar` (`updateMany` con `$inc: { version: 1, __v: 1 }`, `admin/controllers/eventos.js:361-365`).
+- **Avisos V4 (`evento_cambio`) y correo V4b**: cada `AsistenciaEvento` guarda `versionAvisada` (la última `version` ya avisada; nace con la vigente al apuntarse, `models/AsistenciaEvento.js:54-56`) y un lease `avisando` (`{ version, at }`, 2 min, `:58`). Cuando un evento aprobado sube `version` (cambio avisado con `aviso`) o se cancela, `avisarCambios` avisa a las asistencias con `versionAvisada < version` y sube `versionAvisada` **solo al final** (`helpers/avisos-eventos.js:210-246`); si el proceso cae, el cron retoma la asistencia apartada tras comprobar en `Notificacion` si el aviso ya salió. El aviso in-app + push **no silenciable** por preferencias; **V4b:** además, al terminar el aviso in-app se llena `AsistenciaEvento.correoAviso` (`{ version, limite, estado, at, antes? }`, `models/AsistenciaEvento.js:17-39,60`, índice parcial `:72-75`) con el correo de cancelación (siempre) o de cambio de última hora (`helpers/avisos-eventos.js:134-149`). El disparo de última hora lo decide `PUT /:id` y queda en `Evento.correoCambio` (`models/Evento.js:47-60,153`; interno: nunca sale en ninguna respuesta, tampoco en la lista ni en la ficha). Detalle en [notificaciones.md § Avisos de eventos (V4 + V4b)](notificaciones.md#avisos-de-eventos-v4--v4b-2026-12-29).
 
 ### Errores de dominio propios del módulo (`errors/error-classes.js:205-233`)
 
@@ -46,25 +51,27 @@ Documentación de los **9 endpoints** del módulo «Eventos» de Explorar en el 
 | 409 | `EventoEstadoInvalidoError` | `EVENTO_ESTADO_INVALIDO` | Conflict | "El evento no está en un estado que permita esta operación" (cada `throw` pasa un `detail` propio) | `:222-226` |
 | 409 | `EventoDesactualizadoError` | `EVENTO_DESACTUALIZADO` | Conflict | "El evento cambió mientras lo editabas. Recárgalo e inténtalo de nuevo." | `:229-233` |
 
-`EventoDesactualizadoError` se lanza desde el envoltorio `controlador` al capturar `mongoose.Error.VersionError` (concurrencia optimista, `admin/controllers/eventos.js:54`). Los `mongoose.Error.ValidationError` se mapean a `422 VALIDATION_FAILED` con `errors: [{ field, code: 'invalid', message }]` (`:55-58`).
+`EventoDesactualizadoError` se lanza desde el envoltorio `controlador` al capturar `mongoose.Error.VersionError` (concurrencia optimista, `admin/controllers/eventos.js:60`). Los `mongoose.Error.ValidationError` se mapean a `422 VALIDATION_FAILED` con `errors: [{ field, code: 'invalid', message }]` (`:61-64`).
+
+> **V4 (2026-12-29):** `actualizarEvento` y `cancelarEvento` llaman a `avisarCambios` después de responder (ver «Revisión 2026-12-29» arriba y las notas de `PUT /:id` y `POST /:id/cancelar`). `POST /:id/publicar`, `PUT /:id/cartel`, `POST /:id/duplicar` y `DELETE /:id` no envían avisos. **V4b:** el correo de cancelación/cambio de última hora se encola dentro de `avisarCambios`, cuando el aviso in-app ya salió; lo envía el cron de `jobs/avisos-eventos.js:10`.
 
 ### Códigos dentro de `422 VALIDATION_FAILED` (en `errors[].code`, con `errors[].field` y `errors[].message`)
 
 | `code` | `field` | `detail` literal | `message` literal | Dónde |
 |---|---|---|---|---|
-| `AVISO_REQUIRED` | `aviso` | "Explica qué cambió: se avisará a quienes van a ir" | igual al detail | `admin/controllers/eventos.js:194-195` |
-| `FUENTE_REQUIRED` | `fuente` | "La fuente es obligatoria para publicar" | igual al detail | `:219` |
-| `FECHA_PASADA` | `fin` | "El fin debe ser una fecha futura" (PUT) / "No se puede publicar un evento que ya terminó" (publicar) | igual al detail | `:197`, `:220` |
-| `FECHA_PASADA` | `fechas` | `` `La fecha ${fecha} ya pasó` `` (duplicar) | igual al detail | `:309` |
-| `EVENTO_SIN_SERIE` | `alcance` | "Este evento no es parte de una serie" | igual al detail | `:330` |
+| `AVISO_REQUIRED` | `aviso` | "Explica qué cambió: se avisará a quienes van a ir" | igual al detail | `admin/controllers/eventos.js:212-213` |
+| `FUENTE_REQUIRED` | `fuente` | "La fuente es obligatoria para publicar" | igual al detail | `:243` |
+| `FECHA_PASADA` | `fin` | "El fin debe ser una fecha futura" (PUT) / "No se puede publicar un evento que ya terminó" (publicar) | igual al detail | `:215`, `:244` |
+| `FECHA_PASADA` | `fechas` | `` `La fecha ${fecha} ya pasó` `` (duplicar) | igual al detail | `:334` |
+| `EVENTO_SIN_SERIE` | `alcance` | "Este evento no es parte de una serie" | igual al detail | `:354` |
 | `MUNICIPIO_NO_EXISTE` | `municipio` | "El municipio indicado no existe" | igual al detail | `admin/helpers/lugar-evento.js:7,17` |
 | `LOCALIDAD_FUERA_DEL_MUNICIPIO` | `localidadClave` | "La localidad no pertenece al municipio seleccionado" | igual al detail | `:7,19` |
 | `PUNTO_FUERA_DEL_MUNICIPIO` | `punto` | "El punto está fuera del municipio seleccionado" | igual al detail | `:7,26` |
 | `TEXTO_UNA_LINEA` | campo de texto de una línea | "La solicitud contiene errores de validación" | "El título / El lugar / El costo / La fuente / El aviso debe ir en una sola línea." | `admin/helpers/cuerpo-evento.js:35` |
 | `URL_NOT_ALLOWED` | `titulo`, `descripcion`, `lugar`, `costo`, `aviso` | "La solicitud contiene errores de validación" | "Solo se permiten enlaces de Google Maps (https://maps.app.goo.gl/...)." | `middlewares/validar-texto.js:24-27,78-81` (vía `crearValidadorTexto`, `admin/helpers/cuerpo-evento.js:32`) |
 | `invalid` | campo de texto no string (arreglo/objeto/número) | "La solicitud contiene errores de validación" | "Debe ser texto" | `admin/helpers/cuerpo-evento.js:56-58` |
-| `invalid` | `desde` (rango invertido) | "La fecha \"desde\" debe ser anterior o igual a \"hasta\"" | igual al detail | `admin/controllers/eventos.js:120-121` (helper `helpers/validar-rango-fechas.js:14-23`) |
-| `invalid` | `fin`/`fuente`/`aviso` (validación de Mongoose) | "La solicitud contiene errores de validación" | "El fin debe ser posterior al inicio", "El evento no puede durar más de 24 horas", "La fuente es obligatoria para publicar", "El aviso es obligatorio si el evento cambia o se cancela" | `admin/controllers/eventos.js:55-58` |
+| `invalid` | `desde` (rango invertido) | "La fecha \"desde\" debe ser anterior o igual a \"hasta\"" | igual al detail | `admin/controllers/eventos.js:126-127` (helper `helpers/validar-rango-fechas.js:14-23`) |
+| `invalid` | `fin`/`fuente`/`aviso` (validación de Mongoose) | "La solicitud contiene errores de validación" | "El fin debe ser posterior al inicio", "El evento no puede durar más de 24 horas", "La fuente es obligatoria para publicar", "El aviso es obligatorio si el evento cambia o se cancela" | `admin/controllers/eventos.js:61-64` |
 | `field` | validadores `express-validator` | "La solicitud contiene errores de validación" | Ver tabla de cada endpoint (los mensajes en español se pasan en `admin/routes/eventos.js` y `admin/helpers/cuerpo-evento.js`) | `middlewares/validar-campos.js:23-28` |
 
 > **Nota sobre `detail`:** los errores lanzados por el controlador o por `comprobarLugar` con `new ValidationError(mensaje, [...])` llevan `detail` = el mensaje; los errores de `validarCampos` y los del validador de texto (`reunirErrores`) llevan el `detail` neutro `"La solicitud contiene errores de validación"` (`middlewares/validar-campos.js:28`; `middlewares/validar-texto.js:93-99` con `campo !== 'texto'`). El contrato son `errors[].field` / `errors[].code` / `errors[].message`.
@@ -115,7 +122,7 @@ Los endpoints mutantes (`POST`/`PUT`/`DELETE`) también pasan por el `validarOri
 
 **Descripción:** Lista eventos del panel con filtros opcionales por rango de fechas, revisión y estado; ordenados por `inicio` ascendente y paginados.
 **Archivo de ruta:** `admin/routes/eventos.js:49-59`
-**Controlador:** `admin/controllers/eventos.js` — `listarEventos` (`:118-143`)
+**Controlador:** `admin/controllers/eventos.js` — `listarEventos` (`:124-149`)
 
 ### Autenticación y permisos
 - Requiere token: **Sí** (cookie `adminAccessToken`, sesión completa del panel).
@@ -133,12 +140,12 @@ Los endpoints mutantes (`POST`/`PUT`/`DELETE`) también pasan por el `validarOri
 | query | `limite` | entero (query string) | No | `optional({ values: 'falsy' })` → `isString().bail().isInt({ min: 1, max: 100 })`; mensaje `"limite debe ser un entero entre 1 y 100"` (`:56`); default `20` (`:124`) |
 | query | `limit` | entero (query string) | No | alias de `limite`: mismas reglas, mensaje `"limit debe ser un entero entre 1 y 100"` (`:57`); se usa solo si no viene `limite` (`:124`) |
 
-Semántica de filtros y orden (`admin/controllers/eventos.js:119-134`):
+Semántica de filtros y orden (`admin/controllers/eventos.js:125-140`):
 - `desde` → `fin: { $gt: new Date(desde) }` (incluye eventos que **tocan** el rango aunque hayan empezado antes).
 - `hasta` → `inicio: { $lt: new Date(hasta) }`.
 - `revision` / `estado` → igualdad exacta.
-- Si vienen `desde` y `hasta` con `desde > hasta` → `422` en el controlador (`:120-121`).
-- Orden fijo `inicio: 1, _id: 1` (`:132`); `skip = (page - 1) * limite`, `limit = limite`.
+- Si vienen `desde` y `hasta` con `desde > hasta` → `422` en el controlador (`:126-127`).
+- Orden fijo `inicio: 1, _id: 1` (`:138`); `skip = (page - 1) * limite`, `limit = limite`.
 - Valores `falsy` (`''`, ausente) se tratan como no enviados en todos los query params (`opcional = { values: 'falsy' }`, `admin/routes/eventos.js:43`).
 
 ### Ejemplo de request
@@ -150,7 +157,7 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 
 ### Ejemplo de response — éxito
 - Código de estado: **200**
-- Cuerpo (`responderPaginado`, sin `msg`; `admin/controllers/eventos.js:135-142`):
+- Cuerpo (`responderPaginado`, sin `msg`; `admin/controllers/eventos.js:141-148`):
 ```json
 {
   "success": true,
@@ -195,13 +202,13 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 ```
 [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]
 
-Los links `next`/`prev` son rutas relativas `/api/v1/admin/eventos?page=…&limite=…` y conservan `desde`, `hasta`, `revision`, `estado` no vacíos (`basePath: '/api/v1/admin/eventos'`, `extraQuery`, `admin/controllers/eventos.js:140-141`; `helpers/responder.js:38-44,59-60`). Ejemplo: `/api/v1/admin/eventos?page=2&limite=1&revision=aprobado` (verificado en `test/integration/admin-eventos.test.js:496-498`).
+Los links `next`/`prev` son rutas relativas `/api/v1/admin/eventos?page=…&limite=…` y conservan `desde`, `hasta`, `revision`, `estado` no vacíos (`basePath: '/api/v1/admin/eventos'`, `extraQuery`, `admin/controllers/eventos.js:146-147`; `helpers/responder.js:38-44,59-60`). Ejemplo: `/api/v1/admin/eventos?page=2&limite=1&revision=aprobado` (verificado en `test/integration/admin-eventos.test.js:496-498`).
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde se lanza |
 |---|---|---|---|---|
 | 422 | `VALIDATION_FAILED` | Validation Failed | `"La solicitud contiene errores de validación"`; `errors[]` con `field` `desde`/`hasta`/`revision`/`estado`/`page`/`limite`/`limit`, `code: "field"`, `message` según la tabla de parámetros | `middlewares/validar-campos.js:28` (validadores en `admin/routes/eventos.js:44-57`) |
-| 422 | `VALIDATION_FAILED` | Validation Failed | `"La fecha \"desde\" debe ser anterior o igual a \"hasta\""`; `errors[0] = { field: "desde", code: "invalid", message: ... }` | `admin/controllers/eventos.js:120-121` (`errorEnCampo`, `:46`; mensaje de `helpers/validar-rango-fechas.js:19`) |
+| 422 | `VALIDATION_FAILED` | Validation Failed | `"La fecha \"desde\" debe ser anterior o igual a \"hasta\""`; `errors[0] = { field: "desde", code: "invalid", message: ... }` | `admin/controllers/eventos.js:126-127` (`errorEnCampo`, `:52`; mensaje de `helpers/validar-rango-fechas.js:19`) |
 | 401 | `UNAUTHORIZED` | Authentication Required | Filas comunes de sesión del panel | `admin/middlewares/verificar-sesion.js:38,42,49,57` |
 | 403 | `FORBIDDEN` | Forbidden | "Cuenta de administrador desactivada" / "No tienes el permiso requerido: eventos:leer" | `admin/middlewares/verificar-sesion.js:53`; `admin/middlewares/verificar-permiso.js:26` |
 | 429 | `ADMIN_EVENTOS_BLOCKED` | Rate Limit Exceeded | "Demasiadas consultas a eventos, inténtalo de nuevo en 15 minutos" | `admin/middlewares/rate-limiter.js:195-199` |
@@ -218,9 +225,9 @@ Los links `next`/`prev` son rutas relativas `/api/v1/admin/eventos?page=…&limi
 
 ## [GET] /api/v1/admin/eventos/:id
 
-**Descripción:** Ficha completa de un evento del panel, con los demás días de su serie y cuántas personas distintas recibirían un aviso por sendos cambios.
+**Descripción:** Ficha completa de un evento del panel, con los demás días de su serie, cuántas personas distintas recibirían un aviso por sendos cambios y el estado de los correos de V4b (`correoPorAvisar`, `correos`).
 **Archivo de ruta:** `admin/routes/eventos.js:61`
-**Controlador:** `admin/controllers/eventos.js` — `obtenerEvento` (`:146-169`)
+**Controlador:** `admin/controllers/eventos.js` — `obtenerEvento` (`:152-181`)
 
 ### Autenticación y permisos
 - Requiere token: **Sí** (cookie `adminAccessToken`).
@@ -241,7 +248,7 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 
 ### Ejemplo de response — éxito
 - Código de estado: **200**
-- Cuerpo (`admin/controllers/eventos.js:161-168`, sin `msg`): todos los campos de la lista + `otrosDias` + `personasPorAvisar`:
+- Cuerpo (`admin/controllers/eventos.js:171-180`, sin `msg`): todos los campos de la lista + `otrosDias` + `personasPorAvisar` + `correoPorAvisar` + `correos` (V4b):
 ```json
 {
   "success": true,
@@ -287,20 +294,31 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
         "estado": "programado"
       }
     ],
-    "personasPorAvisar": { "dia": 1, "serie": 2 }
+    "personasPorAvisar": { "dia": 1, "serie": 2 },
+    "correoPorAvisar": {
+      "dia": { "personas": 1, "aTiempo": 1 },
+      "serie": { "personas": 2, "aTiempo": 2 }
+    },
+    "correos": {
+      "dia": { "pendientes": 0, "enviados": 0, "omitidos": 0, "fallidos": 0, "inciertos": 0 },
+      "serie": { "pendientes": 1, "enviados": 2, "omitidos": 0, "fallidos": 0, "inciertos": 0 }
+    }
   }
 }
 ```
 [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]
 
-- `otrosDias`: **todos** los demás días de la misma `serie` (no excluye borradores ni cancelados ni terminados), ordenados por `inicio` (`admin/controllers/eventos.js:154-157,164`); `[]` si el evento no tiene serie (`:157`).
-- `personasPorAvisar`: `{ dia, serie }` = número de **personas distintas** (`AsistenciaEvento.distinct('usuario')`) con asistencia en eventos `revision: 'aprobado'`, `estado != 'cancelado'` y `fin > ahora` (`filtroCancelables`, `:111-113,148-151`). `dia` cuenta las asistencias al evento `:id`; `serie` a todos los días de la serie; sin serie, `serie === dia` (`:166`). Quien va a varios días cuenta una vez.
+- `otrosDias`: **todos** los demás días de la misma `serie` (no excluye borradores ni cancelados ni terminados), ordenados por `inicio` (`admin/controllers/eventos.js:162-165,174`); `[]` si el evento no tiene serie (`:165`).
+- `personasPorAvisar`: `{ dia, serie }` = número de **personas distintas** (`AsistenciaEvento.distinct('usuario')`) con asistencia en eventos `revision: 'aprobado'`, `estado != 'cancelado'` y `fin > ahora` (`filtroCancelables`, `:117-119,154-157`). `dia` cuenta las asistencias al evento `:id`; `serie` a todos los días de la serie; sin serie, `serie === dia` (`:176-178`). Quien va a varios días cuenta una vez.
+- **`correoPorAvisar` (V4b)** (`admin/controllers/eventos.js:154-157,177`; `correoPorAvisar`, `helpers/correos-eventos.js:207-234`): `{ dia: { personas, aTiempo }, serie: { personas, aTiempo } }`; sin serie, `serie === dia`. `personas` = cuentas **elegibles** para correo (`estatus: 1`, `email_validated: true`, no eliminadas; en `NODE_ENV=development` solo cuentas de `CAMPANAS_DEV_URLS`) con asistencia en días vivos (aprobados, no cancelados, `fin > ahora`). `aTiempo` = cuántas alcanzarían a recibirlo **antes de que empiece** el día más próximo de ese filtro (`limite` = `inicio` del primer evento por fecha), según la cola actual (`pendiente` + `enviando`) y la cuota de `info` (40/h, 100/día con `uso: 'aviso'`); es **aproximado** (búsqueda binaria sobre la estimación de `helpers/estimacion-correo.js`). Si no hay usuarios, `{ personas: 0, aTiempo: 0 }`.
+- **`correos` (V4b)** (`admin/controllers/eventos.js:159,168-169,178`; `resumenCorreos`, `helpers/correos-eventos.js:188-201`): `{ dia, serie }` con `{ pendientes, enviados, omitidos, fallidos, inciertos }` contando `AsistenciaEvento.correoAviso` por `estado`. `pendientes` suma `pendiente` + `enviando`. Sin serie, `serie === dia`. Son solo conteos: nunca sale quién ni el contenido.
+- **`Evento.correoCambio` nunca sale** en esta respuesta (ni en la lista ni en la ficha): `serializar` (`admin/controllers/eventos.js:83-105`) no lo incluye (hay tests que lo verifican).
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde se lanza |
 |---|---|---|---|---|
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; `errors[0] = { field: "id", code: "field", message: "El ID del evento no es válido" }` | `admin/routes/eventos.js:34,61` → `middlewares/validar-campos.js:28` |
-| 404 | `NOT_FOUND` | Resource Not Found | "Evento no encontrado" | `admin/controllers/eventos.js:65` (vía `:147`, `buscarEvento`) |
+| 404 | `NOT_FOUND` | Resource Not Found | "Evento no encontrado" | `admin/controllers/eventos.js:71` (vía `:153`, `buscarEvento`) |
 | 401 | `UNAUTHORIZED` | Authentication Required | Filas comunes de sesión del panel | `admin/middlewares/verificar-sesion.js:38,42,49,57` |
 | 403 | `FORBIDDEN` | Forbidden | "Cuenta de administrador desactivada" / "No tienes el permiso requerido: eventos:leer" | `admin/middlewares/verificar-sesion.js:53`; `admin/middlewares/verificar-permiso.js:26` |
 | 429 | `ADMIN_EVENTOS_BLOCKED` | Rate Limit Exceeded | "Demasiadas consultas a eventos, inténtalo de nuevo en 15 minutos" | `admin/middlewares/rate-limiter.js:195-199` |
@@ -308,6 +326,7 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 
 ### Notas para el Frontend
 - `personasPorAvisar` sirve para advertir antes de editar/cancelar cuánta gente sería notificada; solo cuenta a quien tiene «Voy a ir» en días aún vivos (aprobados, no cancelados, `fin > ahora`). No incluye terminados.
+- `correoPorAvisar` y `correos` (V4b) se muestran junto a `personasPorAvisar`: `correoPorAvisar.aTiempo` avisa si el correo alcanzará antes de que empiece el evento; `correos` es el estado de la cola de correos de esos días. Son aproximados por diseño; no los presentes como una garantía exacta.
 - `otrosDias` incluye borradores: úsalo para navegar la serie, no como sinónimo de «publicados».
 - La ficha expone `fuente` (solo visible en el panel) y **no** expone `creadoPor`, `actualizadoPor`, `__v` ni `ocultadoPor` (`test/integration/admin-eventos.test.js:787-794`).
 
@@ -317,7 +336,7 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 
 **Descripción:** Crea un evento. Siempre nace como **borrador** (`revision: "borrador"`, `estado: "programado"`, `version: 0`) con `creadoPor` = admin de la sesión. Responde **201**.
 **Archivo de ruta:** `admin/routes/eventos.js:63-68`
-**Controlador:** `admin/controllers/eventos.js` — `crearEvento` (`:174-180`)
+**Controlador:** `admin/controllers/eventos.js` — `crearEvento` (`:186-192`)
 
 ### Autenticación y permisos
 - Requiere token: **Sí** (cookie `adminAccessToken`).
@@ -331,7 +350,7 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 | body | `titulo` | string | Sí | `trim()`; regex Unicode `TEXTO_PERMITIDO_REGEX` (`/^[\p{L}\p{N}\p{P}\p{S}\p{M}\p{Z}\t\n\r\u200D\uFE0F\uFE0E]*$/u`); no vacío ("El título no puede ir en blanco."); `min 3` / `max 80` unidades UTF-16; una línea (`TEXTO_UNA_LINEA`); solo enlaces Google Maps (`URL_NOT_ALLOWED`) (`admin/helpers/cuerpo-evento.js:15-36`; `models/Evento.js:25-32`) |
 | body | `descripcion` | string | No | igual que `titulo` pero **multilínea** (`\r\n`/`\r` → `\n`, `admin/helpers/cuerpo-evento.js:59`), `max 1500`, sin mínimo; enlaces solo Google Maps (`URL_NOT_ALLOWED`) |
 | body | `inicio` | string ISO 8601 **con zona horaria** | Sí | `isString().bail().isISO8601({ strict: true, strictSeparator: true }).bail().matches(/T.*(Z|[+-]\d{2}:\d{2})$/)`; mensaje `"El inicio debe ser una fecha y hora con zona horaria (por ejemplo 2027-02-06T11:00:00-06:00)"` (`admin/helpers/cuerpo-evento.js:12-13,75-78`). Rechaza fecha sin zona, fecha irreal (`2027-02-30`), número, arreglo, `null` (`test/integration/admin-eventos.test.js:157-171`) |
-| body | `fin` | string ISO 8601 con zona horaria | Sí | igual que `inicio`; mensaje `"El fin debe ser una fecha y hora con zona horaria (por ejemplo 2027-02-06T11:00:00-06:00)"`. **Además** el modelo exige `fin > inicio` y duración ≤ 24 h (`models/Evento.js:149-154`) |
+| body | `fin` | string ISO 8601 con zona horaria | Sí | igual que `inicio`; mensaje `"El fin debe ser una fecha y hora con zona horaria (por ejemplo 2027-02-06T11:00:00-06:00)"`. **Además** el modelo exige `fin > inicio` y duración ≤ 24 h (`models/Evento.js:167-172`) |
 | body | `municipio` | MongoId (string) | Sí | `isString().bail().isMongoId()`; mensaje `"El municipio debe ser un ID válido"` (`admin/helpers/cuerpo-evento.js:82`). Debe existir en `Municipio` (`MUNICIPIO_NO_EXISTE`, `admin/helpers/lugar-evento.js:16-17`) |
 | body | `localidadClave` | string | Sí | `isString().bail().matches(/^\d{4}$/)`; mensaje `"La localidad debe ser una clave INEGI de 4 dígitos"` (`admin/helpers/cuerpo-evento.js:83`). Debe pertenecer al municipio (`LOCALIDAD_FUERA_DEL_MUNICIPIO`, `admin/helpers/lugar-evento.js:18-20`) |
 | body | `lugar` | string | Sí | `trim()`; regex Unicode; no vacío; `min 2` / `max 100`; una línea (`TEXTO_UNA_LINEA`); solo enlaces Google Maps (`URL_NOT_ALLOWED`) |
@@ -339,7 +358,7 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 | body | `costo` | string | No | `trim()`; regex Unicode; `max 60`; una línea (`TEXTO_UNA_LINEA`); solo enlaces Google Maps (`URL_NOT_ALLOWED`). Ausente/`null` guarda `''` (`test/integration/admin-eventos.test.js:188-190`) |
 | body | `fuente` | string | No (obligatoria para publicar) | `trim()`; `matches(TEXTO_PERMITIDO_REGEX)` ("La fuente contiene caracteres no permitidos."); `length ≤ 300` ("La fuente no puede exceder 300 caracteres."); **una línea** (`TEXTO_UNA_LINEA`); **admite enlaces de cualquier sitio** (no pasa por `crearValidadorTexto`, `admin/helpers/cuerpo-evento.js:27-31`). Ausente/`null` guarda `''` |
 
-- **Campos ignorados en el alta:** `aviso`, `revision`, `estado`, `version`, `serie`, `publicador`, `cartel`, `creadoPor` enviados en el body no se usan (`datosDeEvento`, `admin/helpers/cuerpo-evento.js:89-101`; `crearEvento`, `admin/controllers/eventos.js:175`; verificado en `test/integration/admin-eventos.test.js:130-143,546-550`).
+- **Campos ignorados en el alta:** `aviso`, `revision`, `estado`, `version`, `serie`, `publicador`, `cartel`, `creadoPor` enviados en el body no se usan (`datosDeEvento`, `admin/helpers/cuerpo-evento.js:89-101`; `crearEvento`, `admin/controllers/eventos.js:187`; verificado en `test/integration/admin-eventos.test.js:130-143,546-550`).
 - **Orden de precedencia de errores:** un campo inválido de `validarFechasYLugar` (p. ej. `inicio`) gana al error de texto (`test/admin-eventos-rutas.test.js:175-186`).
 
 ### Ejemplo de request
@@ -364,7 +383,7 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]
 
 ### Ejemplo de response — éxito
-- Código de estado: **201** (`admin/controllers/eventos.js:179`; `responder(res, { status: 201, msg: 'Evento creado como borrador', data })`)
+- Código de estado: **201** (`admin/controllers/eventos.js:191`; `responder(res, { status: 201, msg: 'Evento creado como borrador', data })`)
 - Cuerpo:
 ```json
 {
@@ -401,15 +420,15 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 ```
 [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]
 
-`msg` es literal `"Evento creado como borrador"` (`admin/controllers/eventos.js:179`).
+`msg` es literal `"Evento creado como borrador"` (`admin/controllers/eventos.js:191`).
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde se lanza |
 |---|---|---|---|---|
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; `errors[]` `field: inicio`/`fin`/`municipio`/`localidadClave`/`punto`, `code: "field"`, mensajes en español de la tabla | `admin/helpers/cuerpo-evento.js:72-86` → `middlewares/validar-campos.js:28` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; `errors[]` `code: TEXTO_UNA_LINEA` (campo de una línea con salto) / `URL_NOT_ALLOWED` (enlace no Google Maps en `titulo`/`descripcion`/`lugar`/`costo`) / `field` (longitud, vacío, caracteres) / `invalid` (`Debe ser texto`) | `admin/routes/eventos.js:67` → `admin/helpers/cuerpo-evento.js:49-66` → `middlewares/validar-texto.js:85-102` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; `errors[0] = { field: "fin", code: "invalid", message: "El fin debe ser posterior al inicio" }` o `"El evento no puede durar más de 24 horas"` | `models/Evento.js:152-153` → `admin/controllers/eventos.js:176` → `:55-58` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "El municipio indicado no existe" (`field: municipio`, `code: MUNICIPIO_NO_EXISTE`) | `admin/helpers/lugar-evento.js:7,17` (vía `admin/controllers/eventos.js:177`) |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; `errors[0] = { field: "fin", code: "invalid", message: "El fin debe ser posterior al inicio" }` o `"El evento no puede durar más de 24 horas"` | `models/Evento.js:170-171` → `admin/controllers/eventos.js:188` → `:61-64` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "El municipio indicado no existe" (`field: municipio`, `code: MUNICIPIO_NO_EXISTE`) | `admin/helpers/lugar-evento.js:7,17` (vía `admin/controllers/eventos.js:189`) |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La localidad no pertenece al municipio seleccionado" (`field: localidadClave`, `code: LOCALIDAD_FUERA_DEL_MUNICIPIO`) | `admin/helpers/lugar-evento.js:7,19` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "El punto está fuera del municipio seleccionado" (`field: punto`, `code: PUNTO_FUERA_DEL_MUNICIPIO`) | `admin/helpers/lugar-evento.js:7,26` |
 | 401 | `UNAUTHORIZED` | Authentication Required | Filas comunes de sesión del panel | `admin/middlewares/verificar-sesion.js:38,42,49,57` |
@@ -430,9 +449,9 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 
 ## [PUT] /api/v1/admin/eventos/:id
 
-**Descripción:** Edición **parcial** de un evento. Solo cambia los campos enviados. En un evento `aprobado`, cambiar `inicio`, `fin`, `lugar`, `punto`, `municipio` o `localidadClave` exige `aviso`; cuando lo exige, marca el evento como `modificado`, sube `version` y guarda el `aviso`. Un borrador se edita sin aviso.
+**Descripción:** Edición **parcial** de un evento. Solo cambia los campos enviados. En un evento `aprobado`, cambiar `inicio`, `fin`, `lugar`, `punto`, `municipio` o `localidadClave` exige `aviso`; cuando lo exige, marca el evento como `modificado`, sube `version` y guarda el `aviso`. Un borrador se edita sin aviso. La respuesta 200 informa `cambiosPorAvisar` y, desde V4b, `avisoPorCorreo` (si el cambio es de última hora y manda correo además del aviso in-app).
 **Archivo de ruta:** `admin/routes/eventos.js:70-76`
-**Controlador:** `admin/controllers/eventos.js` — `actualizarEvento` (`:183-212`)
+**Controlador:** `admin/controllers/eventos.js` — `actualizarEvento` (`:195-236`)
 
 ### Autenticación y permisos
 - Requiere token: **Sí** (cookie `adminAccessToken`).
@@ -443,31 +462,31 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 | Ubicación (body/params/query) | Campo | Tipo | Requerido | Validación exacta |
 |---|---|---|---|---|
 | params | `id` | MongoId | Sí | `param('id', 'El ID del evento no es válido').isMongoId()` (`admin/routes/eventos.js:34`) |
-| body | `titulo` | string | No | Igual que en el alta (`3-80`, una línea, regex Unicode, sin URLs ajenas). No se puede vaciar: `''` → "El título no puede ir en blanco." (`admin/controllers/eventos.js:187-189,202-206`) |
+| body | `titulo` | string | No | Igual que en el alta (`3-80`, una línea, regex Unicode, sin URLs ajenas). No se puede vaciar: `''` → "El título no puede ir en blanco." (`admin/helpers/cuerpo-evento.js:15-16,32`) |
 | body | `descripcion` | string | No | Igual que en el alta (`≤1500`, multilínea); `''` o `null` la vacían (`admin/helpers/cuerpo-evento.js:59,91-92`) |
-| body | `inicio` | string ISO 8601 con zona horaria | No | Mismo validador que el alta (`parcial: true` ⇒ `.optional()`, `admin/helpers/cuerpo-evento.js:74-78`). El modelo exige `fin > inicio` y duración ≤ 24 h (`models/Evento.js:149-154`, `test/integration/admin-eventos.test.js:564-573`) |
+| body | `inicio` | string ISO 8601 con zona horaria | No | Mismo validador que el alta (`parcial: true` ⇒ `.optional()`, `admin/helpers/cuerpo-evento.js:74-78`). El modelo exige `fin > inicio` y duración ≤ 24 h (`models/Evento.js:167-172`, `test/integration/admin-eventos.test.js:564-573`) |
 | body | `fin` | string ISO 8601 con zona horaria | No | Igual que el alta; el modelo valida duración |
-| body | `municipio` | MongoId | No | `isMongoId()`; si se envía, debe existir (`MUNICIPIO_NO_EXISTE`) y la localidad/punto vigentes deben seguir siendo válidos (`admin/controllers/eventos.js:205`; `test/integration/admin-eventos.test.js:273-276`) |
+| body | `municipio` | MongoId | No | `isMongoId()`; si se envía, debe existir (`MUNICIPIO_NO_EXISTE`) y la localidad/punto vigentes deben seguir siendo válidos (`admin/controllers/eventos.js:228`; `test/integration/admin-eventos.test.js:273-276`) |
 | body | `localidadClave` | string `^\d{4}$` | No | Debe pertenecer al municipio vigente (`LOCALIDAD_FUERA_DEL_MUNICIPIO`) |
 | body | `lugar` | string | No | Igual que el alta (`2-100`, una línea, sin URLs ajenas); no se puede vaciar |
 | body | `punto` | `[lng, lat]` o `null` | No | `optional().custom(esPunto)`; `null` lo quita (`datosDeEvento` lo traduce a `undefined`, `admin/helpers/cuerpo-evento.js:97-99`); si viene, debe estar dentro del municipio (el vigente o el nuevo) |
 | body | `costo` | string | No | Igual que el alta (`≤60`, una línea); `''` o `null` lo vacían |
-| body | `fuente` | string | No | Igual que el alta (`≤300`, una línea, cualquier enlace). En un aprobado no puede quedar vacía: `''` → error de modelo en `fuente` (`"La fuente es obligatoria para publicar"`, `models/Evento.js:155-157`; `test/integration/admin-eventos.test.js:265-267`) |
-| body | `aviso` | string | Condicional | Mismo validador de texto que el alta: `5-200`, una línea, sin URLs ajenas, `trim` (`admin/helpers/cuerpo-evento.js:20,32-35`). **Obligatorio** solo si en un evento `aprobado` cambia alguno de `inicio`, `fin`, `lugar`, `punto`, `municipio`, `localidadClave`; si no hay cambios importantes, el controlador lo **ignora** (`admin/controllers/eventos.js:190-201`), pero el validador de texto corre igual cuando viene presente (`admin/helpers/cuerpo-evento.js:52-60`) |
+| body | `fuente` | string | No | Igual que el alta (`≤300`, una línea, cualquier enlace). En un aprobado no puede quedar vacía: `''` → error de modelo en `fuente` (`"La fuente es obligatoria para publicar"`, `models/Evento.js:173-175`; `test/integration/admin-eventos.test.js:265-267`) |
+| body | `aviso` | string | Condicional | Mismo validador de texto que el alta: `5-200`, una línea, sin URLs ajenas, `trim` (`admin/helpers/cuerpo-evento.js:20,32-35`). **Obligatorio** solo si en un evento `aprobado` cambia alguno de `inicio`, `fin`, `lugar`, `punto`, `municipio`, `localidadClave`; si no hay cambios importantes, el controlador lo **ignora** (`admin/controllers/eventos.js:211-224`), pero el validador de texto corre igual cuando viene presente (`admin/helpers/cuerpo-evento.js:52-60`) |
 
 - **Campos ignorados:** `revision`, `estado`, `version`, `serie`, `publicador`, `cartel`, `creadoPor` no se tocan desde el body (`datosDeEvento`, `admin/helpers/cuerpo-evento.js:89-101`).
 - **Sin cuerpo** (`PUT` sin body/vacío): `req.body ??= {}` en `validarTextosEvento` (`admin/helpers/cuerpo-evento.js:51`) → responde `200` sin cambios (`test/integration/admin-eventos.test.js:290-293`).
 
-**Reglas de negocio de la edición** (`admin/controllers/eventos.js:184-207`):
-1. Si el evento `estado === 'cancelado'` → `409 EVENTO_CANCELADO` (`exigirEditable`, `:71`).
-2. Si está `aprobado` y `fin <= ahora` → `409 EVENTO_TERMINADO` (`:72`). Un **borrador** con fecha pasada **sí** se edita (`test/integration/admin-eventos.test.js:278-288`).
-3. Se compara la «foto» de los 6 campos importantes antes/después (`CAMPOS_IMPORTANTES`, `:34`; `fotoDe`, `:44`); la comparación de `punto` usa `coordinates.join(',')` o `''` (`:40`).
+**Reglas de negocio de la edición** (`admin/controllers/eventos.js:196-230`):
+1. Si el evento `estado === 'cancelado'` → `409 EVENTO_CANCELADO` (`exigirEditable`, `:77`).
+2. Si está `aprobado` y `fin <= ahora` → `409 EVENTO_TERMINADO` (`:78`). Un **borrador** con fecha pasada **sí** se edita (`test/integration/admin-eventos.test.js:278-288`).
+3. Se compara la «foto» de los 6 campos importantes antes/después (`CAMPOS_IMPORTANTES`, `:37`; `fotoDe`, `:50`); la comparación de `punto` usa `coordinates.join(',')` o `''` (`:46`).
 4. Si hay cambios importantes y el evento está `aprobado`:
-   - sin `aviso` (ausente o cadena vacía) → `422` con `field: "aviso"`, `code: "AVISO_REQUIRED"` (`:193-195`);
-   - si el evento ya terminó (`fin <= ahora`) → `422` con `field: "fin"`, `code: "FECHA_PASADA"`, `"El fin debe ser una fecha futura"` (`:197`) — p. ej. mover un aprobado a fechas pasadas (`test/integration/admin-eventos.test.js:268-270`);
-   - si todo es válido: `estado = 'modificado'`, `version += 1`, `aviso = req.body.aviso` (`:198-200`).
-5. Solo si el documento quedó modificado se guarda (`:202-207`): `actualizadoPor = req.admin._id`, `validate()`, `comprobarLugar` si cambió alguno de `punto`/`municipio`/`localidadClave` (`CAMPOS_LUGAR`, `:35`), `save()`. Reenviar el formulario completo igual no cambia nada ni toca `updatedAt` (`test/integration/admin-eventos.test.js:258-263`).
-6. Concurrencia: `save()` con `optimisticConcurrency`; si otra petición guardó antes → `VersionError` → `409 EVENTO_DESACTUALIZADO` (`admin/controllers/eventos.js:54`; `test/integration/admin-eventos.test.js:295-311`).
+   - sin `aviso` (ausente o cadena vacía) → `422` con `field: "aviso"`, `code: "AVISO_REQUIRED"` (`:212-213`);
+   - si el evento ya terminó (`fin <= ahora`) → `422` con `field: "fin"`, `code: "FECHA_PASADA"`, `"El fin debe ser una fecha futura"` (`:215`) — p. ej. mover un aprobado a fechas pasadas (`test/integration/admin-eventos.test.js:268-270`);
+   - si todo es válido: `estado = 'modificado'`, `version += 1`, `aviso = req.body.aviso` (`:216-223`).
+5. Solo si el documento quedó modificado se guarda (`:225-230`): `actualizadoPor = req.admin._id`, `validate()`, `comprobarLugar` si cambió alguno de `punto`/`municipio`/`localidadClave` (`CAMPOS_LUGAR`, `:41`), `save()`. Reenviar el formulario completo igual no cambia nada ni toca `updatedAt` (`test/integration/admin-eventos.test.js:258-263`).
+6. Concurrencia: `save()` con `optimisticConcurrency`; si otra petición guardó antes → `VersionError` → `409 EVENTO_DESACTUALIZADO` (`admin/controllers/eventos.js:60`; `test/integration/admin-eventos.test.js:295-311`).
 7. Cambiar `titulo`, `descripcion`, `costo` o `fuente` **no** exige aviso ni sube `version` (`test/integration/admin-eventos.test.js:230-235,598-606`).
 
 ### Ejemplo de request
@@ -487,7 +506,7 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 
 ### Ejemplo de response — éxito
 - Código de estado: **200**
-- Cuerpo (`admin/controllers/eventos.js:208-211`): evento serializado + `cambiosPorAvisar` (arreglo con los campos importantes efectivamente modificados, en el orden de `CAMPOS_IMPORTANTES`: `inicio`, `fin`, `lugar`, `punto`, `municipio`, `localidadClave`; `[]` si no hubo cambios importantes o el evento no estaba aprobado):
+- Cuerpo (`admin/controllers/eventos.js:231-234`): evento serializado + `cambiosPorAvisar` (arreglo con los campos importantes efectivamente modificados, en el orden de `CAMPOS_IMPORTANTES`: `inicio`, `fin`, `lugar`, `punto`, `municipio`, `localidadClave`; `[]` si no hubo cambios importantes o el evento no estaba aprobado) + `avisoPorCorreo` (V4b):
 ```json
 {
   "success": true,
@@ -518,27 +537,28 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
     "asistentes": 1,
     "createdAt": "2026-12-28T17:00:00.000Z",
     "updatedAt": "2026-12-28T17:10:00.000Z",
-    "cambiosPorAvisar": ["inicio", "fin", "lugar"]
+    "cambiosPorAvisar": ["inicio", "fin", "lugar"],
+    "avisoPorCorreo": true
   }
 }
 ```
 [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]
 
-`msg` es literal `"Evento actualizado"` (`admin/controllers/eventos.js:209`).
+`msg` es literal `"Evento actualizado"` (`admin/controllers/eventos.js:232`).
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde se lanza |
 |---|---|---|---|---|
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; `field: "id"`, `code: "field"`, `"El ID del evento no es válido"` | `admin/routes/eventos.js:34,72` → `middlewares/validar-campos.js:28` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; `errors[]` de `inicio`/`fin`/`municipio`/`localidadClave`/`punto` (`code: "field"`) y de texto/aviso (`TEXTO_UNA_LINEA`, `URL_NOT_ALLOWED`, `field`, `invalid`) | `admin/helpers/cuerpo-evento.js:49-66,72-86`; `middlewares/validar-campos.js:28`; `middlewares/validar-texto.js:85-102` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "Explica qué cambió: se avisará a quienes van a ir"; `errors[0] = { field: "aviso", code: "AVISO_REQUIRED", message }` | `admin/controllers/eventos.js:193-195` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "El fin debe ser una fecha futura"; `field: "fin"`, `code: "FECHA_PASADA"` | `admin/controllers/eventos.js:197` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; errores de modelo (`code: "invalid"`): `fin` (`"El fin debe ser posterior al inicio"`, `"El evento no puede durar más de 24 horas"`), `fuente` (`"La fuente es obligatoria para publicar"`), `aviso` (`"El aviso es obligatorio si el evento cambia o se cancela"`), `titulo`/`lugar` (longitud) | `models/Evento.js:61-62,90-91,149-161` → `admin/controllers/eventos.js:204` → `:55-58` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "El municipio indicado no existe" / "La localidad no pertenece al municipio seleccionado" / "El punto está fuera del municipio seleccionado" (`MUNICIPIO_NO_EXISTE`, `LOCALIDAD_FUERA_DEL_MUNICIPIO`, `PUNTO_FUERA_DEL_MUNICIPIO`) | `admin/helpers/lugar-evento.js:7,17,19,26` (vía `admin/controllers/eventos.js:205`) |
-| 404 | `NOT_FOUND` | Resource Not Found | "Evento no encontrado" | `admin/controllers/eventos.js:65` (vía `buscarEvento`, `:184`) |
-| 409 | `EVENTO_CANCELADO` | Conflict | "El evento está cancelado" | `admin/controllers/eventos.js:71` (`exigirEditable`, vía `:185`; clase `errors/error-classes.js:208-212`) |
-| 409 | `EVENTO_TERMINADO` | Conflict | "El evento ya terminó" | `admin/controllers/eventos.js:72` (clase `:215-219`) |
-| 409 | `EVENTO_DESACTUALIZADO` | Conflict | "El evento cambió mientras lo editabas. Recárgalo e inténtalo de nuevo." | `admin/controllers/eventos.js:54` (`VersionError` en `save`, `:206`; clase `:229-233`) |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "Explica qué cambió: se avisará a quienes van a ir"; `errors[0] = { field: "aviso", code: "AVISO_REQUIRED", message }` | `admin/controllers/eventos.js:212-213` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "El fin debe ser una fecha futura"; `field: "fin"`, `code: "FECHA_PASADA"` | `admin/controllers/eventos.js:215` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; errores de modelo (`code: "invalid"`): `fin` (`"El fin debe ser posterior al inicio"`, `"El evento no puede durar más de 24 horas"`), `fuente` (`"La fuente es obligatoria para publicar"`), `aviso` (`"El aviso es obligatorio si el evento cambia o se cancela"`), `titulo`/`lugar` (longitud) | `models/Evento.js:76-77,105-106,167-179` → `admin/controllers/eventos.js:227` → `:61-64` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "El municipio indicado no existe" / "La localidad no pertenece al municipio seleccionado" / "El punto está fuera del municipio seleccionado" (`MUNICIPIO_NO_EXISTE`, `LOCALIDAD_FUERA_DEL_MUNICIPIO`, `PUNTO_FUERA_DEL_MUNICIPIO`) | `admin/helpers/lugar-evento.js:7,17,19,26` (vía `admin/controllers/eventos.js:228`) |
+| 404 | `NOT_FOUND` | Resource Not Found | "Evento no encontrado" | `admin/controllers/eventos.js:71` (vía `buscarEvento`, `:196`) |
+| 409 | `EVENTO_CANCELADO` | Conflict | "El evento está cancelado" | `admin/controllers/eventos.js:77` (`exigirEditable`, vía `:197`; clase `errors/error-classes.js:208-212`) |
+| 409 | `EVENTO_TERMINADO` | Conflict | "El evento ya terminó" | `admin/controllers/eventos.js:78` (clase `:215-219`) |
+| 409 | `EVENTO_DESACTUALIZADO` | Conflict | "El evento cambió mientras lo editabas. Recárgalo e inténtalo de nuevo." | `admin/controllers/eventos.js:60` (`VersionError` en `save`, `:229`; clase `:229-233`) |
 | 401 | `UNAUTHORIZED` | Authentication Required | Filas comunes de sesión del panel | `admin/middlewares/verificar-sesion.js:38,42,49,57` |
 | 403 | `FORBIDDEN` | Forbidden | "Cuenta de administrador desactivada" / "No tienes el permiso requerido: eventos:editar" | `admin/middlewares/verificar-sesion.js:53`; `admin/middlewares/verificar-permiso.js:26` |
 | 429 | `ADMIN_EVENTOS_BLOCKED` | Rate Limit Exceeded | "Demasiadas acciones de eventos, inténtalo de nuevo en 15 minutos" | `admin/middlewares/rate-limiter.js:215-219` |
@@ -546,8 +566,9 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 
 ### Notas para el Frontend
 - Para el `409 EVENTO_DESACTUALIZADO`: recargar con `GET /:id` y pedir al admin repetir la edición (el `detail` lo indica). No reintentar a ciegas.
-- La comparación de `inicio`/`fin` es por `getTime()`: reenviar la misma fecha en otro formato ISO equivalente no cuenta como cambio (`admin/controllers/eventos.js:37-38`).
-- `cambiosPorAvisar` es útil para mostrar un resumen de lo que se avisará a quienes van a ir (V4 usará `version`/`versionAvisada`).
+- La comparación de `inicio`/`fin` es por `getTime()`: reenviar la misma fecha en otro formato ISO equivalente no cuenta como cambio (`admin/controllers/eventos.js:43-44`).
+- `cambiosPorAvisar` es útil para mostrar un resumen de lo que se avisará a quienes van a ir. En V4 (implementado): cuando no está vacío, tras enviar la respuesta se llama a `trasResponder('cambio de evento', () => avisarCambios({ ids: [evento._id] }))` (`admin/controllers/eventos.js:235`), que manda `evento_cambio` (in-app + push, no silenciable) a quienes tocaron «Voy a ir» y tienen `versionAvisada < version` (`helpers/avisos-eventos.js:210-246`). El cron de 5 minutos (`jobs/avisos-eventos.js:7`) completa lo que falte. La respuesta HTTP no espera al envío; un fallo del aviso no cambia el `200`.
+- **`avisoPorCorreo` (V4b)**: `true` si el cambio avisado incluye alguno de `inicio`/`lugar`/`punto`/`municipio`/`localidadClave` (**no** solo `fin`) y `Math.min(previo.inicio, nuevo inicio) − ahora < 24 h` (`CAMPOS_CORREO`, `ULTIMA_HORA_MS`, `admin/controllers/eventos.js:39-40,208-209`). Cuando es `true`, `PUT` guarda `Evento.correoCambio` (`{ version, limite, antes: { inicio, lugar, municipio, localidadClave } }`, `models/Evento.js:47-60,153`, interno que **nunca sale en la API**). El correo no se manda en este endpoint: se **encola** en `AsistenciaEvento.correoAviso` al terminar el aviso in-app (`helpers/avisos-eventos.js:134-149`) y lo envía el cron cada 5 min (`jobs/avisos-eventos.js:10`; 10 por corrida, 40/h desde `info`, `incierto` no se reenvía). Con `avisoPorCorreo: false`, un cambio que no cumple la regla (p. ej. solo `fin` o con más de 24 h) no manda correo aunque sí mande `evento_cambio` in-app + push. No se puede cancelar el correo desde el panel hasta quitar «Voy a ir» (no mira `correo.sistema`).
 - Si se cambia `municipio` sin enviar `punto: null` o un punto nuevo, el `punto` anterior se conserva y se valida contra el municipio nuevo → `PUNTO_FUERA_DEL_MUNICIPIO` (`test/integration/admin-eventos.test.js:273-276`). Enviar `punto: null` para quitarlo; en un borrador se acepta sin aviso (`:626-632`).
 - `aviso` solo se tiene en cuenta cuando hay cambio importante en un aprobado; en otro caso se ignora aunque sea inválido… **Ojo:** el validador de texto corre siempre que `aviso` venga presente (`validarTextosEvento`, `admin/helpers/cuerpo-evento.js:52-60`), así que un `aviso` con longitud/URL inválida igual da 422 aunque no haya cambios importantes. Enviar `aviso` solo cuando se requiere.
 - Tras editar un aprobado con aviso, `estado` queda en `modificado` (incluso si antes ya estaba `modificado`); futuras ediciones con aviso vuelven a incrementar `version`.
@@ -558,7 +579,7 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 
 **Descripción:** Publica (aprueba) un borrador: pasa `revision` de `borrador` a `aprobado`. Exige `fuente` y que el `fin` sea futuro. **Idempotente**: repetirlo sobre un evento ya `aprobado` no cambia nada. Sin body.
 **Archivo de ruta:** `admin/routes/eventos.js:78`
-**Controlador:** `admin/controllers/eventos.js` — `publicarEvento` (`:215-226`)
+**Controlador:** `admin/controllers/eventos.js` — `publicarEvento` (`:239-250`)
 
 ### Autenticación y permisos
 - Requiere token: **Sí** (cookie `adminAccessToken`).
@@ -581,7 +602,7 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 
 ### Ejemplo de response — éxito
 - Código de estado: **200**
-- Cuerpo (`admin/controllers/eventos.js:225`):
+- Cuerpo (`admin/controllers/eventos.js:249`):
 ```json
 {
   "success": true,
@@ -617,25 +638,25 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 ```
 [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]
 
-`msg` es literal `"Evento publicado"` (`admin/controllers/eventos.js:225`). Repetido sobre un aprobado: `200` con el mismo `data`, sin tocar `updatedAt` ni `version` (`test/integration/admin-eventos.test.js:203-210`).
+`msg` es literal `"Evento publicado"` (`admin/controllers/eventos.js:249`). Repetido sobre un aprobado: `200` con el mismo `data`, sin tocar `updatedAt` ni `version` (`test/integration/admin-eventos.test.js:203-210`).
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde se lanza |
 |---|---|---|---|---|
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; `field: "id"`, `code: "field"` | `admin/routes/eventos.js:34,78` → `middlewares/validar-campos.js:28` |
-| 404 | `NOT_FOUND` | Resource Not Found | "Evento no encontrado" | `admin/controllers/eventos.js:65` (vía `:216`) |
-| 409 | `EVENTO_CANCELADO` | Conflict | "El evento está cancelado" | `admin/controllers/eventos.js:71` (vía `exigirEditable`, `:217`) |
-| 409 | `EVENTO_TERMINADO` | Conflict | "El evento ya terminó" (aprobado con `fin <= ahora`) | `admin/controllers/eventos.js:72` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "La fuente es obligatoria para publicar"; `errors[0] = { field: "fuente", code: "FUENTE_REQUIRED", message }` | `admin/controllers/eventos.js:219` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "No se puede publicar un evento que ya terminó"; `errors[0] = { field: "fin", code: "FECHA_PASADA", message }` | `admin/controllers/eventos.js:220` |
-| 409 | `EVENTO_DESACTUALIZADO` | Conflict | "El evento cambió mientras lo editabas. Recárgalo e inténtalo de nuevo." (`VersionError` en `save`) | `admin/controllers/eventos.js:54` (vía `:223`) |
+| 404 | `NOT_FOUND` | Resource Not Found | "Evento no encontrado" | `admin/controllers/eventos.js:71` (vía `:240`) |
+| 409 | `EVENTO_CANCELADO` | Conflict | "El evento está cancelado" | `admin/controllers/eventos.js:77` (vía `exigirEditable`, `:241`) |
+| 409 | `EVENTO_TERMINADO` | Conflict | "El evento ya terminó" (aprobado con `fin <= ahora`) | `admin/controllers/eventos.js:78` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "La fuente es obligatoria para publicar"; `errors[0] = { field: "fuente", code: "FUENTE_REQUIRED", message }` | `admin/controllers/eventos.js:243` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "No se puede publicar un evento que ya terminó"; `errors[0] = { field: "fin", code: "FECHA_PASADA", message }` | `admin/controllers/eventos.js:244` |
+| 409 | `EVENTO_DESACTUALIZADO` | Conflict | "El evento cambió mientras lo editabas. Recárgalo e inténtalo de nuevo." (`VersionError` en `save`) | `admin/controllers/eventos.js:60` (vía `:247`) |
 | 401 | `UNAUTHORIZED` | Authentication Required | Filas comunes de sesión del panel | `admin/middlewares/verificar-sesion.js:38,42,49,57` |
 | 403 | `FORBIDDEN` | Forbidden | "Cuenta de administrador desactivada" / "No tienes el permiso requerido: eventos:editar" | `admin/middlewares/verificar-sesion.js:53`; `admin/middlewares/verificar-permiso.js:26` |
 | 429 | `ADMIN_EVENTOS_BLOCKED` | Rate Limit Exceeded | "Demasiadas acciones de eventos, inténtalo de nuevo en 15 minutos" | `admin/middlewares/rate-limiter.js:215-219` |
 | 500 | `INTERNAL_ERROR` | Internal Server Error | error no controlado | `middlewares/error-handler.js:115-125` |
 
 ### Notas para el Frontend
-- No cambia `estado` (`programado` se conserva) ni `version`; solo `revision: "aprobado"` y `actualizadoPor` (`admin/controllers/eventos.js:221-223`).
+- No cambia `estado` (`programado` se conserva) ni `version`; solo `revision: "aprobado"` y `actualizadoPor` (`admin/controllers/eventos.js:245-247`).
 - Un evento `aprobado` que ya terminó responde `409 EVENTO_TERMINADO` incluso al repetir publicar (lo corta `exigirEditable` antes de la idempotencia).
 - Para publicar en lote los días de una serie: duplicar una vez (crea borradores en la misma `serie`) y llamar a publicar por cada día; cada respuesta es un evento independiente.
 
@@ -645,7 +666,7 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 
 **Descripción:** Sube (o reemplaza) el cartel del evento: `multipart/form-data` con el archivo en el campo `img`. Lo sube a Cloudinary (carpeta `carteles-eventos`) y guarda el `public_id` en `cartel`. El cartel anterior se borra de Cloudinary **solo si ningún otro evento lo usa** (los días duplicados comparten `public_id`). No exige `aviso` ni sube `version`.
 **Archivo de ruta:** `admin/routes/eventos.js:80-88`
-**Controlador:** `admin/controllers/eventos.js` — `actualizarCartel` (`:235-260`)
+**Controlador:** `admin/controllers/eventos.js` — `actualizarCartel` (`:259-284`)
 
 ### Autenticación y permisos
 - Requiere token: **Sí** (cookie `adminAccessToken`).
@@ -665,11 +686,11 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
   - `LIMIT_PART_COUNT`, `LIMIT_FILE_COUNT`, `LIMIT_FIELD_KEY`, `LIMIT_FIELD_VALUE`, `LIMIT_FIELD_COUNT`, `MISSING_FIELD_NAME` → mensajes propios (`:5-14`).
 - Errores del `fileFilter` (extensión o MIME) llegan como `Error` simple y `rechazarArchivo` los convierte a `400 BAD_REQUEST` con `detail` = mensaje del filtro (`admin/routes/eventos.js:41`): `"Extensiones permitidas: .jpg, .jpeg, .png, .webp"` o `"Tipo de archivo no permitido"`.
 
-**Comportamiento del controlador** (`admin/controllers/eventos.js:235-260`):
-1. `buscarEvento` (`:237`) → `404 NOT_FOUND` si no existe; `exigirEditable` (`:238`) → `409 EVENTO_CANCELADO` / `EVENTO_TERMINADO`. Esto ocurre **antes** de llamar a Cloudinary (el archivo ya fue recibido en memoria por multer).
-2. `subirArchivo(req.file.buffer, 'carteles-eventos', evento._id)` (`:242`; `helpers/subir-archivo.js:13-50`) → sube a `${FOLDER_PRINCIPAL_IMAGENES}/carteles-eventos/<idEvento>/<uuid>` con `resource_type: 'image'`, sin transformaciones. Si Cloudinary responde con `http_code === 400` → `400 BAD_REQUEST` `"El archivo no es una imagen válida"` (`:244`); otro error sube como `500`. El buffer se libera en `finally` (`:247`).
-3. Guarda `evento.cartel = subida.public_id` y `actualizadoPor`, con `save()` (`:249-253`). Si el `save()` falla (p. ej. validación del modelo), borra el cartel recién subido (`trasResponder`, `:255`) y propaga el error (el anterior se conserva; `test/integration/admin-eventos.test.js:720-733`).
-4. Responde `200` con `msg: "Cartel actualizado"` y luego borra el cartel anterior si ningún evento lo referencia (`limpiarCartel`, `:229-232`; llamado en `trasResponder` tras responder, `:259`).
+**Comportamiento del controlador** (`admin/controllers/eventos.js:259-284`):
+1. `buscarEvento` (`:261`) → `404 NOT_FOUND` si no existe; `exigirEditable` (`:262`) → `409 EVENTO_CANCELADO` / `EVENTO_TERMINADO`. Esto ocurre **antes** de llamar a Cloudinary (el archivo ya fue recibido en memoria por multer).
+2. `subirArchivo(req.file.buffer, 'carteles-eventos', evento._id)` (`:266`; `helpers/subir-archivo.js:13-50`) → sube a `${FOLDER_PRINCIPAL_IMAGENES}/carteles-eventos/<idEvento>/<uuid>` con `resource_type: 'image'`, sin transformaciones. Si Cloudinary responde con `http_code === 400` → `400 BAD_REQUEST` `"El archivo no es una imagen válida"` (`:268`); otro error sube como `500`. El buffer se libera en `finally` (`:271`).
+3. Guarda `evento.cartel = subida.public_id` y `actualizadoPor`, con `save()` (`:273-277`). Si el `save()` falla (p. ej. validación del modelo), borra el cartel recién subido (`trasResponder`, `:279`) y propaga el error (el anterior se conserva; `test/integration/admin-eventos.test.js:720-733`).
+4. Responde `200` con `msg: "Cartel actualizado"` y luego borra el cartel anterior si ningún evento lo referencia (`limpiarCartel`, `:253-256`; llamado en `trasResponder` tras responder, `:283`).
 
 ### Ejemplo de request
 ```http
@@ -688,7 +709,7 @@ Content-Type: image/jpeg
 
 ### Ejemplo de response — éxito
 - Código de estado: **200**
-- Cuerpo (`admin/controllers/eventos.js:258`):
+- Cuerpo (`admin/controllers/eventos.js:282`):
 ```json
 {
   "success": true,
@@ -731,16 +752,16 @@ Content-Type: image/jpeg
 | 404 | `NOT_FOUND` | Resource Not Found | "No hay ninguna imagen para subir" (falta `req.file`) | `middlewares/validar-imagen-posteo.js:19` (vía `admin/routes/eventos.js:87`) |
 | 400 | `BAD_REQUEST` | Bad Request | `"La imagen excede el tamaño máximo permitido (8 MB)"` / `"Campo de archivo no esperado: \"img\""` / etc. (`LIMIT_FILE_SIZE` u otro código de multer mapeado) | `middlewares/validar-imagen-posteo.js:26-27` |
 | 400 | `BAD_REQUEST` | Bad Request | `"Extensiones permitidas: .jpg, .jpeg, .png, .webp"` o `"Tipo de archivo no permitido"` (del `fileFilter`) | `helpers/multer.js:22,27` → `rechazarArchivo` `admin/routes/eventos.js:41` |
-| 400 | `BAD_REQUEST` | Bad Request | "El archivo no es una imagen válida" (Cloudinary respondió `http_code: 400`) | `admin/controllers/eventos.js:244` |
-| 404 | `NOT_FOUND` | Resource Not Found | "Evento no encontrado" | `admin/controllers/eventos.js:65` (vía `:237`) |
-| 409 | `EVENTO_CANCELADO` | Conflict | "El evento está cancelado" | `admin/controllers/eventos.js:71` (vía `:238`) |
-| 409 | `EVENTO_TERMINADO` | Conflict | "El evento ya terminó" | `admin/controllers/eventos.js:72` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; `code: "invalid"`; p. ej. `field: "fuente"` `"La fuente es obligatoria para publicar"` (si el documento quedó inválido en BD) | `admin/controllers/eventos.js:55-58` (en `save`, `:253`; test `:720-733`) |
-| 409 | `EVENTO_DESACTUALIZADO` | Conflict | "El evento cambió mientras lo editabas. Recárgalo e inténtalo de nuevo." | `admin/controllers/eventos.js:54` (en `save`, `:253`) |
+| 400 | `BAD_REQUEST` | Bad Request | "El archivo no es una imagen válida" (Cloudinary respondió `http_code: 400`) | `admin/controllers/eventos.js:268` |
+| 404 | `NOT_FOUND` | Resource Not Found | "Evento no encontrado" | `admin/controllers/eventos.js:71` (vía `:261`) |
+| 409 | `EVENTO_CANCELADO` | Conflict | "El evento está cancelado" | `admin/controllers/eventos.js:77` (vía `:262`) |
+| 409 | `EVENTO_TERMINADO` | Conflict | "El evento ya terminó" | `admin/controllers/eventos.js:78` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; `code: "invalid"`; p. ej. `field: "fuente"` `"La fuente es obligatoria para publicar"` (si el documento quedó inválido en BD) | `admin/controllers/eventos.js:61-64` (en `save`, `:277`; test `:720-733`) |
+| 409 | `EVENTO_DESACTUALIZADO` | Conflict | "El evento cambió mientras lo editabas. Recárgalo e inténtalo de nuevo." | `admin/controllers/eventos.js:60` (en `save`, `:277`) |
 | 401 | `UNAUTHORIZED` | Authentication Required | Filas comunes de sesión del panel | `admin/middlewares/verificar-sesion.js:38,42,49,57` |
 | 403 | `FORBIDDEN` | Forbidden | "Cuenta de administrador desactivada" / "No tienes el permiso requerido: eventos:editar" | `admin/middlewares/verificar-sesion.js:53`; `admin/middlewares/verificar-permiso.js:26` |
 | 429 | `ADMIN_EVENTOS_BLOCKED` | Rate Limit Exceeded | "Demasiadas acciones de eventos, inténtalo de nuevo en 15 minutos" | `admin/middlewares/rate-limiter.js:215-219` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | error no controlado de Cloudinary (p. ej. `http_code: 500`) o BD | `admin/controllers/eventos.js:243-245` → `middlewares/error-handler.js:115-125` (test `:713-718`) |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | error no controlado de Cloudinary (p. ej. `http_code: 500`) o BD | `admin/controllers/eventos.js:267-269` → `middlewares/error-handler.js:115-125` (test `:713-718`) |
 
 ### Notas para el Frontend
 - Enviar `multipart/form-data` con el campo exactamente `img`; **no** fijar manualmente `Content-Type` con boundary (que lo ponga el navegador). `credentials: 'include'`.
@@ -756,7 +777,7 @@ Content-Type: image/jpeg
 
 **Descripción:** Duplica un evento en una o más fechas (`YYYY-MM-DD`), creando **borradores** a la misma hora de Tlaxcala y en la misma `serie`. Las fechas ya ocupadas por la serie (incluidos días cancelados) se omiten. Todo ocurre en una transacción; si alguna fecha ya pasó no se crea ninguna.
 **Archivo de ruta:** `admin/routes/eventos.js:90-96`
-**Controlador:** `admin/controllers/eventos.js` — `duplicarEvento` (`:268-320`)
+**Controlador:** `admin/controllers/eventos.js` — `duplicarEvento` (`:292-345`)
 
 ### Autenticación y permisos
 - Requiere token: **Sí** (cookie `adminAccessToken`).
@@ -767,7 +788,7 @@ Content-Type: image/jpeg
 | Ubicación (body/params/query) | Campo | Tipo | Requerido | Validación exacta |
 |---|---|---|---|---|
 | params | `id` | MongoId | Sí | `isMongoId()`; `"El ID del evento no es válido"` (`admin/routes/eventos.js:34`) |
-| body | `fechas` | arreglo de strings `YYYY-MM-DD` | Sí | `custom`: `Array.isArray(v)` y `v.length` entre 1 y 31 (`MAX_FECHAS`, `admin/routes/eventos.js:30,93-94`) y cada elemento `esFecha` (`:37-38`: regex `^\d{4}-\d{2}-\d{2}$`, `Date.parse` válido y `new Date(f).toISOString().slice(0,10) === f`, rechaza `2027-02-30`); mensaje `"fechas debe ser una lista de 1 a 31 días con formato YYYY-MM-DD"` (`:93`). Los duplicados se deduplican y ordenan en el controlador (`:269`) |
+| body | `fechas` | arreglo de strings `YYYY-MM-DD` | Sí | `custom`: `Array.isArray(v)` y `v.length` entre 1 y 31 (`MAX_FECHAS`, `admin/routes/eventos.js:30,93-94`) y cada elemento `esFecha` (`:37-38`: regex `^\d{4}-\d{2}-\d{2}$`, `Date.parse` válido y `new Date(f).toISOString().slice(0,10) === f`, rechaza `2027-02-30`); mensaje `"fechas debe ser una lista de 1 a 31 días con formato YYYY-MM-DD"` (`:93`). Los duplicados se deduplican y ordenan en el controlador (`:293`) |
 
 ### Ejemplo de request
 ```http
@@ -782,8 +803,8 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]
 
 ### Ejemplo de response — éxito
-- Código de estado: **201** si `creados.length > 0`; **200** si no se creó ninguno (`admin/controllers/eventos.js:315-319`).
-- `msg`: `${creados.length} borrador creado` (singular) o `${creados.length} borradores creados` (también `"0 borradores creados"` si todas las fechas estaban ocupadas) (`:317`).
+- Código de estado: **201** si `creados.length > 0`; **200** si no se creó ninguno (`admin/controllers/eventos.js:340-344`).
+- `msg`: `${creados.length} borrador creado` (singular) o `${creados.length} borradores creados` (también `"0 borradores creados"` si todas las fechas estaban ocupadas) (`:342`).
 - Cuerpo:
 ```json
 {
@@ -825,30 +846,30 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 ```
 [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]
 
-**Comportamiento exacto** (`admin/controllers/eventos.js:268-320`):
-- `fechas` se deduplica y ordena (`[...new Set(req.body.fechas)].sort()`, `:269`).
-- Transacción (`mongoose.connection.transaction`, `:276`):
-  - `:id` inexistente → `404 NOT_FOUND` "Evento no encontrado" (`:278`).
-  - `dias` = todos los eventos de la `serie` del origen, o solo `[origen]` si no tiene (`:280-282`); `ocupadas` = conjunto de días de Tlaxcala (`diaTlaxcala(d.inicio)`, `helpers/fecha-tlaxcala.js:7`) de esos días (`:283`). `omitidas` = fechas pedidas que ya están ocupadas; `nuevas` = el resto (`:284-286`). Si no hay nuevas, termina sin escribir nada (`:287`) y responde `200` con `creados: []`.
-  - **Serie:** si el origen no tiene `serie`, se le crea un `ObjectId` y se guarda (`:293-294`); si ya tiene, se incrementa `__v` del **primer día de la serie** (`sort({ _id: 1 })`) con `timestamps: false` y sin tocar `version` (`:289-291`). Así, peticiones simultáneas a la misma serie chocan en ese documento y la segunda se repite viendo ya las fechas creadas (`:273-275`; `test/integration/admin-eventos.test.js:348-364,797-827`).
-  - **Copia:** mismos `titulo`, `descripcion`, `municipio`, `localidadClave`, `lugar`, `punto`, `costo`, `cartel`, `fuente`, `publicador` (`CAMPOS_DUPLICADOS`, `:263-265`); `inicio`/`fin` desplazados por días completos de 24 h (`DIA_MS`, Tlaxcala es UTC-6 fijo ⇒ conserva la hora; `:297-306`); `serie` la del origen; `creadoPor` = admin de la sesión (`:307`). **No** copia `aviso`, `estado`, `version`, asistentes ni `actualizadoPor` (nacen `programado`, `null`, `0`, `0`, `null`; test `:652-668,372-377`).
-  - Si alguna copia ya terminó (`fin <= ahora`) → `422` con `field: "fechas"`, `code: "FECHA_PASADA"`, `message: "La fecha ${fecha} ya pasó"` (`:309`), lo que aborta la transacción completa (no crea ninguna; test `:379-388`).
-  - `Evento.create(copias, { session, ordered: true })` (`:312`).
+**Comportamiento exacto** (`admin/controllers/eventos.js:292-345`):
+- `fechas` se deduplica y ordena (`[...new Set(req.body.fechas)].sort()`, `:293`).
+- Transacción (`mongoose.connection.transaction`, `:301`):
+  - `:id` inexistente → `404 NOT_FOUND` "Evento no encontrado" (`:303`).
+  - `dias` = todos los eventos de la `serie` del origen, o solo `[origen]` si no tiene (`:305-307`); `ocupadas` = conjunto de días de Tlaxcala (`diaTlaxcala(d.inicio)`, `helpers/fecha-tlaxcala.js:7`) de esos días (`:308`). `omitidas` = fechas pedidas que ya están ocupadas; `nuevas` = el resto (`:309-311`). Si no hay nuevas, termina sin escribir nada (`:312`) y responde `200` con `creados: []`.
+  - **Serie:** si el origen no tiene `serie`, se le crea un `ObjectId` y se guarda (`:318-319`); si ya tiene, se incrementa `__v` del **primer día de la serie** (`sort({ _id: 1 })`) con `timestamps: false` y sin tocar `version` (`:314-316`). Así, peticiones simultáneas a la misma serie chocan en ese documento y la segunda se repite viendo ya las fechas creadas (`:297-300`; `test/integration/admin-eventos.test.js:348-364,797-827`).
+  - **Copia:** mismos `titulo`, `descripcion`, `municipio`, `localidadClave`, `lugar`, `punto`, `costo`, `cartel`, `fuente`, `publicador` (`CAMPOS_DUPLICADOS`, `:287-289`); `inicio`/`fin` desplazados por días completos de 24 h (`DIA_MS`, Tlaxcala es UTC-6 fijo ⇒ conserva la hora; `:322-331`); `serie` la del origen; `creadoPor` = admin de la sesión (`:332`). **No** copia `aviso`, `estado`, `version`, asistentes ni `actualizadoPor` (nacen `programado`, `null`, `0`, `0`, `null`; test `:652-668,372-377`).
+  - Si alguna copia ya terminó (`fin <= ahora`) → `422` con `field: "fechas"`, `code: "FECHA_PASADA"`, `message: "La fecha ${fecha} ya pasó"` (`:334`), lo que aborta la transacción completa (no crea ninguna; test `:379-388`).
+  - `Evento.create(copias, { session, ordered: true })` (`:337`).
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde se lanza |
 |---|---|---|---|---|
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; `errors[0] = { field: "fechas", code: "field", message: "fechas debe ser una lista de 1 a 31 días con formato YYYY-MM-DD" }` (también `undefined`, `[]`, `'x'`, `['2027-02-30']`, fecha con hora, >31) | `admin/routes/eventos.js:93-95` → `middlewares/validar-campos.js:28` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; `errors[0] = { field: "id", code: "field", message: "El ID del evento no es válido" }` | `admin/routes/eventos.js:34,92` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | `"La fecha <YYYY-MM-DD> ya pasó"`; `errors[0] = { field: "fechas", code: "FECHA_PASADA", message }` (aborta la transacción; no crea ninguno) | `admin/controllers/eventos.js:309` |
-| 404 | `NOT_FOUND` | Resource Not Found | "Evento no encontrado" | `admin/controllers/eventos.js:278` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | `"La fecha <YYYY-MM-DD> ya pasó"`; `errors[0] = { field: "fechas", code: "FECHA_PASADA", message }` (aborta la transacción; no crea ninguno) | `admin/controllers/eventos.js:334` |
+| 404 | `NOT_FOUND` | Resource Not Found | "Evento no encontrado" | `admin/controllers/eventos.js:303` |
 | 401 | `UNAUTHORIZED` | Authentication Required | Filas comunes de sesión del panel | `admin/middlewares/verificar-sesion.js:38,42,49,57` |
 | 403 | `FORBIDDEN` | Forbidden | "Cuenta de administrador desactivada" / "No tienes el permiso requerido: eventos:crear" | `admin/middlewares/verificar-sesion.js:53`; `admin/middlewares/verificar-permiso.js:26` |
 | 429 | `ADMIN_EVENTOS_BLOCKED` | Rate Limit Exceeded | "Demasiadas acciones de eventos, inténtalo de nuevo en 15 minutos" | `admin/middlewares/rate-limiter.js:215-219` |
 | 500 | `INTERNAL_ERROR` | Internal Server Error | fallo no controlado (BD; requiere replica set para la transacción) | `middlewares/error-handler.js:115-125` |
 
 ### Notas para el Frontend
-- Las fechas son **días de Tlaxcala** (`YYYY-MM-DD`), no ISO con hora: la hora del día se copia del evento origen (`:297-306`).
+- Las fechas son **días de Tlaxcala** (`YYYY-MM-DD`), no ISO con hora: la hora del día se copia del evento origen (`:322-331`).
 - Los días `omitidas` son los que ya tienen un evento en la misma serie, **aunque esté cancelado o sea borrador** (`test/integration/admin-eventos.test.js:336-346,639-650`).
 - El primer «Duplicar» de un evento sin serie la crea y se la asigna al origen; a partir de ahí todos comparten `serie` y `otrosDias`.
 - Si un día de la serie se borra (solo posible si es borrador, `DELETE /:id`), su fecha queda libre de nuevo para duplicar (no hay índice único sobre fecha: la protección es la comprobación dentro de la transacción).
@@ -862,7 +883,7 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 
 **Descripción:** Cancela un evento publicado (o todos los días publicados que faltan de su serie). **No se deshace.** Exige `alcance` (`dia` o `serie`) y `aviso` (motivo). La cancelación se refleja en la app marcando el evento como `cancelado` y guardando el `aviso` para mostrarlo.
 **Archivo de ruta:** `admin/routes/eventos.js:98-105`
-**Controlador:** `admin/controllers/eventos.js` — `cancelarEvento` (`:323-351`)
+**Controlador:** `admin/controllers/eventos.js` — `cancelarEvento` (`:347-376`)
 
 ### Autenticación y permisos
 - Requiere token: **Sí** (cookie `adminAccessToken`).
@@ -891,7 +912,7 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 
 ### Ejemplo de response — éxito
 - Código de estado: **200**
-- `msg`: `"Evento cancelado"` si `modifiedCount === 1`; `"<N> eventos cancelados"` si son más (`admin/controllers/eventos.js:348`).
+- `msg`: `"Evento cancelado"` si `modifiedCount === 1`; `"<N> eventos cancelados"` si son más (`admin/controllers/eventos.js:372`).
 - Cuerpo:
 ```json
 {
@@ -931,28 +952,28 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 ```
 [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]
 
-**Comportamiento exacto** (`admin/controllers/eventos.js:323-351`):
-1. `buscarEvento` (`:325`) → `404` si no existe.
-2. Si `revision !== 'aprobado'` → `409 EVENTO_ESTADO_INVALIDO` con `detail: "Solo se cancela un evento publicado; un borrador se elimina"` (`:326-328`). Un `aprobado` terminado sí pasa este paso.
-3. Si `alcance === 'serie'` y el evento no tiene `serie` → `422` `EVENTO_SIN_SERIE` (`field: "alcance"`, `:329-331`).
-4. `objetivo` = `{ serie }` o `{ _id }`; `ids` = `Evento.distinct('_id', filtroCancelables(objetivo))`, donde `filtroCancelables` = `revision: 'aprobado'`, `estado != 'cancelado'`, `fin > ahora` (`:111-113,332-333`). Es decir: **solo días publicados, no cancelados y aún no terminados**. Un borrador nunca se cancela; un día terminado no se toca, pero `alcance: 'serie'` desde un día terminado sí cancela los demás días vivos de su serie (`test/integration/admin-eventos.test.js:413-420`).
-5. `updateMany` directo sobre esos ids: `$set: { estado: 'cancelado', aviso, actualizadoPor }`, `$inc: { version: 1, __v: 1 }`, `runValidators: true` (`:337-341`). El `$inc` de `__v` hace que una edición concurrente falle con `EVENTO_DESACTUALIZADO` en lugar de pisar la cancelación (`:335-336`).
-6. Si `modifiedCount === 0` (`:342-346`): relee `:id`; si `alcance === 'dia'` y el evento ya estaba `cancelado` → `409 EVENTO_CANCELADO`; en otro caso → `409 EVENTO_TERMINADO` (con `detail: "La serie no tiene días por cancelar"` para `serie`; default `"El evento ya terminó"` para `dia`).
-7. Responde `200` con `data: { cancelados: ids, evento: serializar(buscarEvento(:id)) }` (`:347-350`). Para `alcance: 'serie'`, `cancelados` son los ids efectivamente cancelados (no incluye el `:id` si estaba terminado o cancelado) y `evento` es el `:id` pedido tal como quedó.
+**Comportamiento exacto** (`admin/controllers/eventos.js:347-376`):
+1. `buscarEvento` (`:349`) → `404` si no existe.
+2. Si `revision !== 'aprobado'` → `409 EVENTO_ESTADO_INVALIDO` con `detail: "Solo se cancela un evento publicado; un borrador se elimina"` (`:350-352`). Un `aprobado` terminado sí pasa este paso.
+3. Si `alcance === 'serie'` y el evento no tiene `serie` → `422` `EVENTO_SIN_SERIE` (`field: "alcance"`, `:353-355`).
+4. `objetivo` = `{ serie }` o `{ _id }`; `ids` = `Evento.distinct('_id', filtroCancelables(objetivo))`, donde `filtroCancelables` = `revision: 'aprobado'`, `estado != 'cancelado'`, `fin > ahora` (`:117-119,356-357`). Es decir: **solo días publicados, no cancelados y aún no terminados**. Un borrador nunca se cancela; un día terminado no se toca, pero `alcance: 'serie'` desde un día terminado sí cancela los demás días vivos de su serie (`test/integration/admin-eventos.test.js:413-420`).
+5. `updateMany` directo sobre esos ids: `$set: { estado: 'cancelado', aviso, actualizadoPor }`, `$inc: { version: 1, __v: 1 }`, `runValidators: true` (`:361-365`). El `$inc` de `__v` hace que una edición concurrente falle con `EVENTO_DESACTUALIZADO` en lugar de pisar la cancelación (`:359-360`).
+6. Si `modifiedCount === 0` (`:366-370`): relee `:id`; si `alcance === 'dia'` y el evento ya estaba `cancelado` → `409 EVENTO_CANCELADO`; en otro caso → `409 EVENTO_TERMINADO` (con `detail: "La serie no tiene días por cancelar"` para `serie`; default `"El evento ya terminó"` para `dia`).
+7. Responde `200` con `data: { cancelados: ids, evento: serializar(buscarEvento(:id)) }` (`:371-374`). Para `alcance: 'serie'`, `cancelados` son los ids efectivamente cancelados (no incluye el `:id` si estaba terminado o cancelado) y `evento` es el `:id` pedido tal como quedó.
 
 - `aviso` se aplica con `trim` (el validador lo recorta, `middlewares/validar-texto.js:53`; test `:682-689`) a **todos** los días cancelados.
-- No se envía notificación desde este endpoint en V2: el aviso a quienes tocaron «Voy a ir» queda para V4 (ver comentario `admin/controllers/eventos.js:3-4`).
+- **Aviso de V4 (implementado):** después de responder, `trasResponder('cancelación de evento', () => avisarCambios({ ids }))` (`admin/controllers/eventos.js:375`) manda `evento_cambio` (in-app + push, **no silenciable**) a quienes tocaron «Voy a ir» en los días cancelados (`helpers/avisos-eventos.js:210-246`), y, **desde V4b, encola además el correo en toda cancelación** (`AsistenciaEvento.correoAviso`, al terminar el aviso in-app; `helpers/avisos-eventos.js:134-149`). La respuesta HTTP no espera al envío; el cron de 5 minutos (`jobs/avisos-eventos.js:7`) completa lo que falte y el de correos (`jobs/avisos-eventos.js:10`) envía la cola (10 por corrida, 40/h desde `info` con `uso: 'aviso'`; `incierto` no se reenvía; `helpers/correos-eventos.js:107-183`). En una cancelación de `alcance: 'serie'`, un solo aviso in-app por persona agrupado por `(serie, aviso)` con el enlace al día más próximo (`claveDeGrupo`, `avisarGrupo`, `helpers/avisos-eventos.js:110-112,152-201`), y **un solo correo por persona**, por su día más próximo; si los motivos (`aviso`) difieren, hay un aviso (y correo) por motivo. Los avisos se envían a quienes tengan la asistencia con `versionAvisada < version` (la cancelación sube `version` en 1). Para dejar de recibirlo, el usuario debe quitar «Voy a ir» (`DELETE /api/eventos/:id/asistencia`). Ver [notificaciones.md § Avisos de eventos (V4 + V4b)](notificaciones.md#avisos-de-eventos-v4--v4b-2026-12-29).
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde se lanza |
 |---|---|---|---|---|
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; `field: "id"`; `field: "alcance"` `"alcance debe ser \"dia\" o \"serie\""`; `field: "aviso"` `"Explica por qué se cancela"` (ausente/vacío/solo espacios) | `admin/routes/eventos.js:34,100-103` → `middlewares/validar-campos.js:28` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; `field: "aviso"` con `code: TEXTO_UNA_LINEA` / `URL_NOT_ALLOWED` / `field` (5-200, caracteres) | `admin/routes/eventos.js:104` → `admin/helpers/cuerpo-evento.js:49-66` → `middlewares/validar-texto.js:85-102` |
-| 404 | `NOT_FOUND` | Resource Not Found | "Evento no encontrado" | `admin/controllers/eventos.js:65` (vía `:325`, `:343`) |
-| 409 | `EVENTO_ESTADO_INVALIDO` | Conflict | "Solo se cancela un evento publicado; un borrador se elimina" | `admin/controllers/eventos.js:327` (clase `errors/error-classes.js:222-226`) |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "Este evento no es parte de una serie"; `errors[0] = { field: "alcance", code: "EVENTO_SIN_SERIE", message }` | `admin/controllers/eventos.js:330` |
-| 409 | `EVENTO_CANCELADO` | Conflict | "El evento está cancelado" (alcance `dia` sobre un evento ya cancelado) | `admin/controllers/eventos.js:344` (clase `errors/error-classes.js:208-212`) |
-| 409 | `EVENTO_TERMINADO` | Conflict | "La serie no tiene días por cancelar" (alcance `serie`) / "El evento ya terminó" (alcance `dia`, evento terminado) | `admin/controllers/eventos.js:345` (clase `errors/error-classes.js:215-219`) |
+| 404 | `NOT_FOUND` | Resource Not Found | "Evento no encontrado" | `admin/controllers/eventos.js:71` (vía `:349`, `:367`) |
+| 409 | `EVENTO_ESTADO_INVALIDO` | Conflict | "Solo se cancela un evento publicado; un borrador se elimina" | `admin/controllers/eventos.js:351` (clase `errors/error-classes.js:222-226`) |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "Este evento no es parte de una serie"; `errors[0] = { field: "alcance", code: "EVENTO_SIN_SERIE", message }` | `admin/controllers/eventos.js:354` |
+| 409 | `EVENTO_CANCELADO` | Conflict | "El evento está cancelado" (alcance `dia` sobre un evento ya cancelado) | `admin/controllers/eventos.js:368` (clase `errors/error-classes.js:208-212`) |
+| 409 | `EVENTO_TERMINADO` | Conflict | "La serie no tiene días por cancelar" (alcance `serie`) / "El evento ya terminó" (alcance `dia`, evento terminado) | `admin/controllers/eventos.js:369` (clase `errors/error-classes.js:215-219`) |
 | 401 | `UNAUTHORIZED` | Authentication Required | Filas comunes de sesión del panel | `admin/middlewares/verificar-sesion.js:38,42,49,57` |
 | 403 | `FORBIDDEN` | Forbidden | "Cuenta de administrador desactivada" / "No tienes el permiso requerido: eventos:cancelar" | `admin/middlewares/verificar-sesion.js:53`; `admin/middlewares/verificar-permiso.js:26` |
 | 429 | `ADMIN_EVENTOS_BLOCKED` | Rate Limit Exceeded | "Demasiadas acciones de eventos, inténtalo de nuevo en 15 minutos" | `admin/middlewares/rate-limiter.js:215-219` |
@@ -964,7 +985,7 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 - En `alcance: 'serie'`, los días terminados y los borradores no se modifican; `cancelados` solo trae los ids que cambiaron. Si el evento `:id` estaba terminado, `evento.estado` seguirá `programado` (o `modificado`) mientras los demás días pasan a `cancelado`.
 - El `aviso` es el texto que verá la app como motivo de cancelación (`estado: 'cancelado'` + `aviso`); mantenerlo corto (≤200) y en una línea.
 - El `estado` y `aviso` en la app pueden tardar hasta 60 s en reflejar la cancelación en la **lista** (`GET /api/eventos` usa caché de vuelo único de 60 s), aunque el recordatorio se anula de inmediato; la **ficha** (`GET /api/eventos/:id`) no usa caché. Ver [eventos.md](eventos.md).
-- No dispara notificaciones en V2.
+- Al responder `200`, el endpoint **dispara** `evento_cambio` (`trasResponder` → `avisarCambios({ ids })`, ver arriba) y el **correo de cancelación** (V4b, siempre; un correo por persona en alcance serie); si se quiere comprobar el alcance antes de cancelar, `GET /:id` expone `personasPorAvisar`, `correoPorAvisar` y `correos`.
 
 ---
 
@@ -972,7 +993,7 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 
 **Descripción:** Elimina **físicamente** un evento solo si es **borrador** (`revision: "borrador"`). Un evento publicado o cancelado no se elimina: se cancela. Limpia el cartel de Cloudinary si ningún evento lo usa.
 **Archivo de ruta:** `admin/routes/eventos.js:107`
-**Controlador:** `admin/controllers/eventos.js` — `eliminarEvento` (`:354-362`)
+**Controlador:** `admin/controllers/eventos.js` — `eliminarEvento` (`:379-387`)
 
 ### Autenticación y permisos
 - Requiere token: **Sí** (cookie `adminAccessToken`).
@@ -995,7 +1016,7 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 
 ### Ejemplo de response — éxito
 - Código de estado: **200**
-- Cuerpo (`admin/controllers/eventos.js:360`):
+- Cuerpo (`admin/controllers/eventos.js:385`):
 ```json
 {
   "success": true,
@@ -1005,16 +1026,16 @@ Cookie: adminAccessToken=eyJhbGciOiJIUzI1NiJ9…
 ```
 [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]
 
-- `findOneAndDelete({ _id: req.params.id, revision: 'borrador' })` (`:355`): borrado físico sin soft delete.
-- Si no se encontró (`!evento`, `:356-359`): `buscarEvento` → `404 NOT_FOUND` "Evento no encontrado" si no existe; si existe pero no es borrador → `409 EVENTO_ESTADO_INVALIDO` con `detail: "Solo se eliminan borradores; un evento publicado se cancela"` (`:358`).
-- Tras responder, `limpiarCartel(evento.cartel)` (`trasResponder`, `:361`): destruye el `public_id` en Cloudinary solo si `Evento.exists({ cartel })` es falso (`:229-232`). Los días duplicados comparten cartel: se destruye al borrar la última copia (`test/integration/admin-eventos.test.js:735-747`).
+- `findOneAndDelete({ _id: req.params.id, revision: 'borrador' })` (`:380`): borrado físico sin soft delete.
+- Si no se encontró (`!evento`, `:381-384`): `buscarEvento` → `404 NOT_FOUND` "Evento no encontrado" si no existe; si existe pero no es borrador → `409 EVENTO_ESTADO_INVALIDO` con `detail: "Solo se eliminan borradores; un evento publicado se cancela"` (`:383`).
+- Tras responder, `limpiarCartel(evento.cartel)` (`trasResponder`, `:386`): destruye el `public_id` en Cloudinary solo si `Evento.exists({ cartel })` es falso (`:253-256`). Los días duplicados comparten cartel: se destruye al borrar la última copia (`test/integration/admin-eventos.test.js:735-747`).
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde se lanza |
 |---|---|---|---|---|
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación"; `field: "id"`, `code: "field"` | `admin/routes/eventos.js:34,107` → `middlewares/validar-campos.js:28` |
-| 404 | `NOT_FOUND` | Resource Not Found | "Evento no encontrado" | `admin/controllers/eventos.js:65` (vía `:357`) |
-| 409 | `EVENTO_ESTADO_INVALIDO` | Conflict | "Solo se eliminan borradores; un evento publicado se cancela" | `admin/controllers/eventos.js:358` (clase `errors/error-classes.js:222-226`) |
+| 404 | `NOT_FOUND` | Resource Not Found | "Evento no encontrado" | `admin/controllers/eventos.js:71` (vía `:382`) |
+| 409 | `EVENTO_ESTADO_INVALIDO` | Conflict | "Solo se eliminan borradores; un evento publicado se cancela" | `admin/controllers/eventos.js:383` (clase `errors/error-classes.js:222-226`) |
 | 401 | `UNAUTHORIZED` | Authentication Required | Filas comunes de sesión del panel | `admin/middlewares/verificar-sesion.js:38,42,49,57` |
 | 403 | `FORBIDDEN` | Forbidden | "Cuenta de administrador desactivada" / "No tienes el permiso requerido: eventos:editar" | `admin/middlewares/verificar-sesion.js:53`; `admin/middlewares/verificar-permiso.js:26` |
 | 429 | `ADMIN_EVENTOS_BLOCKED` | Rate Limit Exceeded | "Demasiadas acciones de eventos, inténtalo de nuevo en 15 minutos" | `admin/middlewares/rate-limiter.js:215-219` |

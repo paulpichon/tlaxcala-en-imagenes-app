@@ -2,13 +2,16 @@
 
 Documentación de los **11 endpoints** del módulo «Campañas» del panel de administración, montados en `/api/v1/admin/campanas` desde `admin/routes/campanas.js` (wiring en `admin/routes/index.js:148`). Fuente de verdad: `admin/routes/campanas.js`, `admin/controllers/campanas.js`, `admin/models/EnvioCampana.js`, `admin/campanas/index.js`, las definiciones `admin/campanas/mensaje-libre.js` / `admin/campanas/desarrollo.js`, `admin/helpers/contenido-campana.js` (texto libre T9), `admin/helpers/correo-campana.js`, `admin/helpers/cuota-correo.js`, `admin/helpers/estimacion-correo.js` y `admin/helpers/prioridad-obligatorio.js` (correo/obligatorios T10). La forma que debe tener una campaña vive en los JSDoc `DefinicionCampana`/`DefinicionAccion` de `admin/campanas/index.js:40-89`.
 
-**Generado:** 2026-12-04 18:35:39 (última revisión: **2026-12-24**)
-**Corrida:** tres revisiones del sincronizador el 2026-12-24.
+**Generado:** 2026-12-04 18:35:39 (última revisión: **2026-12-29**)
+
+> **Revisión 2026-12-29 (cuota de `info` con reserva para los avisos de eventos — V4b; delta del sincronizador).** Sin endpoints nuevos ni eliminados (siguen 11; total 116). Cambia solo la **cuota diaria de correo** que se observa en `GET /:campana/estado`, `GET /:campana/vista-previa`, `POST /:campana/vista-previa` y `GET /:campana/envios/:id`: `correo.buzones[].dia.max` ya no es siempre 100. En el buzón **`info`**, una campaña normal (`uso: 'campana'`) ve `max(1, CAMPANAS_CORREO_MAX_DIA − CORREO_RESERVA_AVISOS)` = **60** con los defaults (`CORREO_RESERVA_AVISOS` default 40; `0`/vacío/negativo/inválido usa 40, no se puede desactivar por env; `admin/helpers/cuota-correo.js:24,36-41`); `legal` y `soporte` ven 100; con un obligatorio activo los tres ven 100 (`uso: 'obligatorio'`). Los avisos de eventos de Explorar (`helpers/correos-eventos.js`) usan `uso: 'aviso'` sobre `info` (40/h, tope diario 100) y **comparten `usados`** con las campañas: `usados` puede **pasar de `max`** (barras al 100 % en el frontend, nunca negativas). `reservarCuota`/`estadoCuota` reciben `uso: 'campana' | 'obligatorio' | 'aviso'` (`admin/helpers/cuota-correo.js:27,110,190`; `admin/helpers/correo-campana.js:28` `usoCorreo`); prueba y worker reservan con `usoCorreo(correo.obligatorio)` (`admin/controllers/campanas.js:467`, `admin/helpers/worker-campanas.js:388`). Re-baseline de las citas de `admin/controllers/campanas.js` (+1), `admin/helpers/correo-campana.js` (+2/+3) y `admin/helpers/cuota-correo.js`. Detalle en `2026-12-29_20-46-19_documentacion-endpoints.md`.
+>
+> **Corrida 2026-12-24:** tres revisiones del sincronizador el 2026-12-24.
 - **(a) Delta principal** (`2026-12-24_12-35-25_documentacion-endpoints.md`, HEAD `fcc416d`): actualiza el contrato a **11 rutas** — agrega `POST /:campana/vista-previa` (T9) y `POST /:campana/envios/:id/inciertos` (T10.6b), documenta el registro **no vacío** (`mensaje_libre` siempre; `desarrollo_correo` solo en desarrollo con `CAMPANAS_DEV_URLS`), los campos aditivos de T10 (`canales`, `buzones`, `buzonPredeterminado`, `obligatorio`, `motivoObligatorio`, `ritmo`, `correo`, `reanudarAt`, `pausadoPorEnvioId`/`pausadoPorCampana`, `contenido`, `decisionIncierto`, `buzon`, `correo`, `inciertos`) y los errores nuevos.
 - **(b) Delta `/{perfil}`** (`2026-12-24_15-18-17_documentacion-endpoints.md`, HEAD `d762f3f`, commits `3eb5835`/`b22c966`/`d762f3f`): la marca `"/{perfil}"` en `contenido.boton.enlace` del texto libre (cada destinatario recibe su perfil en correo, in-app y push), el rechazo de llaves codificadas fuera de la marca exacta (`422 ENLACE_NO_PERMITIDO`) y el re-baseline de las citas de `admin/helpers/contenido-campana.js` y `admin/campanas/mensaje-libre.js`.
 - **(c) Delta `textoCorto`** (`2026-12-24_16-54-12_documentacion-endpoints.md`, HEAD `f2df5fe`, commits `0ae60cc`/`f2df5fe`; code review `engineering/working/code-reviews/2026-12-24-code-review-texto-corto-campanas.md`): el texto libre gana `contenido.textoCorto` **opcional** (máx. 200, multilínea), que reemplaza a `mensaje` en el aviso in-app y en el push; el correo lleva siempre `mensaje` completo. `textoLibre.campos` de `GET /` y `GET /:campana/estado` añade la entrada entre `mensaje` y `boton.texto`. Sin endpoints nuevos ni eliminados (siguen 11; total 103). Re-baseline de las citas de `admin/helpers/contenido-campana.js`, `admin/campanas/mensaje-libre.js` y `admin/models/EnvioCampana.js`.
 
-La revisión previa (2026-12-14) retiró `fundadores`; se conserva la nota histórica. Las líneas de `admin/controllers/campanas.js`, `admin/routes/campanas.js`, `errors/error-classes.js`, `admin/campanas/index.js` y `admin/middlewares/rate-limiter.js` están re-baselizadas al HEAD `fcc416d` (no cambiaron en los deltas `/{perfil}` ni `textoCorto`); las de `admin/helpers/contenido-campana.js`, `admin/campanas/mensaje-libre.js` y `admin/models/EnvioCampana.js`, al HEAD `f2df5fe`.
+La revisión previa (2026-12-14) retiró `fundadores`; se conserva la nota histórica. Las líneas de `admin/controllers/campanas.js`, `admin/helpers/correo-campana.js`, `admin/helpers/cuota-correo.js` y `admin/helpers/worker-campanas.js` están re-baselizadas al HEAD `7cb1e9b` (delta V4b, 2026-12-29); las de `admin/routes/campanas.js`, `errors/error-classes.js`, `admin/campanas/index.js` y `admin/middlewares/rate-limiter.js` no cambian desde `fcc416d`; las de `admin/helpers/contenido-campana.js`, `admin/campanas/mensaje-libre.js` y `admin/models/EnvioCampana.js`, al HEAD `f2df5fe`.
 
 ## Modelo de dominio (lo que hay que saber antes de llamar)
 
@@ -17,15 +20,15 @@ La revisión previa (2026-12-14) retiró `fundadores`; se conserva la nota hist�
   - **`mensaje_libre`** («Mensaje libre», `admin/campanas/mensaje-libre.js:157-172`) se registra en **todos los entornos** (`admin/campanas/index.js:279`). Dos acciones: **`fundadores`** (`titulo: 'Usuarios Fundadores'`, audiencia `insignias.tipo: 'fundador'`) y **`todos`** (`titulo: 'Todos los usuarios activos'`, cualquier cuenta activa con correo validado). Ambas: `permiso: 'campanas:enviar'` (solo `SUPERADMIN` vía `'*'`), `textoLibre: true`, `admitePrueba: true`, `repetible: true`, `canales: ['app', 'push', 'correo']`, `buzones: ['info', 'soporte']`, `buzonPredeterminado: 'info'`, `lote: 10`, `pausaSeg: 1800` (20 correos/h por buzón), `columnas: [{ clave: 'push', etiqueta: 'Push' }]`, `permitida: () => ({ permitido: true })` y `sigueVigente: () => true`. En `NODE_ENV=development` solo selecciona/permite las cuentas de `CAMPANAS_DEV_URLS` (`filtroDeEntorno`, `admin/campanas/mensaje-libre.js:77-79`); en los demás entornos, sin límite. Su `contenido` es obligatorio (`textoLibre`, ver más abajo) y `contenido.textoCorto` es opcional.
   - **`desarrollo_correo`** («Pruebas de correo (desarrollo)», `admin/campanas/desarrollo.js:90-111`) se registra **solo** si `NODE_ENV=development` y `CAMPANAS_DEV_URLS` tiene URLs de perfil válidas (`urlsDeDesarrollo`, `desarrollo.js:22-26`; registro en `admin/campanas/index.js:283-284`). Acciones: **`aviso_normal`** (`permiso: 'campanas:enviar'`, no obligatoria; `lote: 1`, `pausaSeg: 180` = 20/h; `buzones` por defecto los tres, `buzonPredeterminado: 'info'`) y **`aviso_obligatorio`** (`permiso: 'campanas:correo_obligatorio'`, `obligatorio: true`, `motivo: 'Simulacro de aviso obligatorio en desarrollo.'`, `lote: 1`, `pausaSeg: 90` = 40/h por buzón, `buzones` los tres, `buzonPredeterminado: null`). Ambas: `admitePrueba: true`, `repetible: true`, `canales: ['app', 'push', 'correo']`, `textoLibre: null` (texto fijo), y solo alcanzan a las cuentas de `CAMPANAS_DEV_URLS`.
   - **`fundadores`** (campaña retirada el 2026-12-14) ya no está registrada: cualquier petición con `fundadores` responde 404. **`beneficios_fundadores`** existe como archivo (`admin/campanas/beneficios-fundadores.js`) pero **no se importa ni registra** en `admin/campanas/index.js`: no es visible por la API.
-  - Una clave `:campana` no registrada responde **404 `NOT_FOUND`** «La campaña «<campana>» no existe» en los 10 endpoints con `:campana` (`campanaOError`, `admin/controllers/campanas.js:224-228`); una `accion` desconocida responde **422 `VALIDATION_FAILED`** con `errors[0].code: CAMPANA_ACCION_DESCONOCIDA` (`accionOError`, `:230-238`).
+  - Una clave `:campana` no registrada responde **404 `NOT_FOUND`** «La campaña «<campana>» no existe» en los 10 endpoints con `:campana` (`campanaOError`, `admin/controllers/campanas.js:225-229`); una `accion` desconocida responde **422 `VALIDATION_FAILED`** con `errors[0].code: CAMPANA_ACCION_DESCONOCIDA` (`accionOError`, `:231-239`).
 - **Estados de envío** (`ESTADOS_ENVIO`, `admin/models/EnvioCampana.js:43-45`): `pendiente` | `en_curso` | `en_pausa` | `esperando_cuota` | `completado` | `cancelado` | `fallido` | `requiere_revision`. **Activos** (`ESTADOS_ACTIVOS`, `:49`), los que ocupan la acción y el buzón vía índice único parcial sobre `activo: true`: `pendiente`, `en_curso`, `en_pausa` (pausado por un obligatorio) y `esperando_cuota` (sin cuota en su buzón; el worker lo retoma en `reanudarAt`). `ESTADOS_PAUSABLES`: `pendiente`, `en_curso` (`:51`). `actualizacionDeEstado()` (`:85-89`) sincroniza `activo` en escrituras directas.
 - **Estados de destinatario** (`ESTADOS_DESTINATARIO`, `:59`): `pendiente` | `enviando` | `enviado` | `fallido` | `omitido` | `incierto`. **Estado de correo** (`ESTADOS_CORREO`, `:61`): `enviando` | `enviado` | `omitido_preferencia` | `fallido` | `incierto` (o ausente/null si no aplica). `incierto`: el proceso murió mientras salía el correo o hubo timeout sin respuesta; **no se reenvía solo** (D9), lo decide un admin con `POST /:campana/envios/:id/inciertos`.
 - **Decisiones sobre inciertos** (`DECISIONES_INCIERTO`, `:55`): `reenviar` | `dar_por_enviado`; **tope 200** `usuarioIds` por llamada (`MAX_DECISION_INCIERTOS`, `:57`).
 - **Topes del modelo:** `MAX_DESTINATARIOS = 2000` (`:67`), `MAX_EXCLUIDOS = 200` (`:68`), `REGEX_URL_PERFIL = /^[a-z0-9-]{1,60}$/` (`:72`); validadores de `destinatarios` (tope y unicidad de `usuarioId`) y `excluidos` (`:230-237,294-307`) corren en `create()/save()`, no en `updateOne`.
-- **Índices únicos parciales** (`:326-340`): `envio_activo_unico` (`campana + accion`, `activo: true`), `correo_activo_por_buzon` (`buzon`, `activo: true` y `buzon` string), `obligatorio_activo_unico` (`obligatorio: true`, `activo: true`). Un E11000 se traduce a `409 CAMPANA_ENVIO_ACTIVO`, `CAMPANA_BUZON_OCUPADO` (con `envioActivoId`/`envioActivoCampana`) o `CAMPANA_OBLIGATORIO_ACTIVO` (`errorDeDuplicado`, `admin/controllers/campanas.js:153-163`).
+- **Índices únicos parciales** (`:326-340`): `envio_activo_unico` (`campana + accion`, `activo: true`), `correo_activo_por_buzon` (`buzon`, `activo: true` y `buzon` string), `obligatorio_activo_unico` (`obligatorio: true`, `activo: true`). Un E11000 se traduce a `409 CAMPANA_ENVIO_ACTIVO`, `CAMPANA_BUZON_OCUPADO` (con `envioActivoId`/`envioActivoCampana`) o `CAMPANA_OBLIGATORIO_ACTIVO` (`errorDeDuplicado`, `admin/controllers/campanas.js:154-164`).
 - **Buzones de campaña (D6):** lista blanca `BUZONES_CAMPANA = ['info', 'legal', 'soporte']` (`admin/campanas/index.js:97-103`), remitentes `MAILER_USER_INFO` / `MAILER_USER_LEGAL` / `MAILER_USER_AYUDA_SOPORTE` (`admin/helpers/correo-campana.js:15-19`). Un envío normal sale de **un** buzón (el pedido o el predeterminado); un **obligatorio** ignora preferencias, sale por **todos** (`buzones` = los tres, `buzon: null` en el envío, reparto en turno en `destinatarios[].buzon` con `repartirBuzones`, `admin/helpers/prioridad-obligatorio.js:23-26`) y **pausa** los envíos normales activos de esos buzones (`en_pausa`, `pausadoPorEnvioId`, `pausadoPorCampana`, `pausadoDesde`); al terminar/cancelar se reanudan (`reanudarEnviosPausados`, `:60-76`).
-- **Cuota de correo (T10.2, D7/D8):** cada correo (prueba incluida) reserva cupo atómico en el documento `CuotaCorreo` del buzón (`admin/helpers/cuota-correo.js:94-137`): tope por hora en ventana deslizante de 60 min (20 normal; 40 si es obligatorio o hay un obligatorio activo en ese buzón; `maxHoraCorreo`, `admin/helpers/correo-campana.js:25`) y tope diario por buzón en día de Tlaxcala (`CAMPANAS_CORREO_MAX_DIA`, default 100; `cuota-correo.js:23`). Un rechazo `550 5.4.6` de Titan bloquea el buzón hasta la hora indicada (o 1 h si no se entiende; `horaDesbloqueo`, `correo-campana.js:75-80`). Sin cuota no sale nada y el envío pasa a `esperando_cuota` con `reanudarAt`.
-- **Elegibilidad de correo** (`elegibilidadCorreo`, `admin/helpers/correo-campana.js:35-40`): nunca a cuentas `isDeleted`, sin `correo` o `email_validated !== true`. Normal: solo `estatus: 1` y respetando `correo.sistema` (`omitido_preferencia` si lo apagó). Obligatorio: también estatus 2 y 3 e ignora preferencias.
+- **Cuota de correo (T10.2, D7/D8; reserva de avisos V4b):** cada correo (prueba incluida) reserva cupo atómico en el documento `CuotaCorreo` del buzón (`admin/helpers/cuota-correo.js:110-153`): tope por hora en ventana deslizante de 60 min (20 normal; 40 si es obligatorio o hay un obligatorio activo en ese buzón; `maxHoraCorreo`, `admin/helpers/correo-campana.js:25`) y tope diario por buzón en día de Tlaxcala (`CAMPANAS_CORREO_MAX_DIA`, default 100; `cuota-correo.js:23,30`), **con reserva para los avisos de eventos de Explorar**: en `info`, `uso: 'campana'` (campaña normal) ve `max(1, total − CORREO_RESERVA_AVISOS)` = **60** con los defaults; `legal`/`soporte` ven 100 y los usos `'aviso'` y `'obligatorio'` ven 100 (`maxDiaPorUso`, `cuota-correo.js:24,27,36-41`; `CORREO_RESERVA_AVISOS` default 40, `enteroPositivoEnv`: `0`/vacío/negativo/inválido usan 40, no se desactiva; `helpers/entero-env.js`). `reservarCuota` y `estadoCuota` reciben `uso` (sin `uso` = `'campana'`; `cuota-correo.js:110-120,190-195`); `admin/helpers/correo-campana.js:27-28` exporta `usoCorreo(obligatorio)` (`'campana'`/`'obligatorio'`) y lo usan la prueba (`admin/controllers/campanas.js:467`), el worker (`admin/helpers/worker-campanas.js:388`) y el detalle/vista previa/estado (`admin/controllers/campanas.js:201`). `usados` (hora y día) **incluye** los correos de avisos (`uso: 'aviso'`, 40/h, tope diario 100 en `info`) y por eso puede **pasar de `max`** en una campaña normal (p. ej. `usados: 65, max: 60`); el frontend debe limitar la barra al 100 % y no asumir `usados ≤ max`. Un rechazo `550 5.4.6` de Titan bloquea el buzón hasta la hora indicada (o 1 h si no se entiende; `horaDesbloqueo`, `correo-campana.js:78-83`). Sin cuota no sale nada y el envío pasa a `esperando_cuota` con `reanudarAt`.
+- **Elegibilidad de correo** (`elegibilidadCorreo`, `admin/helpers/correo-campana.js:38-43`): nunca a cuentas `isDeleted`, sin `correo` o `email_validated !== true`. Normal: solo `estatus: 1` y respetando `correo.sistema` (`omitido_preferencia` si lo apagó). Obligatorio: también estatus 2 y 3 e ignora preferencias. Los avisos de eventos (V4b) usan su propia elegibilidad en `helpers/correos-eventos.js:37-39` (estatus 1, correo validado, no eliminada; **no** mira `correo.sistema`).
 - **Texto libre (T9):** solo acciones con `textoLibre: true` (hoy `mensaje_libre/fundadores` y `mensaje_libre/todos`). El contenido lo escribe un admin y se valida en `admin/helpers/contenido-campana.js` con `crearValidadorTexto` (texto plano Unicode, topes en **unidades UTF-16**, sin caracteres de control/zero-width/bidi, solo enlaces de Google Maps dentro del texto; una sola línea en asunto/título/texto de botón; el enlace del botón es una ruta interna de TlaxApp, una URL del mismo origen que `FRONTEND_URL` normalizada a ruta, o la marca exacta `"/{perfil}"`). Se guarda normalizado, **inmutable**, en `EnvioCampana.contenido` (`admin/models/EnvioCampana.js:148-165,259-265`, con `immutable: true` en cada subcampo, incluido `textoCorto` `:155`). El worker y «reintentar fallidos» usan siempre el texto guardado, nunca el body. Una acción `textoLibre` **no se combina** con `obligatorio` (`admin/campanas/index.js:240-243`).
   - Campos y máximos (`LIMITES_CONTENIDO`, `admin/helpers/contenido-campana.js:16-24`; entrada del formulario en `CAMPOS`, `:36-43`): `asunto` 120 (1 línea, obligatorio), `titulo` 80 (1 línea, obligatorio), `mensaje` 1000 (multilínea, obligatorio; `\r\n`/`\r` → `\n`), `textoCorto` 200 (multilínea, **opcional**; ver viñeta siguiente), `boton.texto` 40 (1 línea) y `boton.enlace` 200 (ruta interna o la marca `/{perfil}`); botón es **los dos campos o ninguno** (ambos vacíos = sin botón; con uno solo, el otro es obligatorio). `infoTextoLibre` (`:46-48`) expone `{ campos: [{ campo, etiqueta, obligatorio, max, multilinea }] }` en `GET /` y `GET /:campana/estado`, en este orden: `asunto`, `titulo`, `mensaje`, `textoCorto`, `boton.texto`, `boton.enlace`.
   - **`contenido.textoCorto` (2026-12-24):** campo **opcional** (máx. 200 unidades UTF-16 tras `trim`, `multilinea: true`, misma política de `crearValidadorTexto` que `mensaje`: Unicode/emojis, rechaza controles/invisibles/bidi y URLs que no sean de Google Maps) que reemplaza a `mensaje` en el aviso **in-app** y en el **push**; el **correo lleva siempre `mensaje` completo** y nunca `textoCorto` (`admin/campanas/mensaje-libre.js:64-74`). `\r\n`/`\r` se normalizan a `\n` corriendo el normalizado antes de validar (`admin/helpers/contenido-campana.js:156-157`); omitido, `null`, vacío o solo espacios tras `trim` = sin texto corto, y `contenido` se guarda y se devuelve **sin** el campo (`:157,165`; lo reciben el controlador, el worker y «reintentar fallidos»). En `validarContenido`, la cadena de `textoCorto` es opcional porque `cadenaDeTexto` deriva `opcional = !obligatorio && !esBoton` (`:81-89`), mientras `asunto`/`titulo`/`mensaje` y los campos del botón (cuando hay botón) siguen siendo obligatorios. Un `textoCorto` inválido produce `422 VALIDATION_FAILED` con `errors[].field: 'contenido.textoCorto'` y los `code` ya existentes (`field`, `URL_NOT_ALLOWED`, `invalid`); sin códigos nuevos.
@@ -33,14 +36,14 @@ La revisión previa (2026-12-14) retiró `fundadores`; se conserva la nota hist�
   - **Marca `"/{perfil}"` en `contenido.boton.enlace` (2026-12-24):** la marca exacta `ENLACE_PERFIL = '/{perfil}'` (`admin/helpers/contenido-campana.js:30`; `REGEX_PERFIL = /^\/(?:\{|%7B)perfil(?:\}|%7D)$/i`, `:31`) hace que cada destinatario reciba el enlace a **su** perfil (`/<url>`) en el correo, el aviso in-app y el push (`enlacePara`, `:75-79`; uso en `admin/campanas/mensaje-libre.js:52` para el aviso/push y `:71` para el botón del correo). Sin botón, el aviso y el push abren `/notificaciones` (`ENLACE_POR_DEFECTO`, `mensaje-libre.js:21`). `contenido` se guarda y se devuelve con la marca tal cual (también si llegó como `/%7Bperfil%7D`, `rutaInterna` devuelve `ENLACE_PERFIL`, `:69`); la vista previa la resuelve para el destinatario del ejemplo y la prueba para la cuenta de prueba. La marca **no se combina** con otra ruta ni parámetros, y cualquier llave codificada (`%7B`/`%7D`, una o más veces de `%25`) fuera de la marca exacta se rechaza (`REGEX_LLAVE_CODIFICADA = /%(?:25)*7[BD]/i`, `:33,70`) → `422 VALIDATION_FAILED` con `errors[].field: 'contenido.boton.enlace'` y `errors[].code: 'ENLACE_NO_PERMITIDO'` (`:95-96`); ejemplos rechazados: `https://…/{perfil}/x`, `/{perfil}?a=1`, `/{url}`, `/%7Bperfil%7D/x`, `/%257Bperfil%257D`. Trade-off aceptado (QA r2): también se rechaza `%7B`/`%7D` en la query de un enlace normal (`/inicio?q=%7B`). El resto de percent-encodings legítimos (`%C3%A9`, `%20`, `%2F`, `%25`) se conservan. `textoCorto` es ortogonal a la marca: no cambia el enlace, el botón ni el `tag` del push (`mensaje-libre-<id>` / `mensaje-libre-prueba`).
   - En una acción con texto libre, `contenido` es **obligatorio** en `POST /:campana/prueba`, `POST /:campana/envios` y `POST /:campana/vista-previa` (en la vista previa GET no viaja, así que el GET de una acción `textoLibre` responde **422 `CAMPANA_TEXTO_REQUERIDO`**); en una acción de texto fijo, `contenido` está **prohibido** (`422 CAMPANA_TEXTO_NO_PERMITIDO`) salvo `undefined`/`null`.
 - **El worker procesa los envíos** (`admin/helpers/worker-campanas.js`): crear/reintentar/reenviar inciertos solo encola/actualiza y despierta al worker; el progreso se consulta con polling sobre `GET .../envios/:id`.
-- **Privacidad:** ninguna respuesta del módulo expone correos, nombres ni endpoints push; los destinatarios exponen `usuarioId`, `url`, `campos` y estado (`admin/controllers/campanas.js:8-9`); `error` de un correo se sanea con `mensajeErrorCorreo` (quita direcciones, `admin/helpers/correo-campana.js:61-69`).
+- **Privacidad:** ninguna respuesta del módulo expone correos, nombres ni endpoints push; los destinatarios exponen `usuarioId`, `url`, `campos` y estado (`admin/controllers/campanas.js:9-10`); `error` de un correo se sanea con `mensajeErrorCorreo` (quita direcciones, `admin/helpers/correo-campana.js:71-72`).
 - **Contrato frontend:** `docs/specs/SPECS-FRONTEND-CAMPANAS-PANEL.md` y `docs/specs/SPECS-FRONTEND-PANEL-CAMPANAS-CORREO.md`.
 
 ### Nota histórica — campaña `fundadores` (retirada; NINGÚN ejemplo con esa clave es ejecutable hoy)
 
 La campaña **`fundadores`** («Usuarios Fundadores») existió del 2026-11-30 al 2026-12-13 (cierre `CIERRE_FUNDADORES = 2026-12-14T05:59:59.999Z`, `helpers/usuarios-fundadores.js:15`) con dos acciones: **`aviso_recordatorio`** (permiso `campanas:enviar`, `admitePrueba: true`, no repetible) y **`otorgamiento`** (permiso `campanas:otorgar`, sin prueba, repetible, con paso previo `preparar`). Las insignias se otorgaron el **2026-12-14** y la campaña se retiró del registro (commits `7e5d6fe` + `bb01144`); su definición (`admin/campanas/fundadores.js`) y sus helpers/scripts solo existen en el historial de git (p. ej. `git show 7e5d6fe^:admin/campanas/fundadores.js`).
 
-- Cualquier petición con `fundadores` responde hoy **404** (`campanaOError`, `admin/controllers/campanas.js:224-228`), **también `GET .../envios`**: los envíos históricos de la campaña siguen en la colección `EnvioCampana` (no se borraron) pero quedaron **API-invisibles** — ninguna ruta del módulo los expone (derivado del código; no ejecutado).
+- Cualquier petición con `fundadores` responde hoy **404** (`campanaOError`, `admin/controllers/campanas.js:225-229`), **también `GET .../envios`**: los envíos históricos de la campaña siguen en la colección `EnvioCampana` (no se borraron) pero quedaron **API-invisibles** — ninguna ruta del módulo los expone (derivado del código; no ejecutado).
 - Lo de fundadores que SIGUE vivo (fuera de este módulo, **sin cambio de contrato**): `GET /api/auth/me` devuelve `data.fundador` (tras el cierre, `abierto: false` siempre; `helpers/usuarios-fundadores.js:54-66`) e `insignias` en el perfil y en el autor de posteos (`PROYECCION_INSIGNIAS`, `helpers/usuarios-fundadores.js:23`). Documentados en `auth.md`, `usuarios.md` y `posteos.md`. La campaña `mensaje_libre` tiene una acción llamada `fundadores` (audiencia por insignia), que no es la campaña retirada.
 
 ## Errores propios del módulo (clases en `errors/error-classes.js:125-203`)
@@ -60,10 +63,10 @@ La campaña **`fundadores`** («Usuarios Fundadores») existió del 2026-11-30 a
 | 422 | `CampanaDemasiadosDestinatariosError` | `CAMPANA_DEMASIADOS_DESTINATARIOS` (extras `total`, `maximo`) | Validation Failed | "Hay más destinatarios de los que admite un envío" | `:199-203` |
 
 **Códigos dentro de `422 VALIDATION_FAILED`** (en `errors[].code`, con `errors[].field`, `errors[].message`):
-- `CAMPANA_ACCION_DESCONOCIDA` — `accionOError` (`admin/controllers/campanas.js:230-238`), `field: 'accion'`, detalle general "La acción no existe en esta campaña".
-- `CAMPANA_SIN_PRUEBA` — `prueba` (`:430-434`), `field: 'accion'`, detalle "Esta acción no admite envío de prueba".
-- `CAMPANA_CONFIRMACION_OBLIGATORIO` — `crearEnvio` (`:562-570`), `field: 'confirmacionObligatorio'`, detalle "Para un aviso obligatorio escribe la palabra OBLIGATORIO"; exige el texto exacto `OBLIGATORIO`.
-- `CAMPANA_BUZON_NO_PERMITIDO` — `buzonNoPermitido` (`:114-116`, lanzado por `resolverBuzon` `:170-183`), `field: 'buzon'`, `message: "Buzón no permitido: <buzon>"`; `detail` es el motivo: "Esta acción no manda correo", "Un aviso obligatorio sale por todos los buzones: no se elige" o "El buzón no está entre los de esta acción".
+- `CAMPANA_ACCION_DESCONOCIDA` — `accionOError` (`admin/controllers/campanas.js:231-239`), `field: 'accion'`, detalle general "La acción no existe en esta campaña".
+- `CAMPANA_SIN_PRUEBA` — `prueba` (`:431-435`), `field: 'accion'`, detalle "Esta acción no admite envío de prueba".
+- `CAMPANA_CONFIRMACION_OBLIGATORIO` — `crearEnvio` (`:563-571`), `field: 'confirmacionObligatorio'`, detalle "Para un aviso obligatorio escribe la palabra OBLIGATORIO"; exige el texto exacto `OBLIGATORIO`.
+- `CAMPANA_BUZON_NO_PERMITIDO` — `buzonNoPermitido` (`:115-117`, lanzado por `resolverBuzon` `:171-184`), `field: 'buzon'`, `message: "Buzón no permitido: <buzon>"`; `detail` es el motivo: "Esta acción no manda correo", "Un aviso obligatorio sale por todos los buzones: no se elige" o "El buzón no está entre los de esta acción".
 - `CAMPANA_TEXTO_REQUERIDO` — `contenidoDeAccion` (`admin/helpers/contenido-campana.js:119`), `field: 'contenido'`, detalle "Esta acción necesita el contenido del mensaje" (acción con `textoLibre` y sin `contenido`).
 - `CAMPANA_TEXTO_NO_PERMITIDO` — `contenidoDeAccion` (`admin/helpers/contenido-campana.js:115`), `field: 'contenido'`, detalle "Esta acción tiene un texto fijo: no admite contenido" (acción de texto fijo con `contenido` no `undefined`/`null`).
 - `TEXTO_UNA_LINEA` — `admin/helpers/contenido-campana.js:88` (`cadenaDeTexto`, `:82-89`), field `contenido.asunto`/`contenido.titulo`/`contenido.boton.texto`, mensaje «El asunto/título/texto del botón debe ir en una sola línea.».
@@ -192,7 +195,7 @@ Nota: `listarCampanas` **no** incluye `repetible` (a diferencia de `GET /:campan
 
 **Descripción:** Hora del servidor, acciones permitidas ahora (con `forzable`), envío activo que ocupa cada acción, conteo de envíos completados por acción y la **cuota de correo por buzón** (los tres buzones siempre, es global). Es el primer paso del flujo de envío y la forma de comprobar que **no hay un envío activo antes de desplegar**.
 **Archivo de ruta:** `admin/routes/campanas.js:74`
-**Controlador:** `admin/controllers/campanas.js` — `estado` (`:266-321`)
+**Controlador:** `admin/controllers/campanas.js` — `estado` (`:267-322`)
 
 ### Autenticación y permisos
 - Requiere sesión del panel: **Sí**
@@ -202,7 +205,7 @@ Nota: `listarCampanas` **no** incluye `repetible` (a diferencia de `GET /:campan
 ### Parámetros de entrada
 | Ubicación | Campo | Tipo | Requerido | Validación |
 |---|---|---|---|---|
-| params | `:campana` | string | Sí | Debe existir en el registro; si no → 404 (`admin/controllers/campanas.js:224-228`) |
+| params | `:campana` | string | Sí | Debe existir en el registro; si no → 404 (`admin/controllers/campanas.js:225-229`) |
 
 Query: ninguna.
 
@@ -213,7 +216,7 @@ GET /api/v1/admin/campanas/mensaje_libre/estado
 
 ### Ejemplo de response — éxito
 - Código: **200**
-- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] (estructura en `admin/controllers/campanas.js:288-316`; campos por acción `:288-303`; `correo.buzones` `:307,190-210`; `textoLibre.campos` con `textoCorto` verificado por `test/integration/texto-corto-campanas.test.js:128-149`):
+- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] (estructura en `admin/controllers/campanas.js:289-317`; campos por acción `:289-304`; `correo.buzones` `:308,191-211`; `textoLibre.campos` con `textoCorto` verificado por `test/integration/texto-corto-campanas.test.js:128-149`):
 
 ```json
 {
@@ -258,7 +261,7 @@ GET /api/v1/admin/campanas/mensaje_libre/estado
         {
           "buzon": "info",
           "hora": { "usados": 0, "max": 20 },
-          "dia": { "usados": 0, "max": 100 },
+          "dia": { "usados": 0, "max": 60 },
           "envioActivoId": null,
           "envioActivoCampana": null,
           "bloqueadoHasta": null
@@ -285,12 +288,12 @@ GET /api/v1/admin/campanas/mensaje_libre/estado
 }
 ```
 
-Semántica: `permitido` sale de `accion.permitida({ ahora, entorno })`; `forzable` es `true` si la acción pasaría con `forzar: true` en el entorno actual (`admin/controllers/campanas.js:283-285`; por convención del módulo las definiciones solo honran `forzar` con `NODE_ENV=development`, AGENTS.md). `envioActivo` es el resumen del envío con `activo: true` de esa acción (o `null`); `completados` agrega los envíos no-prueba en `completado` (`$match` en `:273-277`). `extra` es opcional y lo define cada campaña (`DefinicionCampana.extra`); `{}` si no lo define (`:313`). `correo.buzones` (`:307,190-210`): ventana de últimos 60 min (`hora`) y día de Tlaxcala (`dia`, máximo `CAMPANAS_CORREO_MAX_DIA`, default 100); `hora.max` es **40** en los buzones de un aviso obligatorio activo (o en los tres si `obligatorio: true`) y 20 en normal; mientras un obligatorio está activo, su `envioActivoId`/`envioActivoCampana` lo ocupan los tres buzones; `bloqueadoHasta` es la hora de desbloqueo si Titan bloqueó el buzón (o `null`). `cuota` cruda no se expone aquí (`sinCrudo`, `:211`).
+Semántica: `permitido` sale de `accion.permitida({ ahora, entorno })`; `forzable` es `true` si la acción pasaría con `forzar: true` en el entorno actual (`admin/controllers/campanas.js:284-286`; por convención del módulo las definiciones solo honran `forzar` con `NODE_ENV=development`, AGENTS.md). `envioActivo` es el resumen del envío con `activo: true` de esa acción (o `null`); `completados` agrega los envíos no-prueba en `completado` (`$match` en `:274-278`). `extra` es opcional y lo define cada campaña (`DefinicionCampana.extra`); `{}` si no lo define (`:314`). `correo.buzones` (`:308,191-211`): ventana de últimos 60 min (`hora`) y día de Tlaxcala (`dia`); `hora.max` es **40** en los buzones de un aviso obligatorio activo (o en los tres si `obligatorio` de la vista previa/detalle) y 20 en normal; **`dia.max`** depende del uso (`maxDiaPorUso`, `admin/helpers/cuota-correo.js:36-41`): **60** en `info` para una campaña normal (`CAMPANAS_CORREO_MAX_DIA` 100 − `CORREO_RESERVA_AVISOS` 40) y **100** en `legal`/`soporte` o cuando hay un obligatorio activo (los tres pasan a `uso: 'obligatorio'`); `usados` incluye los avisos de eventos de `info` y **puede superar `max`** (limitar la barra al 100 %); mientras un obligatorio está activo, su `envioActivoId`/`envioActivoCampana` lo ocupan los tres buzones; `bloqueadoHasta` es la hora de desbloqueo si Titan bloqueó el buzón (o `null`). `cuota` cruda no se expone aquí (`sinCrudo`, `:212`).
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde |
 |---|---|---|---|---|
-| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" | `admin/controllers/campanas.js:226` |
+| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" | `admin/controllers/campanas.js:227` |
 | 401 | `UNAUTHORIZED` | Authentication Required | idem tabla común | `admin/middlewares/verificar-sesion.js:38,42,49,57` |
 | 403 | `FORBIDDEN` | Forbidden | idem tabla común | `verificar-sesion.js:53`; `verificar-permiso.js:26` |
 | 429 | `ADMIN_CAMPANAS_BLOCKED` | Rate Limit Exceeded | "Demasiadas consultas a campañas, intentalo de nuevo en 15 minutos" | `admin/middlewares/rate-limiter.js:158-162` |
@@ -300,7 +303,8 @@ Semántica: `permitido` sale de `accion.permitida({ ahora, entorno })`; `forzabl
 - Decidir siempre por `permitido`/`code`, no por `motivo` (el texto del motivo no es contrato).
 - Antes de desplegar backend, verificar aquí que `envioActivo` sea `null` en todas las acciones y que no haya envíos en `en_pausa`/`esperando_cuota`/`en_curso`.
 - `correo.buzones` siempre trae los tres (`info`, `legal`, `soporte`) porque la cuota es global entre campañas; úsalo para mostrar cuota disponible/bloqueo de Titan.
-- Un aviso obligatorio activo sube `hora.max` a 40 en los tres buzones y aparece como ocupante de cada uno.
+- Un aviso obligatorio activo sube `hora.max` a 40 y `dia.max` a 100 en los tres buzones y aparece como ocupante de cada uno.
+- **`dia.max` de `info` es 60 en una campaña normal** (desde 2026-12-29; 100 en `legal`/`soporte`). Los 40 restantes están apartados para los avisos de eventos de Explorar (`CORREO_RESERVA_AVISOS`; no se puede desactivar por env). `usados` es global del buzón e incluye esos avisos: puede llegar a `usados > max`; limita la barra al 100 % y no muestres un porcentaje negativo.
 - `textoLibre.campos` de cada acción de texto libre incluye `textoCorto` (`obligatorio: false`, `max: 200`, `multilinea: true`) en cuarto lugar, igual que en `GET /`; el panel debe leer los campos de aquí para el formulario de envío.
 
 ---
@@ -309,7 +313,7 @@ Semántica: `permitido` sale de `accion.permitida({ ahora, entorno })`; `forzabl
 
 **Descripción:** Vista previa de la selección que se enviaría: mismo cálculo que el envío, sin escribir nada. `total` de la respuesta es el valor que debe ir en `confirmacion` del POST `/envios`. Agrega `maxDestinatarios` (2000) y, si la acción tiene canal `correo`, el bloque `correo` (elegibilidad, cuota, estimación y ejemplo renderizado).
 **Archivo de ruta:** `admin/routes/campanas.js:77-87`
-**Controlador:** `admin/controllers/campanas.js` — `vistaPrevia` (`:408-413`) → `responderVistaPrevia` (`:371-405`); la selección la calcula `DefinicionAccion.vistaPrevia` de la acción (`admin/campanas/index.js:57`) y el bloque de correo `vistaPreviaCorreo` (`admin/controllers/campanas.js:330-368`)
+**Controlador:** `admin/controllers/campanas.js` — `vistaPrevia` (`:409-414`) → `responderVistaPrevia` (`:372-406`); la selección la calcula `DefinicionAccion.vistaPrevia` de la acción (`admin/campanas/index.js:57`) y el bloque de correo `vistaPreviaCorreo` (`admin/controllers/campanas.js:331-369`)
 
 ### Autenticación y permisos
 - Requiere sesión del panel: **Sí**
@@ -319,10 +323,10 @@ Semántica: `permitido` sale de `accion.permitida({ ahora, entorno })`; `forzabl
 ### Parámetros de entrada
 | Ubicación | Campo | Tipo | Requerido | Validación exacta |
 |---|---|---|---|---|
-| query | `accion` | string | Sí | `matches(/^[a-z0-9_]{1,40}$/)` (`admin/routes/campanas.js:25,34-35`); debe existir en la campaña → si no, 422 `CAMPANA_ACCION_DESCONOCIDA` (`admin/controllers/campanas.js:231-237`) |
+| query | `accion` | string | Sí | `matches(/^[a-z0-9_]{1,40}$/)` (`admin/routes/campanas.js:25,34-35`); debe existir en la campaña → si no, 422 `CAMPANA_ACCION_DESCONOCIDA` (`admin/controllers/campanas.js:232-238`) |
 | query | `excluir` | string | No (`optional({ values: 'falsy' })`) | Hasta `MAX_EXCLUIDOS` = **200** URLs de perfil separadas por coma; cada una debe cumplir `^[a-z0-9-]{1,60}$` tras `trim` (`excluirValido`, `:29-32`); no pasa a minúsculas en la validación (una URL con mayúsculas da 422) |
-| query | `forzar` | string | No | `'true'` \| `'false'` (`:84`); se pasa a `accion.permitida` (`admin/controllers/campanas.js:378`) y, por convención del módulo, solo surte efecto con `NODE_ENV=development` en acciones de fecha (AGENTS.md) |
-| query | `buzon` | string | No | `optional({ values: 'falsy' }).isString()` (`:85`); debe ser uno de los `buzones` de la acción (default el predeterminado; en acción obligatoria no se elige → 422 `CAMPANA_BUZON_NO_PERMITIDO`); en acción sin correo, cualquier valor → 422 `CAMPANA_BUZON_NO_PERMITIDO` (`resolverBuzon`, `admin/controllers/campanas.js:170-183`) |
+| query | `forzar` | string | No | `'true'` \| `'false'` (`:84`); se pasa a `accion.permitida` (`admin/controllers/campanas.js:379`) y, por convención del módulo, solo surte efecto con `NODE_ENV=development` en acciones de fecha (AGENTS.md) |
+| query | `buzon` | string | No | `optional({ values: 'falsy' }).isString()` (`:85`); debe ser uno de los `buzones` de la acción (default el predeterminado; en acción obligatoria no se elige → 422 `CAMPANA_BUZON_NO_PERMITIDO`); en acción sin correo, cualquier valor → 422 `CAMPANA_BUZON_NO_PERMITIDO` (`resolverBuzon`, `admin/controllers/campanas.js:171-184`) |
 
 ### Ejemplo de request
 ```
@@ -332,7 +336,7 @@ GET /api/v1/admin/campanas/desarrollo_correo/vista-previa?accion=aviso_normal&ex
 
 ### Ejemplo de response — éxito
 - Código: **200**
-- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] (estructura en `admin/controllers/campanas.js:386-401,330-367`; forma de `resumen`/`ejemplos`/`problemas` en el typedef `VistaPrevia`, `admin/campanas/index.js:24-30`):
+- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] (estructura en `admin/controllers/campanas.js:387-402,331-368`; forma de `resumen`/`ejemplos`/`problemas` en el typedef `VistaPrevia`, `admin/campanas/index.js:24-30`):
 
 ```json
 {
@@ -362,7 +366,7 @@ GET /api/v1/admin/campanas/desarrollo_correo/vista-previa?accion=aviso_normal&ex
       "buzon": "info",
       "buzones": ["info"],
       "cuota": [
-        { "buzon": "info", "hora": { "usados": 0, "max": 20 }, "dia": { "usados": 0, "max": 100 }, "envioActivoId": null, "envioActivoCampana": null, "bloqueadoHasta": null }
+        { "buzon": "info", "hora": { "usados": 0, "max": 20 }, "dia": { "usados": 0, "max": 60 }, "envioActivoId": null, "envioActivoCampana": null, "bloqueadoHasta": null }
       ],
       "estimacion": { "horas": 1, "dias": 1, "terminaAprox": "2026-12-24T19:35:25.000Z" },
       "ejemplos": [
@@ -374,27 +378,27 @@ GET /api/v1/admin/campanas/desarrollo_correo/vista-previa?accion=aviso_normal&ex
 ```
 
 - `resumen`, `ejemplos` y `destinatarios[].campos` los define cada acción en su `vistaPrevia`. En `mensaje_libre`, `resumen` incluye `destinatarios`, `excluidos`, `sin_url` (si hay URLs inválidas omitidas) y `push` (con push estimado); `ejemplos` incluye «Aviso en la app» y «Push» (si hay al menos un destinatario).
-- El bloque `correo` (`admin/controllers/campanas.js:356-365`) solo está si `correo.canales.includes('correo')`: `destinatarios` = cuántos recibirían correo (`elegible === 'ok'`), `sinCorreoPorPreferencia` = cuántos quedarían `omitido_preferencia`, `buzon` = buzón resuelto (`null` en obligatorio), `buzones` = array de buzones que usa el envío (`[buzon]` normal; los tres en obligatorio), `cuota` = filas de cuota sin el campo crudo, `estimacion` = `{ horas, dias, terminaAprox }` (`admin/helpers/estimacion-correo.js:70-79`), `ejemplos` = `[{ etiqueta: 'Ejemplo', url, asunto, html }]` (uno solo; el HTML se muestra en un iframe con `sandbox=""`; no se valida como HTML seguro, es contenido de admin). Una plantilla de correo que lanza se reporta como `{ url, problemas: ["Correo: <mensaje>"] }` en `problemas` (sin 500), salvo que la acción ya haya reportado el mismo mensaje (`reportados`, `:350-354`).
-- Si `problemas` **no** está vacío, el envío será rechazado (`POST /envios` responde 422 `CAMPANA_TEXTOS_INVALIDOS` con esos `problemas`, `admin/controllers/campanas.js:594`).
+- El bloque `correo` (`admin/controllers/campanas.js:357-366`) solo está si `correo.canales.includes('correo')`: `destinatarios` = cuántos recibirían correo (`elegible === 'ok'`), `sinCorreoPorPreferencia` = cuántos quedarían `omitido_preferencia`, `buzon` = buzón resuelto (`null` en obligatorio), `buzones` = array de buzones que usa el envío (`[buzon]` normal; los tres en obligatorio), `cuota` = filas de cuota sin el campo crudo (`dia.max` **60** en `info` normal, **100** en `legal`/`soporte` o con obligatorio activo; `usados` puede superar `max` porque comparte el buzón `info` con los avisos de eventos), `estimacion` = `{ horas, dias, terminaAprox }` (`admin/helpers/estimacion-correo.js:70-79`), `ejemplos` = `[{ etiqueta: 'Ejemplo', url, asunto, html }]` (uno solo; el HTML se muestra en un iframe con `sandbox=""`; no se valida como HTML seguro, es contenido de admin). Una plantilla de correo que lanza se reporta como `{ url, problemas: ["Correo: <mensaje>"] }` en `problemas` (sin 500), salvo que la acción ya haya reportado el mismo mensaje (`reportados`, `:351-355`).
+- Si `problemas` **no** está vacío, el envío será rechazado (`POST /envios` responde 422 `CAMPANA_TEXTOS_INVALIDOS` con esos `problemas`, `admin/controllers/campanas.js:595`).
 - `total` puede superar `maxDestinatarios` (2000): la vista previa no falla, pero `POST /envios` responde 422 `CAMPANA_DEMASIADOS_DESTINATARIOS` y el panel debe deshabilitar «Enviar» cuando `total > maxDestinatarios`.
-- En una acción con `textoLibre`, este GET responde **422 `CAMPANA_TEXTO_REQUERIDO`** (`contenidoDeAccion`, `admin/helpers/contenido-campana.js:112-121` vía `admin/controllers/campanas.js:375`): hay que usar `POST /:campana/vista-previa` (el `textoCorto` del texto libre viaja solo en el body del `POST` y el GET no lo puede recibir).
+- En una acción con `textoLibre`, este GET responde **422 `CAMPANA_TEXTO_REQUERIDO`** (`contenidoDeAccion`, `admin/helpers/contenido-campana.js:112-121` vía `admin/controllers/campanas.js:376`): hay que usar `POST /:campana/vista-previa` (el `textoCorto` del texto libre viaja solo en el body del `POST` y el GET no lo puede recibir).
 - Nota: la vista previa **no** exige `permitido: true` para responder; la condición se informa (el bloqueo real ocurre en `POST /envios` y `POST /prueba`).
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde |
 |---|---|---|---|---|
-| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" | `admin/controllers/campanas.js:226` |
+| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" | `admin/controllers/campanas.js:227` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación" + `errors[].field` (accion/excluir/forzar/buzon) | `middlewares/validar-campos.js:28` vía `validarCampos` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "La acción no existe en esta campaña", `errors[0].code: CAMPANA_ACCION_DESCONOCIDA` | `admin/controllers/campanas.js:233-235` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "La acción no existe en esta campaña", `errors[0].code: CAMPANA_ACCION_DESCONOCIDA` | `admin/controllers/campanas.js:234-236` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "Esta acción necesita el contenido del mensaje", `errors[0].code: CAMPANA_TEXTO_REQUERIDO`, `field: 'contenido'` | `admin/helpers/contenido-campana.js:119` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "Esta acción tiene un texto fijo: no admite contenido" (`CAMPANA_TEXTO_NO_PERMITIDO`) — no aplica al GET (no envía `contenido`) | `contenido-campana.js:115` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | Motivo de `buzonNoPermitido` ("Esta acción no manda correo" / "Un aviso obligatorio sale por todos los buzones: no se elige" / "El buzón no está entre los de esta acción"), `errors[0].code: CAMPANA_BUZON_NO_PERMITIDO`, `field: 'buzon'` | `admin/controllers/campanas.js:114-116,170-183,380` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | Motivo de `buzonNoPermitido` ("Esta acción no manda correo" / "Un aviso obligatorio sale por todos los buzones: no se elige" / "El buzón no está entre los de esta acción"), `errors[0].code: CAMPANA_BUZON_NO_PERMITIDO`, `field: 'buzon'` | `admin/controllers/campanas.js:115-117,171-184,381` |
 | 401 / 403 | tabla común | — | — | `verificar-sesion.js`; `verificar-permiso.js:26` |
 | 429 | `ADMIN_CAMPANAS_BLOCKED` | Rate Limit Exceeded | "Demasiadas consultas a campañas, intentalo de nuevo en 15 minutos" | `admin/middlewares/rate-limiter.js:158-162` |
 
 ### Notas para el Frontend
 - Flujo obligatorio antes de `POST /envios`: pedir la vista previa con la misma `accion` y los mismos excluidos, y usar `data.total` como `confirmacion`. Si `problemas` trae algo o `total > maxDestinatarios`, no habilitar el envío.
-- `excluir` como query es un string `a,b,c`; en `POST /envios` el equivalente es el arreglo `excluidos`. En el GET la validación es sensible a mayúsculas (422 si la URL tiene mayúsculas); el controlador normaliza a minúsculas lo ya válido (`parsearExcluir`, `admin/controllers/campanas.js:102-104`).
+- `excluir` como query es un string `a,b,c`; en `POST /envios` el equivalente es el arreglo `excluidos`. En el GET la validación es sensible a mayúsculas (422 si la URL tiene mayúsculas); el controlador normaliza a minúsculas lo ya válido (`parsearExcluir`, `admin/controllers/campanas.js:103-105`).
 - `buzon` en query solo se admite si la acción tiene correo normal (no obligatoria); un valor no permitido responde 422 `CAMPANA_BUZON_NO_PERMITIDO` con `detail` de motivo.
 - Sin correos, nombres ni endpoints push (privacidad por diseño). `correo.ejemplos[0].html` es HTML de plantilla del servidor: renderízalo en iframe `sandbox=""`.
 
@@ -404,7 +408,7 @@ GET /api/v1/admin/campanas/desarrollo_correo/vista-previa?accion=aviso_normal&ex
 
 **Descripción:** La misma vista previa que el GET pero con los datos en el body (el texto libre no cabe en la URL ni debe quedar en logs). **Obligatoria** en acciones con `textoLibre` (`contenido`); no escribe nada, así que usa permiso y limiter de **lectura**.
 **Archivo de ruta:** `admin/routes/campanas.js:91-99`
-**Controlador:** `admin/controllers/campanas.js` — `vistaPreviaConTexto` (`:417-423`) → `responderVistaPrevia` (`:371-405`); valida `contenido` con `validarContenido` (`admin/helpers/contenido-campana.js:131-172`) montado tras `validarCampos`
+**Controlador:** `admin/controllers/campanas.js` — `vistaPreviaConTexto` (`:418-424`) → `responderVistaPrevia` (`:372-406`); valida `contenido` con `validarContenido` (`admin/helpers/contenido-campana.js:131-172`) montado tras `validarCampos`
 
 ### Autenticación y permisos
 - Requiere sesión del panel: **Sí**
@@ -450,7 +454,7 @@ Validación de `contenido` (solo se ejecuta si la acción tiene `textoLibre` y `
 
 ### Ejemplo de response — éxito
 - Código: **200**
-- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] — misma forma que el GET (`admin/controllers/campanas.js:386-401`), con `maxDestinatarios` y bloque `correo` si la acción tiene canal correo; en `mensaje_libre` (con `boton.enlace: "/{perfil}"`, la vista previa resuelve el botón al perfil del destinatario del ejemplo — `url-b` abajo — y en `correo.ejemplos[0]`; también se admiten rutas internas como `"/inicio"` o `"/inicio?orden=recientes"`):
+- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] — misma forma que el GET (`admin/controllers/campanas.js:387-402`), con `maxDestinatarios` y bloque `correo` si la acción tiene canal correo; en `mensaje_libre` (con `boton.enlace: "/{perfil}"`, la vista previa resuelve el botón al perfil del destinatario del ejemplo — `url-b` abajo — y en `correo.ejemplos[0]`; también se admiten rutas internas como `"/inicio"` o `"/inicio?orden=recientes"`):
 
 ```json
 {
@@ -482,7 +486,7 @@ Validación de `contenido` (solo se ejecuta si la acción tiene `textoLibre` y `
       "buzon": "info",
       "buzones": ["info"],
       "cuota": [
-        { "buzon": "info", "hora": { "usados": 0, "max": 20 }, "dia": { "usados": 0, "max": 100 }, "envioActivoId": null, "envioActivoCampana": null, "bloqueadoHasta": null }
+        { "buzon": "info", "hora": { "usados": 0, "max": 20 }, "dia": { "usados": 0, "max": 60 }, "envioActivoId": null, "envioActivoCampana": null, "bloqueadoHasta": null }
       ],
       "estimacion": { "horas": 1, "dias": 1, "terminaAprox": "2026-12-24T19:35:25.000Z" },
       "ejemplos": [
@@ -496,13 +500,13 @@ Validación de `contenido` (solo se ejecuta si la acción tiene `textoLibre` y `
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde |
 |---|---|---|---|---|
-| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" | `admin/controllers/campanas.js:226` |
+| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" | `admin/controllers/campanas.js:227` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación" + `errors[].field` (accion/excluidos/forzar/buzon) | `middlewares/validar-campos.js:28` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "La acción no existe en esta campaña", `errors[0].code: CAMPANA_ACCION_DESCONOCIDA` | `admin/controllers/campanas.js:233-235` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "La acción no existe en esta campaña", `errors[0].code: CAMPANA_ACCION_DESCONOCIDA` | `admin/controllers/campanas.js:234-236` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "Esta acción necesita el contenido del mensaje", `errors[0].code: CAMPANA_TEXTO_REQUERIDO`, `field: 'contenido'` | `admin/helpers/contenido-campana.js:119` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "Esta acción tiene un texto fijo: no admite contenido", `errors[0].code: CAMPANA_TEXTO_NO_PERMITIDO`, `field: 'contenido'` | `contenido-campana.js:115` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación" + `errors[]` de `contenido` (`field` `contenido.asunto`/`titulo`/`mensaje`/`textoCorto`/`boton.texto`/`boton.enlace`, codes `field`, `TEXTO_UNA_LINEA`, `URL_NOT_ALLOWED`, `ENLACE_NO_PERMITIDO` —también para variantes combinadas de `/{perfil}` y llaves codificadas `%7B`/`%7D` fuera de la marca exacta—, `invalid`) | `admin/helpers/contenido-campana.js:131-172` (`ENLACE_NO_PERMITIDO` en `:95-96`, `rutaInterna` `:58-72`, `textoCorto` máx. 200 en `:20,40`); `middlewares/validar-texto.js:88-99` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | Motivo de `buzonNoPermitido`, `errors[0].code: CAMPANA_BUZON_NO_PERMITIDO`, `field: 'buzon'` | `admin/controllers/campanas.js:114-116,170-183,380` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | Motivo de `buzonNoPermitido`, `errors[0].code: CAMPANA_BUZON_NO_PERMITIDO`, `field: 'buzon'` | `admin/controllers/campanas.js:115-117,171-184,381` |
 | 401 / 403 | tabla común | — | — | `verificar-sesion.js`; `verificar-permiso.js:26` |
 | 429 | `ADMIN_CAMPANAS_BLOCKED` | Rate Limit Exceeded | "Demasiadas consultas a campañas, intentalo de nuevo en 15 minutos" | `admin/middlewares/rate-limiter.js:158-162` |
 
@@ -520,22 +524,22 @@ Validación de `contenido` (solo se ejecuta si la acción tiene `textoLibre` y `
 
 **Descripción:** Envía el aviso real (canales de la acción; in-app + push + correo si la acción tiene correo) a **una sola cuenta activa** y registra el envío con `prueba: true` — nunca ocupa la acción, ni el buzón, ni cuenta como «ya enviada». Con correo consume 1 de cuota del buzón (sin cuota: `409 CAMPANA_CUOTA_AGOTADA`, no sale nada).
 **Archivo de ruta:** `admin/routes/campanas.js:102-110`
-**Controlador:** `admin/controllers/campanas.js` — `prueba` (`:426-549`)
+**Controlador:** `admin/controllers/campanas.js` — `prueba` (`:427-550`)
 
 ### Autenticación y permisos
 - Requiere sesión del panel: **Sí**
-- Permiso: **`campanas:enviar`** (fijo, `admin/routes/campanas.js:66,102`) **+** si la acción es `obligatorio`, además **`campanas:correo_obligatorio`** (`permisoDePrueba`, `admin/controllers/campanas.js:885-889`; `admin/routes/campanas.js:104`) — no pide la palabra `OBLIGATORIO`.
+- Permiso: **`campanas:enviar`** (fijo, `admin/routes/campanas.js:66,102`) **+** si la acción es `obligatorio`, además **`campanas:correo_obligatorio`** (`permisoDePrueba`, `admin/controllers/campanas.js:886-890`; `admin/routes/campanas.js:104`) — no pide la palabra `OBLIGATORIO`.
 - Cadena: `verificarSesionAdmin` → `verificarPermisoAdmin('campanas:enviar')` → `adminCampanasEscrituraLimiter` → `permisoDePrueba` → validaciones → `validarCampos` → `validarContenido` → controlador (`admin/routes/campanas.js:66,102-110`)
 
 ### Parámetros de entrada
 | Ubicación | Campo | Tipo | Requerido | Validación exacta |
 |---|---|---|---|---|
-| body | `accion` | string | Sí | `matches(/^[a-z0-9_]{1,40}$/)`; debe existir en la campaña (422 `CAMPANA_ACCION_DESCONOCIDA`) y tener `admitePrueba: true` (422 `CAMPANA_SIN_PRUEBA`, `admin/controllers/campanas.js:430-434`) |
+| body | `accion` | string | Sí | `matches(/^[a-z0-9_]{1,40}$/)`; debe existir en la campaña (422 `CAMPANA_ACCION_DESCONOCIDA`) y tener `admitePrueba: true` (422 `CAMPANA_SIN_PRUEBA`, `admin/controllers/campanas.js:431-435`) |
 | body | `url` | string | Sí | `isString().trim().toLowerCase().matches(/^[a-z0-9-]{1,60}$/)` (`admin/routes/campanas.js:106`) |
 | body | `buzon` | string \| null | No | `optional({ values: 'null' }).isString()` (`:107`); normal: uno de los buzones de la acción (default predeterminado); obligatoria: uno de los tres (default `info`); sin correo: prohibido (422 `CAMPANA_BUZON_NO_PERMITIDO`) |
 | body | `contenido` | object | **Sí en acciones con `textoLibre`**; prohibido en acciones de texto fijo | Igual que en `POST /:campana/vista-previa` (validación y normalización en `admin/helpers/contenido-campana.js:131-172`; se normaliza también aquí; `textoCorto` opcional máx. 200 multilínea y `boton.enlace` admite la marca exacta `"/{perfil}"`) |
 
-Condiciones de negocio (antes de enviar; `admin/controllers/campanas.js:435-471`): acción permitida (`exigirPermitida`, 409 `CAMPANA_FUERA_DE_FECHA`); si tiene correo y el destinatario es elegible (`elegible === 'ok'`) reserva 1 de cuota del buzón (`reservarCuota`, `admin/helpers/cuota-correo.js:94-137`) con tope `maxHoraCorreo(correo.obligatorio)` (20 o 40); si la notificación in-app falla no se envía el correo y se libera la reserva; si el envío de correo falla se clasifica el error (`clasificarErrorCorreo`, `admin/helpers/correo-campana.js:51-59`): cuota → se bloquea el buzón hasta `horaDesbloqueo`, no `incierto` → se libera la reserva; el estado final del destinatario es `enviado` salvo fallo.
+Condiciones de negocio (antes de enviar; `admin/controllers/campanas.js:436-472`): acción permitida (`exigirPermitida`, 409 `CAMPANA_FUERA_DE_FECHA`); si tiene correo y el destinatario es elegible (`elegible === 'ok'`) reserva 1 de cuota del buzón (`reservarCuota`, `admin/helpers/cuota-correo.js:110-153`) con tope `maxHoraCorreo(correo.obligatorio)` (20 o 40) y `uso: usoCorreo(correo.obligatorio)` (`'campana'` o `'obligatorio'`; `admin/helpers/correo-campana.js:28`, usado en `admin/controllers/campanas.js:467`): en `info` una prueba normal consume del tope diario de **60** (no del apartado para avisos); si la notificación in-app falla no se envía el correo y se libera la reserva; si el envío de correo falla se clasifica el error (`clasificarErrorCorreo`, `admin/helpers/correo-campana.js:54-62`): cuota → se bloquea el buzón hasta `horaDesbloqueo`, no `incierto` → se libera la reserva; el estado final del destinatario es `enviado` salvo fallo.
 
 ### Ejemplo de request
 ```json
@@ -556,7 +560,7 @@ Condiciones de negocio (antes de enviar; `admin/controllers/campanas.js:435-471`
 
 ### Ejemplo de response — éxito
 - Código: **201**
-- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] (`resumenEnvio` + `destinatarios` en `admin/controllers/campanas.js:59-99,541-545`):
+- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] (`resumenEnvio` + `destinatarios` en `admin/controllers/campanas.js:60-100,542-546`):
 
 ```json
 {
@@ -617,30 +621,30 @@ Condiciones de negocio (antes de enviar; `admin/controllers/campanas.js:435-471`
 
 - `destinatarios[0].campos` son las columnas propias de la acción (`DefinicionAccion.columnas`, `admin/campanas/index.js:52`); el destinatario de prueba lo construye `destinatarioDePrueba` (`:63-64`, exigido por `registrarCampana` si `admitePrueba`, `:232-234`). En `mensaje_libre`, `campos` es `{ push: true|false }` (`admin/campanas/cuentas-activas.js:21-25`).
 - Si la notificación no se crea (`notificar()` falla) responde **201 igual** con `msg: "El aviso de prueba no se pudo enviar completo"`, `estado: "fallido"`, `totales.fallidos: 1`, `destinatarios[0].estado: "fallido"` y `error` (hasta 500 chars, sin direcciones). El frontend debe mirar `data.estado`, no solo el status HTTP.
-- Un fallo de correo con `calificarErrorCorreo` `incierto` deja `destinatarios[0].correo: "incierto"` y `totales.inciertos: 1` (`:499-501,524-526`); `omitido_preferencia` deja `correo: "omitido_preferencia"` y `totales.correosOmitidos: 1` (`:489-491`).
-- En acción obligatoria, `notificar()` se llama con `soloActivos: false` (`:477`) y `totales` / `destinatarios` reflejan los tres canales; el reparto entre buzones aplica solo al **envío**, la prueba sale por un único buzón (`:442`).
+- Un fallo de correo con `calificarErrorCorreo` `incierto` deja `destinatarios[0].correo: "incierto"` y `totales.inciertos: 1` (`:500-502,525-527`); `omitido_preferencia` deja `correo: "omitido_preferencia"` y `totales.correosOmitidos: 1` (`:490-492`).
+- En acción obligatoria, `notificar()` se llama con `soloActivos: false` (`:478`) y `totales` / `destinatarios` reflejan los tres canales; el reparto entre buzones aplica solo al **envío**, la prueba sale por un único buzón (`:443`).
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde |
 |---|---|---|---|---|
-| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" | `admin/controllers/campanas.js:226` |
-| 404 | `NOT_FOUND` | Resource Not Found | "No hay una cuenta activa con la URL «<url>»" | `admin/controllers/campanas.js:445` |
-| 409 | `CAMPANA_FUERA_DE_FECHA` | Conflict | motivo literal de la acción (`accion.permitida`) | `admin/controllers/campanas.js:259,437` |
-| 409 | `CAMPANA_CUOTA_AGOTADA` | Conflict | "Sin cuota de correo en <buzon> hasta <ISO>" (extras `reanudarAt`) | `admin/controllers/campanas.js:467` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "La acción no existe en esta campaña" (`errors[0].code: CAMPANA_ACCION_DESCONOCIDA`) | `admin/controllers/campanas.js:233-235` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "Esta acción no admite envío de prueba", `errors[0].code: CAMPANA_SIN_PRUEBA` | `admin/controllers/campanas.js:431-433` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "Esta acción necesita el contenido del mensaje" / "Esta acción tiene un texto fijo: no admite contenido" (`CAMPANA_TEXTO_REQUERIDO` / `CAMPANA_TEXTO_NO_PERMITIDO`) | `admin/helpers/contenido-campana.js:112-121` vía `:435` |
+| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" | `admin/controllers/campanas.js:227` |
+| 404 | `NOT_FOUND` | Resource Not Found | "No hay una cuenta activa con la URL «<url>»" | `admin/controllers/campanas.js:446` |
+| 409 | `CAMPANA_FUERA_DE_FECHA` | Conflict | motivo literal de la acción (`accion.permitida`) | `admin/controllers/campanas.js:260,438` |
+| 409 | `CAMPANA_CUOTA_AGOTADA` | Conflict | "Sin cuota de correo en <buzon> hasta <ISO>" (extras `reanudarAt`) | `admin/controllers/campanas.js:468` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "La acción no existe en esta campaña" (`errors[0].code: CAMPANA_ACCION_DESCONOCIDA`) | `admin/controllers/campanas.js:234-236` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "Esta acción no admite envío de prueba", `errors[0].code: CAMPANA_SIN_PRUEBA` | `admin/controllers/campanas.js:432-434` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "Esta acción necesita el contenido del mensaje" / "Esta acción tiene un texto fijo: no admite contenido" (`CAMPANA_TEXTO_REQUERIDO` / `CAMPANA_TEXTO_NO_PERMITIDO`) | `admin/helpers/contenido-campana.js:112-121` vía `:436` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | Errores de `contenido` (`field` `contenido.*`, incluido `contenido.textoCorto`; codes `field`, `TEXTO_UNA_LINEA`, `URL_NOT_ALLOWED`, `ENLACE_NO_PERMITIDO` —también por variantes combinadas de `/{perfil}` o llaves codificadas `%7B`/`%7D`—, `invalid`) | `contenido-campana.js:131-172` (`ENLACE_NO_PERMITIDO` `:95-96`) |
-| 422 | `VALIDATION_FAILED` | Validation Failed | Motivo de `buzonNoPermitido`, `errors[0].code: CAMPANA_BUZON_NO_PERMITIDO` | `admin/controllers/campanas.js:114-116,170-183,442` |
-| 422 | `CAMPANA_TEXTOS_INVALIDOS` | Validation Failed | mensaje literal del error de `armarAviso`/`armarCorreo` lanzado por la definición, con `extras.problemas: [{ url, problemas: [mensaje] }]` (`campana` `CampanaTextosInvalidosError`, no `ValidationError`: no trae `errors[]`) | `admin/controllers/campanas.js:447-453` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | Motivo de `buzonNoPermitido`, `errors[0].code: CAMPANA_BUZON_NO_PERMITIDO` | `admin/controllers/campanas.js:115-117,171-184,443` |
+| 422 | `CAMPANA_TEXTOS_INVALIDOS` | Validation Failed | mensaje literal del error de `armarAviso`/`armarCorreo` lanzado por la definición, con `extras.problemas: [{ url, problemas: [mensaje] }]` (`campana` `CampanaTextosInvalidosError`, no `ValidationError`: no trae `errors[]`) | `admin/controllers/campanas.js:448-454` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación" (accion/url/buzon) | `validarCampos` (`middlewares/validar-campos.js:28`) |
-| 401 / 403 | tabla común | — | "No tienes el permiso requerido: campanas:enviar" / "No tienes el permiso requerido: campanas:correo_obligatorio" (prueba de acción obligatoria sin permiso) | `verificar-sesion.js`; `verificar-permiso.js:26`; `admin/controllers/campanas.js:885-889` |
+| 401 / 403 | tabla común | — | "No tienes el permiso requerido: campanas:enviar" / "No tienes el permiso requerido: campanas:correo_obligatorio" (prueba de acción obligatoria sin permiso) | `verificar-sesion.js`; `verificar-permiso.js:26`; `admin/controllers/campanas.js:886-890` |
 | 429 | `ADMIN_CAMPANAS_BLOCKED` | Rate Limit Exceeded | "Demasiadas acciones de campañas, intentalo de nuevo en 15 minutos" | `admin/middlewares/rate-limiter.js:177-181` |
 
 ### Notas para el Frontend
 - **Efecto secundario real:** envía aviso(s) reales a la cuenta indicada: in-app + push (tipo `sistema`, con `enlace`) y, si la acción tiene canal `correo`, un correo real desde `buzon` (con cuota). Solo acciones con `admitePrueba: true` — hoy `mensaje_libre` (ambas) y `desarrollo_correo` (ambas, solo dev). Se descubre con `GET /campanas`.
-- La prueba se guarda en el historial con `prueba: true` y **no** bloquea `POST /envios` (los índices únicos solo aplican a `activo: true`, y una prueba se crea ya terminada — `admin/controllers/campanas.js:514`).
-- `GET /estado` sigue mostrando `completados: { total: 0 }` tras una prueba: el agregado de `completados` excluye `prueba: true` (`:274`).
+- La prueba se guarda en el historial con `prueba: true` y **no** bloquea `POST /envios` (los índices únicos solo aplican a `activo: true`, y una prueba se crea ya terminada — `admin/controllers/campanas.js:515`).
+- `GET /estado` sigue mostrando `completados: { total: 0 }` tras una prueba: el agregado de `completados` excluye `prueba: true` (`:275`).
 - En acción obligatoria, la prueba exige `campanas:correo_obligatorio` (403 si falta) pero no la palabra `OBLIGATORIO`; el `buzon` de la prueba puede ser `info`, `legal` o `soporte` (default `info`).
 - Con texto libre, enviar `contenido`; sin cuota en el buzón recibirás 409 `CAMPANA_CUOTA_AGOTADA` con `reanudarAt` (no salió nada, ni in-app).
 - Con `boton.enlace: "/{perfil}"`, la prueba resuelve el enlace al perfil de la cuenta indicada en `url` en los tres canales (in-app, push y correo); `data.contenido` devuelve la marca canónica `"/{perfil}"`, no la URL resuelta.
@@ -652,28 +656,28 @@ Condiciones de negocio (antes de enviar; `admin/controllers/campanas.js:435-471`
 
 **Descripción:** Crea un envío (202): valida ventana/estado de la acción, recalcula la selección en el servidor como snapshot y deja el envío `pendiente` para que el worker lo procese en segundo plano. Un envío obligatorio reparte destinatarios entre los tres buzones y pausa los envíos normales activos; el cuerpo debe llevar la palabra exacta `OBLIGATORIO` en `confirmacionObligatorio`.
 **Archivo de ruta:** `admin/routes/campanas.js:113-128`
-**Controlador:** `admin/controllers/campanas.js` — `crearEnvio` (`:552-650`)
+**Controlador:** `admin/controllers/campanas.js` — `crearEnvio` (`:553-651`)
 
 ### Autenticación y permisos
 - Requiere sesión del panel: **Sí**
-- Permiso: **según la acción**, resuelto en runtime por `c.permisoDeAccion(verificarPermisoAdmin)` (`admin/routes/campanas.js:115`; `admin/controllers/campanas.js:876-879`): el permiso lo define cada `DefinicionAccion.permiso` (`admin/campanas/index.js:42-43` — `campanas:enviar`, `campanas:otorgar` o `campanas:correo_obligatorio`) y se descubre con `GET /campanas`. Si la acción no existe, `permisoDeAccion` exige `campanas:enviar` y la validación posterior responde 422.
+- Permiso: **según la acción**, resuelto en runtime por `c.permisoDeAccion(verificarPermisoAdmin)` (`admin/routes/campanas.js:115`; `admin/controllers/campanas.js:877-880`): el permiso lo define cada `DefinicionAccion.permiso` (`admin/campanas/index.js:42-43` — `campanas:enviar`, `campanas:otorgar` o `campanas:correo_obligatorio`) y se descubre con `GET /campanas`. Si la acción no existe, `permisoDeAccion` exige `campanas:enviar` y la validación posterior responde 422.
 - Cadena: `verificarSesionAdmin` → `permisoDeAccion(verificarPermisoAdmin)` → `adminCampanasEscrituraLimiter` → validaciones → `validarCampos` → `validarContenido` → `crearEnvio` (`admin/routes/campanas.js:113-128`; `test/admin-campanas-texto-libre-cableado.test.js`)
 
 ### Parámetros de entrada
 | Ubicación | Campo | Tipo | Requerido | Validación exacta |
 |---|---|---|---|---|
 | body | `accion` | string | Sí | `matches(/^[a-z0-9_]{1,40}$/)`; debe existir en la campaña (422 `CAMPANA_ACCION_DESCONOCIDA`) |
-| body | `confirmacion` | number (entero) | Sí | `isInt({ min: 0 }).toInt()` (`admin/routes/campanas.js:119`); debe **coincidir con `total` de la vista previa recalculada** (`admin/controllers/campanas.js:602-607`) |
+| body | `confirmacion` | number (entero) | Sí | `isInt({ min: 0 }).toInt()` (`admin/routes/campanas.js:119`); debe **coincidir con `total` de la vista previa recalculada** (`admin/controllers/campanas.js:603-608`) |
 | body | `excluidos` | string[] | No (`optional()`) | `isArray({ max: 200 })`; cada elemento `isString().trim().toLowerCase().matches(/^[a-z0-9-]{1,60}$/)` (`admin/routes/campanas.js:37-43,118`) |
 | body | `repetir` | boolean | No | `typeof valor === 'boolean'` estricto (`:26,120`); obligatorio `true` para repetir una acción no repetible ya completada |
 | body | `forzar` | boolean | No | idem (`:121`); por convención solo surte efecto con `NODE_ENV=development` (AGENTS.md) |
 | body | `buzon` | string \| null | No | `optional({ values: 'null' }).isString()` (`:123`); normal: uno de los buzones de la acción (default predeterminado); obligatoria: **se rechaza** (sale por los tres); sin correo: prohibido (422 `CAMPANA_BUZON_NO_PERMITIDO`) |
-| body | `confirmacionObligatorio` | string | Solo acciones obligatorias | `optional({ values: 'null' }).isString()` (`:125`); el controlador exige el texto exacto `OBLIGATORIO` (`PALABRA_OBLIGATORIO`, `admin/controllers/campanas.js:56,564-569`) |
+| body | `confirmacionObligatorio` | string | Solo acciones obligatorias | `optional({ values: 'null' }).isString()` (`:125`); el controlador exige el texto exacto `OBLIGATORIO` (`PALABRA_OBLIGATORIO`, `admin/controllers/campanas.js:57,565-570`) |
 | body | `contenido` | object | **Sí en acciones con `textoLibre`**; prohibido en texto fijo | Igual que `POST /:campana/vista-previa` (validación/normalización `admin/helpers/contenido-campana.js:131-172`; `textoCorto` opcional máx. 200 multilínea y `boton.enlace` admite la marca exacta `"/{perfil}"`) |
 
-`datos` lo arma el servidor (`accion.datosIniciales?.({ ahora, forzar }) ?? {}`, `admin/controllers/campanas.js:618`); **nunca** se copia del body. El contenido se guarda validado e inmutable (ver modelo).
+`datos` lo arma el servidor (`accion.datosIniciales?.({ ahora, forzar }) ?? {}`, `admin/controllers/campanas.js:619`); **nunca** se copia del body. El contenido se guarda validado e inmutable (ver modelo).
 
-Condiciones de negocio (en orden; `admin/controllers/campanas.js:552-650`):
+Condiciones de negocio (en orden; `admin/controllers/campanas.js:553-651`):
 1. `campanaOError` → `accionOError` → `contenidoDeAccion` (422 de texto) → `exigirPermitida` (409 `CAMPANA_FUERA_DE_FECHA`).
 2. Si `correo.obligatorio`: `confirmacionObligatorio === 'OBLIGATORIO'` (422 `CAMPANA_CONFIRMACION_OBLIGATORIO`) y no hay otro obligatorio activo (409 `CAMPANA_OBLIGATORIO_ACTIVO`).
 3. Si ya hay un envío activo de la misma acción: 409 `CAMPANA_ENVIO_ACTIVO` **antes** de la vista previa (`:574-579`).
@@ -705,7 +709,7 @@ Condiciones de negocio (en orden; `admin/controllers/campanas.js:552-650`):
 
 ### Ejemplo de response — éxito
 - Código: **202**
-- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] (`resumenEnvio`, `admin/controllers/campanas.js:646,59-86`):
+- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] (`resumenEnvio`, `admin/controllers/campanas.js:647,60-87`):
 
 ```json
 {
@@ -750,28 +754,28 @@ Condiciones de negocio (en orden; `admin/controllers/campanas.js:552-650`):
 }
 ```
 
-- Si la acción define paso previo (`preparar`, `DefinicionAccion.preparar`, `admin/campanas/index.js:60-62`), el envío se crea **sin** `destinatarios` ni `totales` y con `paso: "por_preparar"` (`admin/controllers/campanas.js:620-626`); la lista real la arma el worker. En ese caso `totales` puede venir con defaults `{ destinatarios: 0, … }` (`EnvioCampana.js:167-176`).
+- Si la acción define paso previo (`preparar`, `DefinicionAccion.preparar`, `admin/campanas/index.js:60-62`), el envío se crea **sin** `destinatarios` ni `totales` y con `paso: "por_preparar"` (`admin/controllers/campanas.js:621-627`); la lista real la arma el worker. En ese caso `totales` puede venir con defaults `{ destinatarios: 0, … }` (`EnvioCampana.js:167-176`).
 - En un envío obligatorio: `obligatorio: true`, `buzon: null`, `buzones: ["info","legal","soporte"]`, `motivoObligatorio` con el `motivo` de la acción, y los `destinatarios` quedan repartidos en turno (en `GET /envios/:id` se ve `destinatarios[].buzon`).
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde |
 |---|---|---|---|---|
-| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" | `admin/controllers/campanas.js:226` |
-| 409 | `CAMPANA_FUERA_DE_FECHA` | Conflict | motivo literal de la acción | `admin/controllers/campanas.js:259` vía `:560` |
-| 409 | `CAMPANA_OBLIGATORIO_ACTIVO` | Conflict | "Ya hay un aviso obligatorio en curso" (extras `envioActivoId`, `envioActivoCampana`; también por E11000 de `obligatorio_activo_unico`) | `admin/controllers/campanas.js:571,149-163` |
-| 409 | `CAMPANA_ENVIO_ACTIVO` | Conflict | "Ya hay un envío en curso de esta acción" — se comprueba **antes** de la vista previa (`:577-579`); también si el `create` choca con el índice único parcial `envio_activo_unico` (E11000, `:328-329`) | `admin/controllers/campanas.js:578,637-640` |
-| 409 | `CAMPANA_BUZON_OCUPADO` | Conflict | "Ya hay un envío por correo activo en ese buzón" (extras `envioActivoId`, `envioActivoCampana`; también por E11000 de `correo_activo_por_buzon`) | `admin/controllers/campanas.js:584,583-585,158-161` |
-| 409 | `CAMPANA_YA_ENVIADA` | Conflict | "Esta acción ya se envió; para repetirla envía repetir: true" (acción no repetible con envío completado no-prueba y `repetir !== true`) | `admin/controllers/campanas.js:588` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "La acción no existe en esta campaña" (`errors[0].code: CAMPANA_ACCION_DESCONOCIDA`) | `admin/controllers/campanas.js:233-235` |
-| 422 | `VALIDATION_FAILED` | Validation Failed | "Para un aviso obligatorio escribe la palabra OBLIGATORIO", `errors[0].code: CAMPANA_CONFIRMACION_OBLIGATORIO`, `field: 'confirmacionObligatorio'` | `admin/controllers/campanas.js:564-569` |
+| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" | `admin/controllers/campanas.js:227` |
+| 409 | `CAMPANA_FUERA_DE_FECHA` | Conflict | motivo literal de la acción | `admin/controllers/campanas.js:260` vía `:561` |
+| 409 | `CAMPANA_OBLIGATORIO_ACTIVO` | Conflict | "Ya hay un aviso obligatorio en curso" (extras `envioActivoId`, `envioActivoCampana`; también por E11000 de `obligatorio_activo_unico`) | `admin/controllers/campanas.js:572,150-164` |
+| 409 | `CAMPANA_ENVIO_ACTIVO` | Conflict | "Ya hay un envío en curso de esta acción" — se comprueba **antes** de la vista previa (`:578-580`); también si el `create` choca con el índice único parcial `envio_activo_unico` (E11000, `:328-329`) | `admin/controllers/campanas.js:579,638-641` |
+| 409 | `CAMPANA_BUZON_OCUPADO` | Conflict | "Ya hay un envío por correo activo en ese buzón" (extras `envioActivoId`, `envioActivoCampana`; también por E11000 de `correo_activo_por_buzon`) | `admin/controllers/campanas.js:585,584-586,159-162` |
+| 409 | `CAMPANA_YA_ENVIADA` | Conflict | "Esta acción ya se envió; para repetirla envía repetir: true" (acción no repetible con envío completado no-prueba y `repetir !== true`) | `admin/controllers/campanas.js:589` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "La acción no existe en esta campaña" (`errors[0].code: CAMPANA_ACCION_DESCONOCIDA`) | `admin/controllers/campanas.js:234-236` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | "Para un aviso obligatorio escribe la palabra OBLIGATORIO", `errors[0].code: CAMPANA_CONFIRMACION_OBLIGATORIO`, `field: 'confirmacionObligatorio'` | `admin/controllers/campanas.js:565-570` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "Esta acción necesita el contenido del mensaje" / "Esta acción tiene un texto fijo: no admite contenido" / errores de campos de `contenido` (incluido `contenido.textoCorto`; incluye `ENLACE_NO_PERMITIDO` por variantes combinadas de `/{perfil}` o llaves codificadas `%7B`/`%7D`) | `admin/helpers/contenido-campana.js:112-121,131-172` (`ENLACE_NO_PERMITIDO` `:95-96`) |
-| 422 | `VALIDATION_FAILED` | Validation Failed | Motivo de `buzonNoPermitido`, `errors[0].code: CAMPANA_BUZON_NO_PERMITIDO`, `field: 'buzon'` (p. ej. "Un aviso obligatorio sale por todos los buzones: no se elige") | `admin/controllers/campanas.js:114-116,170-183,581` |
-| 422 | `CAMPANA_TEXTOS_INVALIDOS` | Validation Failed | "Hay avisos mal armados; no se envía nada" con extras `{ problemas }` | `admin/controllers/campanas.js:594` |
-| 422 | `CAMPANA_SIN_DESTINATARIOS` | Validation Failed | "No hay destinatarios para esta acción" | `admin/controllers/campanas.js:595` |
-| 422 | `CAMPANA_DEMASIADOS_DESTINATARIOS` | Validation Failed | "La selección tiene <total> destinatarios y un envío admite 2000" con extras `{ total, maximo: 2000 }` | `admin/controllers/campanas.js:596-601` |
-| 422 | `CAMPANA_CONFIRMACION_NO_COINCIDE` | Validation Failed | "La confirmación (<n>) no coincide con los <total> destinatarios actuales: revisa la vista previa." con extras `{ total }` | `admin/controllers/campanas.js:602-607` |
+| 422 | `VALIDATION_FAILED` | Validation Failed | Motivo de `buzonNoPermitido`, `errors[0].code: CAMPANA_BUZON_NO_PERMITIDO`, `field: 'buzon'` (p. ej. "Un aviso obligatorio sale por todos los buzones: no se elige") | `admin/controllers/campanas.js:115-117,171-184,582` |
+| 422 | `CAMPANA_TEXTOS_INVALIDOS` | Validation Failed | "Hay avisos mal armados; no se envía nada" con extras `{ problemas }` | `admin/controllers/campanas.js:595` |
+| 422 | `CAMPANA_SIN_DESTINATARIOS` | Validation Failed | "No hay destinatarios para esta acción" | `admin/controllers/campanas.js:596` |
+| 422 | `CAMPANA_DEMASIADOS_DESTINATARIOS` | Validation Failed | "La selección tiene <total> destinatarios y un envío admite 2000" con extras `{ total, maximo: 2000 }` | `admin/controllers/campanas.js:597-602` |
+| 422 | `CAMPANA_CONFIRMACION_NO_COINCIDE` | Validation Failed | "La confirmación (<n>) no coincide con los <total> destinatarios actuales: revisa la vista previa." con extras `{ total }` | `admin/controllers/campanas.js:603-608` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación" (campos del body) | `validarCampos` (`middlewares/validar-campos.js:28`) |
-| 403 | `FORBIDDEN` | Forbidden | "No tienes el permiso requerido: <permiso de la acción>" (el que defina `DefinicionAccion.permiso`; `campanas:enviar` si la acción no existe) | `admin/middlewares/verificar-permiso.js:26` vía `permisoDeAccion` (`admin/controllers/campanas.js:876-879`) |
+| 403 | `FORBIDDEN` | Forbidden | "No tienes el permiso requerido: <permiso de la acción>" (el que defina `DefinicionAccion.permiso`; `campanas:enviar` si la acción no existe) | `admin/middlewares/verificar-permiso.js:26` vía `permisoDeAccion` (`admin/controllers/campanas.js:877-880`) |
 | 401 | `UNAUTHORIZED` | Authentication Required | idem tabla común | `verificar-sesion.js` |
 | 429 | `ADMIN_CAMPANAS_BLOCKED` | Rate Limit Exceeded | "Demasiadas acciones de campañas, intentalo de nuevo en 15 minutos" | `admin/middlewares/rate-limiter.js:177-181` |
 
@@ -779,7 +783,7 @@ Condiciones de negocio (en orden; `admin/controllers/campanas.js:552-650`):
 - **Orden de comprobaciones relevante para el UX:** 409 de envío activo y de ya-enviada ocurren **antes** de la vista previa, y `CAMPANA_FUERA_DE_FECHA` antes que ambos; el obligatorio comprueba `confirmacionObligatorio` antes que todo lo demás. Si llega `CAMPANA_ENVIO_ACTIVO`, mostrar quién lo tiene con `GET /estado` (`envioActivo`); si llega `CAMPANA_BUZON_OCUPADO`, el `envioActivoId`/`envioActivoCampana` indica el envío de correo que ocupa ese buzón (puede ser de otra campaña). Si llega `CAMPANA_OBLIGATORIO_ACTIVO`, idem.
 - `confirmacion` se recalcula contra la BD al momento: si la selección cambió desde la vista previa, 422 con `extras.total` — recargar la vista previa y reintentar.
 - El envío no se procesa en línea: **polling** con `GET /envios/:id` hasta que `estado` sea terminal (`completado`, `cancelado`, `fallido`, `requiere_revision`). No desplegar el backend con un envío activo (`pendiente`, `en_curso`, `en_pausa`, `esperando_cuota`).
-- `repetir: true` sobre una acción no repetible ya completada relanza el aviso in-app y **duplica** la notificación de tipo `sistema`: el único índice único parcial de `Notificacion` es `like_agrupado_unico` (`models/Notificacion.js:107-110`); no hay deduplicación para `sistema`. Es responsabilidad explícita del admin.
+- `repetir: true` sobre una acción no repetible ya completada relanza el aviso in-app y **duplica** la notificación de tipo `sistema`: el único índice único parcial de `Notificacion` es `like_agrupado_unico` (`models/Notificacion.js:108-111`); no hay deduplicación para `sistema`. Es responsabilidad explícita del admin.
 - Un aviso obligatorio ignora preferencias (`soloActivos: false`) y exige el permiso `campanas:correo_obligatorio` (lo resuelve `permisoDeAccion`) y la palabra `OBLIGATORIO`; al crearse pausa los envíos normales en `en_pausa` (siguen ocupando su buzón). El panel debe avisar de esto antes de confirmar.
 - Con `boton.enlace: "/{perfil}"`, `data.contenido` guarda y devuelve la marca canónica; el worker resuelve `/<url>` por destinatario en el aviso in-app, el push y el botón del correo (`admin/campanas/mensaje-libre.js:52,71` con `enlacePara`, `admin/helpers/contenido-campana.js:75-79`), y «Reintentar fallidos» reutiliza ese `contenido` guardado (sin body). Con botón, el aviso/push usan el enlace del botón; sin botón, `/notificaciones`.
 - `contenido.textoCorto` es opcional y queda guardado e **inmutable** junto al resto de `contenido` (`EnvioCampana.contenido.textoCorto` `maxlength: 200`, `immutable: true`, `admin/models/EnvioCampana.js:155`): el worker y «Reintentar fallidos» usan el texto guardado. Con `textoCorto`, el in-app y el push lo usan (push hasta 140) y el correo lleva `mensaje` completo; sin él, el in-app lleva `mensaje` si cabe en 200 o un resumen en una línea de 200 (con «…» solo si hubo que recortar) y el push hasta 140. `data.contenido` lo devuelve normalizado solo si se envió; vacío, `null` o solo espacios = sin el campo.
@@ -790,7 +794,7 @@ Condiciones de negocio (en orden; `admin/controllers/campanas.js:552-650`):
 
 **Descripción:** Historial paginado de envíos de la campaña (incluye pruebas), ordenado por `createdAt` desc, **sin** destinatarios ni `resultado`.
 **Archivo de ruta:** `admin/routes/campanas.js:131-137`
-**Controlador:** `admin/controllers/campanas.js` — `historial` (`:653-677`)
+**Controlador:** `admin/controllers/campanas.js` — `historial` (`:654-678`)
 
 ### Autenticación y permisos
 - Requiere sesión del panel: **Sí**
@@ -802,7 +806,7 @@ Condiciones de negocio (en orden; `admin/controllers/campanas.js:552-650`):
 |---|---|---|---|---|
 | query | `page` | number | No (`optional({ values: 'falsy' })`) | `isInt({ min: 1, max: 10000 })` (422 si excede; default 1) |
 | query | `limite` | number | No | `isInt({ min: 1, max: 100 })` (default **15**) |
-| query | `limit` | number | No | alias de `limite` (`req.query.limite ?? req.query.limit`, `admin/controllers/campanas.js:657`) |
+| query | `limit` | number | No | alias de `limite` (`req.query.limite ?? req.query.limit`, `admin/controllers/campanas.js:658`) |
 
 ### Ejemplo de request
 ```
@@ -811,7 +815,7 @@ GET /api/v1/admin/campanas/mensaje_libre/envios?page=1&limite=15
 
 ### Ejemplo de response — éxito
 - Código: **200**
-- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] (`resumenEnvio` `admin/controllers/campanas.js:59-86` + `responderPaginado`):
+- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] (`resumenEnvio` `admin/controllers/campanas.js:60-87` + `responderPaginado`):
 
 ```json
 {
@@ -869,14 +873,14 @@ Estados posibles en `estado`: `pendiente | en_curso | en_pausa | esperando_cuota
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde |
 |---|---|---|---|---|
-| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" | `admin/controllers/campanas.js:226` |
+| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" | `admin/controllers/campanas.js:227` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "El parametro PAGE debe ser un entero entre 1 y 10000" / "El parametro LIMITE debe ser un entero entre 1 y 100" / "El parametro LIMIT debe ser un entero entre 1 y 100" | `admin/routes/campanas.js:133-135` vía `validarCampos` (`middlewares/validar-campos.js:28`) |
 | 401 / 403 / 429 | tabla común | — | — | `verificar-sesion.js`; `verificar-permiso.js:26`; `rate-limiter.js:158-162` |
 
 ### Notas para el Frontend
-- Los links `next`/`prev` de `pagination` reconstruyen `page` + `limite` (nunca `limit`) sobre `basePath = /api/v1/admin/campanas/<campana>/envios` (`admin/controllers/campanas.js:672`; `helpers/responder.js:38-44,59-60`).
+- Los links `next`/`prev` de `pagination` reconstruyen `page` + `limite` (nunca `limit`) sobre `basePath = /api/v1/admin/campanas/<campana>/envios` (`admin/controllers/campanas.js:673`; `helpers/responder.js:38-44,59-60`).
 - Incluye las pruebas (`prueba: true`); filtrar en el panel si se quiere separarlas.
-- **Campañas retiradas:** el 404 de campaña se comprueba antes de consultar la BD (`campanaOError` en `:655`), así que el historial de una campaña retirada (p. ej. `fundadores`) ya no es accesible por la API aunque sus envíos sigan en la colección (derivado del código).
+- **Campañas retiradas:** el 404 de campaña se comprueba antes de consultar la BD (`campanaOError` en `:656`), así que el historial de una campaña retirada (p. ej. `fundadores`) ya no es accesible por la API aunque sus envíos sigan en la colección (derivado del código).
 - `totales` tiene ahora 8 campos (`correosEnviados`, `correosOmitidos`, `inciertos` además de los 5 previos).
 
 ---
@@ -885,7 +889,7 @@ Estados posibles en `estado`: `pendiente | en_curso | en_pausa | esperando_cuota
 
 **Descripción:** Detalle completo de un envío: resumen + `correo` (de los buzones de correo si aplica, con cuota y estimación mientras está activo) + `columnas` + `resultado` (propio de la acción) + `destinatarios` con su buzón, estado de correo, decisión de incierto, si salió por push y su error. Endpoint de **polling** del progreso del worker.
 **Archivo de ruta:** `admin/routes/campanas.js:140`
-**Controlador:** `admin/controllers/campanas.js` — `detalle` (`:680-688`) → `armarDetalle` (`:691-718`)
+**Controlador:** `admin/controllers/campanas.js` — `detalle` (`:681-689`) → `armarDetalle` (`:692-719`)
 
 ### Autenticación y permisos
 - Requiere sesión del panel: **Sí**
@@ -896,7 +900,7 @@ Estados posibles en `estado`: `pendiente | en_curso | en_pausa | esperando_cuota
 | Ubicación | Campo | Tipo | Requerido | Validación exacta |
 |---|---|---|---|---|
 | params | `:campana` | string | Sí | existente en el registro (404 si no) |
-| params | `:id` | string | Sí | `isMongoId()` (422 si no es MongoId, `admin/routes/campanas.js:45`); además debe pertenecer a la campaña (404 si no, `envioOError` `admin/controllers/campanas.js:240-245`) |
+| params | `:id` | string | Sí | `isMongoId()` (422 si no es MongoId, `admin/routes/campanas.js:45`); además debe pertenecer a la campaña (404 si no, `envioOError` `admin/controllers/campanas.js:241-246`) |
 
 ### Ejemplo de request
 ```
@@ -905,7 +909,7 @@ GET /api/v1/admin/campanas/mensaje_libre/envios/6931abc…
 
 ### Ejemplo de response — éxito
 - Código: **200**
-- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] (`admin/controllers/campanas.js:691-718`):
+- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] (`admin/controllers/campanas.js:692-719`):
 
 ```json
 {
@@ -941,7 +945,7 @@ GET /api/v1/admin/campanas/mensaje_libre/envios/6931abc…
     "updatedAt": "2026-12-24T18:41:00.000Z",
     "correo": {
       "buzones": [
-        { "buzon": "info", "hora": { "usados": 5, "max": 20 }, "dia": { "usados": 5, "max": 100 }, "envioActivoId": "6931abc…", "envioActivoCampana": "mensaje_libre", "bloqueadoHasta": null }
+        { "buzon": "info", "hora": { "usados": 5, "max": 20 }, "dia": { "usados": 5, "max": 60 }, "envioActivoId": "6931abc…", "envioActivoCampana": "mensaje_libre", "bloqueadoHasta": null }
       ],
       "estimacion": { "horas": 2, "dias": 1, "terminaAprox": "2026-12-24T20:35:00.000Z" }
     },
@@ -989,21 +993,21 @@ GET /api/v1/admin/campanas/mensaje_libre/envios/6931abc…
 }
 ```
 
-- `correo` es `null` si la acción no tiene canal `correo` (`envio.canales` sin `'correo'`, `:695`). Si lo tiene: `buzones[]` (cuota de los buzones del envío: `[buzon]` normal; `envio.buzones` obligatorio) con la misma forma que `/estado` (`sinCrudo`), y `estimacion` (`{ horas, dias, terminaAprox }`) solo mientras `envio.activo` y la acción existe; si no, `null` (`:699-708`). La estimación cuenta pendientes + `enviando` por buzón y parte de `reanudarAt` si viene de `esperando_cuota` (`:700-707`).
+- `correo` es `null` si la acción no tiene canal `correo` (`envio.canales` sin `'correo'`, `:696`). Si lo tiene: `buzones[]` (cuota de los buzones del envío: `[buzon]` normal; `envio.buzones` obligatorio) con la misma forma que `/estado` (`sinCrudo`): **`dia.max` es 60 en `info` para un envío normal** y 100 en `legal`/`soporte` o en un obligatorio; `usados` incluye los avisos de eventos de `info` y puede superar `max`; y `estimacion` (`{ horas, dias, terminaAprox }`) solo mientras `envio.activo` y la acción existe; si no, `null` (`:700-709`). La estimación cuenta pendientes + `enviando` por buzón y parte de `reanudarAt` si viene de `esperando_cuota` (`:701-708`).
 - `resultado` es la salida propia de la acción (`EnvioCampana.resultado`, `admin/models/EnvioCampana.js:272-275`); `{}` cuando la acción no escribe nada. `columnas` es `DefinicionAccion.columnas` (`admin/campanas/index.js:52`).
 - `destinatarios[].estado` ∈ `pendiente | enviando | enviado | fallido | omitido | incierto`; `correo` ∈ `enviando | enviado | omitido_preferencia | fallido | incierto | null`; `decisionIncierto` es `{ decision, porAdmin, at }` o `null`; `buzon` es el buzón asignado (obligatorio) o el del envío; `error` nunca contiene direcciones (`mensajeErrorCorreo`, hasta 500 chars).
-- `destinatarios` puede venir vacío mientras `paso` sea `por_preparar` (acción con paso previo cuyo worker aún no escribió la lista, `admin/controllers/campanas.js:620-626`).
+- `destinatarios` puede venir vacío mientras `paso` sea `por_preparar` (acción con paso previo cuyo worker aún no escribió la lista, `admin/controllers/campanas.js:621-627`).
 - `contenido` trae el texto guardado normalizado; `textoCorto` solo aparece si el admin lo envió (es opcional; sin él, el in-app/push del envío usan `mensaje` según la regla de canales).
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde |
 |---|---|---|---|---|
-| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" / "El envío no existe" | `admin/controllers/campanas.js:226,241,243` |
+| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" / "El envío no existe" | `admin/controllers/campanas.js:227,242,244` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "El ID del envío no es válido" | `admin/routes/campanas.js:45` |
 | 401 / 403 / 429 | tabla común | — | — | `verificar-sesion.js`; `verificar-permiso.js:26`; `rate-limiter.js:158-162` |
 
 ### Notas para el Frontend
-- Progreso sin PII: sin correos, nombres ni endpoints push (`admin/controllers/campanas.js:8-9`).
+- Progreso sin PII: sin correos, nombres ni endpoints push (`admin/controllers/campanas.js:9-10`).
 - Estado terminal del envío: `completado`, `cancelado`, `fallido`, `requiere_revision`. Dejar de hacer polling al alcanzarlo.
 - Estados activos adicionales desde T10: `en_pausa` (pausado por un aviso obligatorio; se reanuda solo al terminar) y `esperando_cuota` (sin cuota; el worker lo retoma en `reanudarAt`, visible en el resumen). No son terminales: seguir haciendo polling.
 - Los destinatarios en `incierto` requieren decisión del admin con `POST /envios/:id/inciertos`; no desaparecen solos.
@@ -1014,7 +1018,7 @@ GET /api/v1/admin/campanas/mensaje_libre/envios/6931abc…
 
 **Descripción:** Cancela un envío activo (`pendiente`, `en_curso`, `en_pausa` o `esperando_cuota`): `estado → cancelado`, `canceladoPor` (Admin) y `terminadoAt`; limpia `reanudarAt` y los datos de pausa. Detiene los avisos pendientes; lo ya escrito por un paso previo (p. ej. insignias de una acción con `preparar`) **se queda**. Cancelar un envío obligatorio reanuda los envíos normales que había pausado.
 **Archivo de ruta:** `admin/routes/campanas.js:143`
-**Controlador:** `admin/controllers/campanas.js` — `cancelar` (`:802-824`)
+**Controlador:** `admin/controllers/campanas.js` — `cancelar` (`:803-825`)
 
 ### Autenticación y permisos
 - Requiere sesión del panel: **Sí**
@@ -1035,7 +1039,7 @@ GET /api/v1/admin/campanas/mensaje_libre/envios/6931abc…
 
 ### Ejemplo de response — éxito
 - Código: **200**
-- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] (`admin/controllers/campanas.js:820`):
+- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] (`admin/controllers/campanas.js:821`):
 
 ```json
 {
@@ -1074,13 +1078,13 @@ GET /api/v1/admin/campanas/mensaje_libre/envios/6931abc…
 }
 ```
 
-El `$unset` de la cancelación quita `activo`, `reanudarAt`, `pausadoPorEnvioId`, `pausadoPorCampana` y `pausadoDesde` (`admin/controllers/campanas.js:807-808`).
+El `$unset` de la cancelación quita `activo`, `reanudarAt`, `pausadoPorEnvioId`, `pausadoPorCampana` y `pausadoDesde` (`admin/controllers/campanas.js:808-809`).
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde |
 |---|---|---|---|---|
-| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" / "El envío no existe" | `admin/controllers/campanas.js:226,805,815` |
-| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "Solo se puede cancelar un envío pendiente, en curso o en pausa" (ya completado/cancelado/fallido/requiere_revision) | `admin/controllers/campanas.js:816` |
+| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" / "El envío no existe" | `admin/controllers/campanas.js:227,806,816` |
+| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "Solo se puede cancelar un envío pendiente, en curso o en pausa" (ya completado/cancelado/fallido/requiere_revision) | `admin/controllers/campanas.js:817` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "El ID del envío no es válido" | `admin/routes/campanas.js:45` |
 | 401 / 403 / 429 | tabla común | — | — | `verificar-sesion.js`; `verificar-permiso.js:26`; `rate-limiter.js:177-181` |
 
@@ -1096,21 +1100,21 @@ El `$unset` de la cancelación quita `activo`, `reanudarAt`, `pausadoPorEnvioId`
 
 **Descripción:** Reprocesa los destinatarios **fallidos** (y también los pendientes que quedaron) de un envío `completado` o `fallido`: los re-marca `pendiente`, limpia su `error` y `correo`, decrementa `totales.fallidos` y despierta al worker. No duplica avisos: `notificar()` no creó nada para un fallido. Los destinatarios `incierto` **no** entran aquí (se deciden con `POST .../inciertos`).
 **Archivo de ruta:** `admin/routes/campanas.js:146`
-**Controlador:** `admin/controllers/campanas.js` — `reintentarFallidos` (`:828-869`)
+**Controlador:** `admin/controllers/campanas.js` — `reintentarFallidos` (`:829-870`)
 
 ### Autenticación y permisos
 - Requiere sesión del panel: **Sí**
-- Permiso: **`campanas:enviar`** (fijo, `admin/routes/campanas.js:66`) **+** si el envío es `obligatorio`, además **`campanas:correo_obligatorio`** (`exigirPermisoObligatorio`, `admin/controllers/campanas.js:251-255,832`; 403 `FORBIDDEN` "Reintentar un aviso obligatorio requiere el permiso campanas:correo_obligatorio")
+- Permiso: **`campanas:enviar`** (fijo, `admin/routes/campanas.js:66`) **+** si el envío es `obligatorio`, además **`campanas:correo_obligatorio`** (`exigirPermisoObligatorio`, `admin/controllers/campanas.js:252-256,833`; 403 `FORBIDDEN` "Reintentar un aviso obligatorio requiere el permiso campanas:correo_obligatorio")
 - Cadena: `verificarSesionAdmin` → `verificarPermisoAdmin('campanas:enviar')` → `adminCampanasEscrituraLimiter` → `isMongoId()` → `validarCampos` (`admin/routes/campanas.js:66,146`)
 
 ### Parámetros de entrada
 | Ubicación | Campo | Tipo | Requerido | Validación exacta |
 |---|---|---|---|---|
 | params | `:campana` | string | Sí | existente en el registro (404 si no) |
-| params | `:id` | string | Sí | `isMongoId()` (422 si no); debe existir en la campaña (404) y estar en `completado` o `fallido` (`ESTADOS_REINTENTABLES`, `admin/controllers/campanas.js:54`) |
+| params | `:id` | string | Sí | `isMongoId()` (422 si no); debe existir en la campaña (404) y estar en `completado` o `fallido` (`ESTADOS_REINTENTABLES`, `admin/controllers/campanas.js:55`) |
 | body | (ninguno) | — | — | Cuerpo vacío `{}` |
 
-Condiciones de negocio (todas antes de la escritura, `admin/controllers/campanas.js:832-845`): permiso reforzado si es obligatorio (403), no ser una prueba (`prueba: true` → 409), estado reintenable (409), `paso !== 'por_preparar'` (409), la acción debe seguir permitida con `forzar` del `datos` del envío (409 `CAMPANA_FUERA_DE_FECHA`), y `fallidos + pendientes > 0` (409).
+Condiciones de negocio (todas antes de la escritura, `admin/controllers/campanas.js:833-846`): permiso reforzado si es obligatorio (403), no ser una prueba (`prueba: true` → 409), estado reintenable (409), `paso !== 'por_preparar'` (409), la acción debe seguir permitida con `forzar` del `datos` del envío (409 `CAMPANA_FUERA_DE_FECHA`), y `fallidos + pendientes > 0` (409).
 
 ### Ejemplo de request
 ```json
@@ -1119,7 +1123,7 @@ Condiciones de negocio (todas antes de la escritura, `admin/controllers/campanas
 
 ### Ejemplo de response — éxito
 - Código: **202**
-- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] (`admin/controllers/campanas.js:865`):
+- [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN] (`admin/controllers/campanas.js:866`):
 
 ```json
 {
@@ -1158,29 +1162,29 @@ Condiciones de negocio (todas antes de la escritura, `admin/controllers/campanas
 }
 ```
 
-(Estado vuelve a `pendiente` con el envío re-activo — vuelve a ocupar la acción y su buzón; `totales.fallidos` decrece; `error` y `terminadoAt` se limpian con `$unset`, `admin/controllers/campanas.js:847-849`.) La respuesta es `resumenEnvio` (sin destinatarios ni resultado).
+(Estado vuelve a `pendiente` con el envío re-activo — vuelve a ocupar la acción y su buzón; `totales.fallidos` decrece; `error` y `terminadoAt` se limpian con `$unset`, `admin/controllers/campanas.js:848-850`.) La respuesta es `resumenEnvio` (sin destinatarios ni resultado).
 
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde |
 |---|---|---|---|---|
-| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" / "El envío no existe" | `admin/controllers/campanas.js:226,241,243` |
-| 403 | `FORBIDDEN` | Forbidden | "Reintentar un aviso obligatorio requiere el permiso campanas:correo_obligatorio" | `admin/controllers/campanas.js:253,832` |
-| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "Un envío de prueba no se reintenta: manda otra prueba" | `admin/controllers/campanas.js:833` |
-| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "Solo se reintenta un envío completado o fallido" | `admin/controllers/campanas.js:835` |
-| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "El paso previo no terminó: revisa el error y usa el script de respaldo" | `admin/controllers/campanas.js:838` |
-| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "El envío no tiene destinatarios fallidos" | `admin/controllers/campanas.js:845` |
-| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "El envío cambió de estado; vuelve a cargarlo" (updateOne condicionado no matcheó) | `admin/controllers/campanas.js:861` |
-| 409 | `CAMPANA_ENVIO_ACTIVO` | Conflict | "Ya hay un envío en curso de esta acción" (otra acción está activa, o E11000 de `envio_activo_unico`) | `admin/controllers/campanas.js:858-859,162` |
-| 409 | `CAMPANA_BUZON_OCUPADO` | Conflict | "Ya hay un envío por correo activo en ese buzón" (otro envío de correo activo en el buzón, o E11000 de `correo_activo_por_buzon`) | `admin/controllers/campanas.js:858-859,158-161` |
-| 409 | `CAMPANA_OBLIGATORIO_ACTIVO` | Conflict | "Ya hay un aviso obligatorio en curso" (si el envío es obligatorio y hay otro activo) | `admin/controllers/campanas.js:858-859,149-157` |
-| 409 | `CAMPANA_FUERA_DE_FECHA` | Conflict | motivo literal de la acción (la ventana cerró desde el envío original) | `admin/controllers/campanas.js:259` vía `:841` |
+| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" / "El envío no existe" | `admin/controllers/campanas.js:227,242,244` |
+| 403 | `FORBIDDEN` | Forbidden | "Reintentar un aviso obligatorio requiere el permiso campanas:correo_obligatorio" | `admin/controllers/campanas.js:254,833` |
+| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "Un envío de prueba no se reintenta: manda otra prueba" | `admin/controllers/campanas.js:834` |
+| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "Solo se reintenta un envío completado o fallido" | `admin/controllers/campanas.js:836` |
+| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "El paso previo no terminó: revisa el error y usa el script de respaldo" | `admin/controllers/campanas.js:839` |
+| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "El envío no tiene destinatarios fallidos" | `admin/controllers/campanas.js:846` |
+| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "El envío cambió de estado; vuelve a cargarlo" (updateOne condicionado no matcheó) | `admin/controllers/campanas.js:862` |
+| 409 | `CAMPANA_ENVIO_ACTIVO` | Conflict | "Ya hay un envío en curso de esta acción" (otra acción está activa, o E11000 de `envio_activo_unico`) | `admin/controllers/campanas.js:859-860,163` |
+| 409 | `CAMPANA_BUZON_OCUPADO` | Conflict | "Ya hay un envío por correo activo en ese buzón" (otro envío de correo activo en el buzón, o E11000 de `correo_activo_por_buzon`) | `admin/controllers/campanas.js:859-860,159-162` |
+| 409 | `CAMPANA_OBLIGATORIO_ACTIVO` | Conflict | "Ya hay un aviso obligatorio en curso" (si el envío es obligatorio y hay otro activo) | `admin/controllers/campanas.js:859-860,150-158` |
+| 409 | `CAMPANA_FUERA_DE_FECHA` | Conflict | motivo literal de la acción (la ventana cerró desde el envío original) | `admin/controllers/campanas.js:260` vía `:842` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "El ID del envío no es válido" | `admin/routes/campanas.js:45` |
 | 401 / 429 | tabla común | — | — | `verificar-sesion.js`; `rate-limiter.js:177-181` |
 
 ### Notas para el Frontend
 - Sin body útil (vacío `{}`).
 - Tras el reintento, el envío vuelve a estar activo: si `GET /estado` se consulta ahora, `envioActivo` no es `null`. Reanudar el polling con `GET /envios/:id`.
-- La condición de "acción permitida" se re-evalúa con el `forzar` original del envío (`envio.datos?.forzar`, `admin/controllers/campanas.js:841`); si la ventana cerró, el reintento queda bloqueado con 409 `CAMPANA_FUERA_DE_FECHA`.
+- La condición de "acción permitida" se re-evalúa con el `forzar` original del envío (`envio.datos?.forzar`, `admin/controllers/campanas.js:842`); si la ventana cerró, el reintento queda bloqueado con 409 `CAMPANA_FUERA_DE_FECHA`.
 - En un envío obligatorio exige `campanas:correo_obligatorio` además de `campanas:enviar` (403 si falta; nada cambia).
 - Los `incierto` no se reintentan con este endpoint: usar `POST /envios/:id/inciertos`.
 
@@ -1190,11 +1194,11 @@ Condiciones de negocio (todas antes de la escritura, `admin/controllers/campanas
 
 **Descripción:** Decide los correos **`incierto`** de un envío (D9): `reenviar` los vuelve a `pendiente` (consume cuota; el destinatario podría recibir el correo dos veces; el in-app no se repite) o `dar_por_enviado` los marca `enviado` sin mandar nada. Es la única salida para los destinatarios `incierto`: el worker no los reenvía solo.
 **Archivo de ruta:** `admin/routes/campanas.js:150-157`
-**Controlador:** `admin/controllers/campanas.js` — `resolverInciertos` (`:725-798`)
+**Controlador:** `admin/controllers/campanas.js` — `resolverInciertos` (`:726-799`)
 
 ### Autenticación y permisos
 - Requiere sesión del panel: **Sí**
-- Permiso: **`campanas:enviar`** (fijo, `admin/routes/campanas.js:66`) **+** si el envío es `obligatorio`, además **`campanas:correo_obligatorio`** (`exigirPermisoObligatorio`, `admin/controllers/campanas.js:251-255,729`; 403 `FORBIDDEN` "Resolver un aviso obligatorio requiere el permiso campanas:correo_obligatorio")
+- Permiso: **`campanas:enviar`** (fijo, `admin/routes/campanas.js:66`) **+** si el envío es `obligatorio`, además **`campanas:correo_obligatorio`** (`exigirPermisoObligatorio`, `admin/controllers/campanas.js:252-256,730`; 403 `FORBIDDEN` "Resolver un aviso obligatorio requiere el permiso campanas:correo_obligatorio")
 - Cadena: `verificarSesionAdmin` → `verificarPermisoAdmin('campanas:enviar')` → `adminCampanasEscrituraLimiter` → `validarId` (`isMongoId`) → validaciones de body → `validarCampos` → controlador (`admin/routes/campanas.js:150-157`)
 
 ### Parámetros de entrada
@@ -1205,16 +1209,16 @@ Condiciones de negocio (todas antes de la escritura, `admin/controllers/campanas
 | body | `usuarioIds` | string[] (MongoId) | Sí | `isArray({ min: 1, max: 200 })` (`MAX_DECISION_INCIERTOS = 200`, `admin/models/EnvioCampana.js:57`; mensaje "usuarioIds: de 1 a 200 IDs") y cada elemento `isMongoId()` (mensaje "usuarioIds: cada elemento debe ser un ID válido") (`admin/routes/campanas.js:153-154`) |
 | body | `decision` | string | Sí | `isIn(['reenviar', 'dar_por_enviado'])` (`DECISIONES_INCIERTO`, `admin/routes/campanas.js:155`); mensaje "decision debe ser reenviar o dar_por_enviado" |
 
-Condiciones de negocio (antes de escribir; `admin/controllers/campanas.js:729-769`):
+Condiciones de negocio (antes de escribir; `admin/controllers/campanas.js:730-770`):
 - El envío no puede ser una prueba (`prueba: true` → 409 `CAMPANA_ESTADO_INVALIDO` "Un envío de prueba no se resuelve: manda otra prueba").
-- **Todos** los `usuarioIds` indicados deben estar en estado `incierto`: si alguno no lo está → 409 `CAMPANA_ESTADO_INVALIDO` con `extras.usuarioIds` (los que no están inciertos) y no se aplica nada (`:732-737`).
-- `reenviar` sobre un envío terminado (`!ESTADOS_ACTIVOS.includes(estado)`): solo si el estado es `completado` o `fallido`; un `cancelado` (o cualquier otro terminado) → 409 `CAMPANA_ESTADO_INVALIDO` "Un envío cancelado no se reactiva: da por enviados los inciertos o crea otro envío" (`:742-744`); además exige que la acción siga permitida con el `forzar` original del envío → 409 `CAMPANA_FUERA_DE_FECHA` (`:745-748`). Si el envío ya está activo, `reenviar` funciona sin reactivarlo (solo pone esos destinatarios `pendiente`).
+- **Todos** los `usuarioIds` indicados deben estar en estado `incierto`: si alguno no lo está → 409 `CAMPANA_ESTADO_INVALIDO` con `extras.usuarioIds` (los que no están inciertos) y no se aplica nada (`:733-738`).
+- `reenviar` sobre un envío terminado (`!ESTADOS_ACTIVOS.includes(estado)`): solo si el estado es `completado` o `fallido`; un `cancelado` (o cualquier otro terminado) → 409 `CAMPANA_ESTADO_INVALIDO` "Un envío cancelado no se reactiva: da por enviados los inciertos o crea otro envío" (`:743-745`); además exige que la acción siga permitida con el `forzar` original del envío → 409 `CAMPANA_FUERA_DE_FECHA` (`:746-749`). Si el envío ya está activo, `reenviar` funciona sin reactivarlo (solo pone esos destinatarios `pendiente`).
 - `dar_por_enviado` está permitido en cualquier estado, incluido `cancelado`.
 
-Efectos (`:751-769`):
+Efectos (`:752-770`):
 - `reenviar`: `destinatarios.$[d].estado = 'pendiente'`, guarda `decisionIncierto = { decision, porAdmin: req.admin._id, at }`, limpia `destinatarios.$[d].correo` y `destinatarios.$[d].error`, y `$inc: { 'totales.inciertos': -n }`. Si el envío estaba terminado (`completado`/`fallido`), lo reactiva con `actualizacionDeEstado('pendiente', ...)`: `activo: true`, limpia `error` y `terminadoAt`, y suma `$unset` de esos campos; el envío vuelve a ocupar la acción y su buzón.
 - `dar_por_enviado`: `destinatarios.$[d].estado = 'enviado'`, `destinatarios.$[d].correo = 'enviado'`, guarda `decisionIncierto`; `$inc: { 'totales.inciertos': -n, 'totales.enviados': n, 'totales.correosEnviados': n }`; no cambia el estado del envío ni manda nada.
-- La escritura es **atómica y condicionada**: el filtro exige `_id`, `campana`, `estado: envio.estado` y `$and` de `$elemMatch` `{ usuarioId, estado: 'incierto' }` por cada id; los `arrayFilters` tocan solo los destinatarios en `incierto` (`:771-782`). Si `matchedCount === 0` → 409 `CAMPANA_ESTADO_INVALIDO` "El envío cambió; vuelve a cargarlo" (`:787`). Si al reactivar choca un índice único (E11000) → `errorDeDuplicado`: 409 `CAMPANA_BUZON_OCUPADO` / `CAMPANA_ENVIO_ACTIVO` / `CAMPANA_OBLIGATORIO_ACTIVO` (con `envioActivoId`/`envioActivoCampana` cuando aplica) (`:783-786`). Si `reenviar`, despierta al worker (`:788`).
+- La escritura es **atómica y condicionada**: el filtro exige `_id`, `campana`, `estado: envio.estado` y `$and` de `$elemMatch` `{ usuarioId, estado: 'incierto' }` por cada id; los `arrayFilters` tocan solo los destinatarios en `incierto` (`:772-783`). Si `matchedCount === 0` → 409 `CAMPANA_ESTADO_INVALIDO` "El envío cambió; vuelve a cargarlo" (`:789`). Si al reactivar choca un índice único (E11000) → `errorDeDuplicado`: 409 `CAMPANA_BUZON_OCUPADO` / `CAMPANA_ENVIO_ACTIVO` / `CAMPANA_OBLIGATORIO_ACTIVO` (con `envioActivoId`/`envioActivoCampana` cuando aplica) (`:784-787`). Si `reenviar`, despierta al worker (`:789`).
 
 ### Ejemplo de request
 ```json
@@ -1227,7 +1231,7 @@ Efectos (`:751-769`):
 
 ### Ejemplo de response — éxito
 - Código: **200**
-- `msg` es `"Se reenvían <n> correos inciertos"` o `"Se dan por enviados <n> correos inciertos"` (`admin/controllers/campanas.js:792`) y `data` es el **detalle completo** con la misma forma que `GET /:campana/envios/:id` (`armarDetalle`, `:790-794,691-718`). [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]:
+- `msg` es `"Se reenvían <n> correos inciertos"` o `"Se dan por enviados <n> correos inciertos"` (`admin/controllers/campanas.js:793`) y `data` es el **detalle completo** con la misma forma que `GET /:campana/envios/:id` (`armarDetalle`, `:791-795,692-719`). [EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]:
 
 ```json
 {
@@ -1264,7 +1268,7 @@ Efectos (`:751-769`):
     "updatedAt": "2026-12-24T18:50:00.000Z",
     "correo": {
       "buzones": [
-        { "buzon": "info", "hora": { "usados": 1, "max": 20 }, "dia": { "usados": 1, "max": 100 }, "envioActivoId": "6931abc…", "envioActivoCampana": "mensaje_libre", "bloqueadoHasta": null }
+        { "buzon": "info", "hora": { "usados": 1, "max": 20 }, "dia": { "usados": 1, "max": 60 }, "envioActivoId": "6931abc…", "envioActivoCampana": "mensaje_libre", "bloqueadoHasta": null }
       ],
       "estimacion": { "horas": 1, "dias": 1, "terminaAprox": "2026-12-24T19:20:00.000Z" }
     },
@@ -1305,16 +1309,16 @@ Nota: en el paso a `pendiente` por `reenviar`, `correo` del destinatario queda a
 ### Códigos de error posibles
 | Status | code | title | detail | Dónde |
 |---|---|---|---|---|
-| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" / "El envío no existe" | `admin/controllers/campanas.js:226,241,243` |
-| 403 | `FORBIDDEN` | Forbidden | "Resolver un aviso obligatorio requiere el permiso campanas:correo_obligatorio" | `admin/controllers/campanas.js:253,729` |
-| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "Un envío de prueba no se resuelve: manda otra prueba" | `admin/controllers/campanas.js:730` |
-| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "<k> de los destinatarios no están en estado incierto" (extras `{ usuarioIds }` con los no inciertos; no aplica nada) | `admin/controllers/campanas.js:735-737` |
-| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "Un envío cancelado no se reactiva: da por enviados los inciertos o crea otro envío" (`reenviar` sobre terminado que no es `completado`/`fallido`) | `admin/controllers/campanas.js:742-744` |
-| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "El envío cambió; vuelve a cargarlo" (el update condicionado no matcheó) | `admin/controllers/campanas.js:787` |
-| 409 | `CAMPANA_FUERA_DE_FECHA` | Conflict | motivo literal de la acción (al reactivar un envío terminado, la acción ya no está permitida) | `admin/controllers/campanas.js:259` vía `:747` |
-| 409 | `CAMPANA_BUZON_OCUPADO` | Conflict | "Ya hay un envío por correo activo en ese buzón" (al reactivar; extras `envioActivoId`, `envioActivoCampana`) | `admin/controllers/campanas.js:783-786,158-161` |
-| 409 | `CAMPANA_ENVIO_ACTIVO` | Conflict | "Ya hay un envío en curso de esta acción" (al reactivar; E11000 de `envio_activo_unico`) | `admin/controllers/campanas.js:783-786,162` |
-| 409 | `CAMPANA_OBLIGATORIO_ACTIVO` | Conflict | "Ya hay un aviso obligatorio en curso" (al reactivar un obligatorio con otro activo; extras `envioActivoId`, `envioActivoCampana`) | `admin/controllers/campanas.js:783-786,149-157` |
+| 404 | `NOT_FOUND` | Resource Not Found | "La campaña «<campana>» no existe" / "El envío no existe" | `admin/controllers/campanas.js:227,242,244` |
+| 403 | `FORBIDDEN` | Forbidden | "Resolver un aviso obligatorio requiere el permiso campanas:correo_obligatorio" | `admin/controllers/campanas.js:254,730` |
+| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "Un envío de prueba no se resuelve: manda otra prueba" | `admin/controllers/campanas.js:731` |
+| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "<k> de los destinatarios no están en estado incierto" (extras `{ usuarioIds }` con los no inciertos; no aplica nada) | `admin/controllers/campanas.js:736-738` |
+| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "Un envío cancelado no se reactiva: da por enviados los inciertos o crea otro envío" (`reenviar` sobre terminado que no es `completado`/`fallido`) | `admin/controllers/campanas.js:743-745` |
+| 409 | `CAMPANA_ESTADO_INVALIDO` | Conflict | "El envío cambió; vuelve a cargarlo" (el update condicionado no matcheó) | `admin/controllers/campanas.js:788` |
+| 409 | `CAMPANA_FUERA_DE_FECHA` | Conflict | motivo literal de la acción (al reactivar un envío terminado, la acción ya no está permitida) | `admin/controllers/campanas.js:260` vía `:748` |
+| 409 | `CAMPANA_BUZON_OCUPADO` | Conflict | "Ya hay un envío por correo activo en ese buzón" (al reactivar; extras `envioActivoId`, `envioActivoCampana`) | `admin/controllers/campanas.js:784-787,159-162` |
+| 409 | `CAMPANA_ENVIO_ACTIVO` | Conflict | "Ya hay un envío en curso de esta acción" (al reactivar; E11000 de `envio_activo_unico`) | `admin/controllers/campanas.js:784-787,163` |
+| 409 | `CAMPANA_OBLIGATORIO_ACTIVO` | Conflict | "Ya hay un aviso obligatorio en curso" (al reactivar un obligatorio con otro activo; extras `envioActivoId`, `envioActivoCampana`) | `admin/controllers/campanas.js:784-787,150-158` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "El ID del envío no es válido" | `admin/routes/campanas.js:45` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La solicitud contiene errores de validación" (`usuarioIds` vacío / >200 / no array / elemento no MongoId; `decision` fuera del enum) | `admin/routes/campanas.js:153-156` vía `validarCampos` (`middlewares/validar-campos.js:28`) |
 | 401 / 403 / 429 | tabla común | — | — | `verificar-sesion.js`; `verificar-permiso.js:26`; `rate-limiter.js:177-181` |
