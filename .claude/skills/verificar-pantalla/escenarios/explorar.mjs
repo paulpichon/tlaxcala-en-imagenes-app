@@ -160,6 +160,29 @@ export default {
         p.comprobar(await cargados(), "la comprobación de /inicio ya no reconoce el mapa");
       },
     },
+    // El mapa falla con un lugar ya elegido: la lista no se queda filtrada
+    "mapa-falla-elegido": {
+      anchos: [360],
+      ruta: "/inicio",
+      async pasos(p) {
+        await p.evaluar(() => {
+          const original = window.fetch;
+          window.fetch = (u, o) =>
+            String(u?.url ?? u).includes("openfreemap")
+              ? new Promise((_, mal) => { window.__fallarMapa = () => mal(new TypeError("sin red")); })
+              : original(u, o);
+        });
+        await p.clic("Explorar");
+        await p.espera(1500);
+        await p.evaluar(() => document.querySelector('[aria-label^="Apizaco"]').click());
+        await p.espera(300);
+        p.comprobar((await filas(p)).length === 2 && !(await p.hayTexto("El mapa no está disponible")), "la prueba no llegó a elegir un lugar antes del fallo");
+        await p.evaluar(() => window.__fallarMapa());
+        await p.espera(500);
+        p.comprobar((await p.hayTexto("El mapa no está disponible")) && (await filas(p)).length === 6, `sin mapa quedan ${(await filas(p)).length} eventos`);
+        await p.revisar("sin-mapa");
+      },
+    },
     cerca: {
       anchos: [360, 1280],
       async pasos(p) {
@@ -256,10 +279,86 @@ export default {
         p.comprobar(m.ruta === "?cuando=30d" && Math.abs(m.y - y) <= 2, `volvió a ${JSON.stringify(m)}, estaba en ${y}`);
         p.comprobar(m.vas === 2 && m.conteo, `la lista no refleja «Voy a ir»: ${JSON.stringify(m)}`);
         await p.clic("Carrera sin lugar");
-        await p.clic("Volver a los eventos");
-        await p.espera(500);
+        const largo = await p.evaluar(() => history.length);
+        // Dos toques seguidos retroceden una sola vez
+        await p.evaluar(() => { const a = document.querySelector('[aria-label="Volver a los eventos"]'); a.click(); a.click(); });
+        await p.espera(900);
+        p.comprobar((await ruta(p)) === "/explorar?cuando=30d" && (await p.evaluar(() => history.length)) === largo, `la flecha añade historial o sale de la lista: ${await ruta(p)}`);
         p.comprobar(Math.abs((await p.evaluar(() => scrollY)) - y) <= 2, "la flecha no vuelve al mismo punto");
         p.comprobar(pedidas.length === antes, "volvió a pedir la lista");
+        // La flecha no dejó otra entrada: «Atrás» y «Adelante» solo recorren lista y ficha
+        await p.evaluar(() => history.forward());
+        await p.espera(500);
+        p.comprobar((await ruta(p)).startsWith("/explorar/evento/sindatos"), "la flecha apila otra lista");
+      },
+    },
+    // Tras pasar a otro día de la serie, la flecha y «Atrás» vuelven a la lista
+    "volver-otro-dia": {
+      anchos: [360],
+      ruta: "/explorar?cuando=30d",
+      async pasos(p) {
+        const otroDia = async () => {
+          await p.evaluar(() => [...document.querySelectorAll("main li a")].find((a) => a.href.includes("feria1")).click());
+          await p.espera(900);
+          await p.evaluar(() => [...document.querySelectorAll("main article a")].find((a) => a.href.includes("feria2")).click());
+          await p.espera(900);
+          p.comprobar((await ruta(p)) === "/explorar/evento/feria2?cuando=30d", `no abrió el otro día: ${await ruta(p)}`);
+        };
+        await otroDia();
+        await p.clic("Volver a los eventos");
+        await p.espera(500);
+        p.comprobar((await ruta(p)) === "/explorar?cuando=30d", `la flecha llevó a ${await ruta(p)}`);
+        await otroDia();
+        await p.evaluar(() => history.back());
+        await p.espera(900);
+        p.comprobar((await ruta(p)) === "/explorar?cuando=30d", `«Atrás» llevó a ${await ruta(p)}`);
+      },
+    },
+    // Un enlace directo con fechas no tiene lista detrás: la flecha no saca de la app
+    "volver-directo": {
+      anchos: [360],
+      ruta: "/explorar/evento/feria1?cuando=30d",
+      async pasos(p) {
+        await p.clic("Volver a los eventos");
+        await p.espera(500);
+        p.comprobar((await ruta(p)) === "/explorar?cuando=30d" && (await filas(p)).length === 6, `la flecha llevó a ${await ruta(p)}`);
+      },
+    },
+    // La lista guardada no sobrevive a un cambio de sesión, ni con la misma cuenta
+    "otra-sesion": {
+      anchos: [360],
+      ruta: "/explorar?cuando=30d",
+      api: {
+        "PUT /api/eventos/:id/asistencia": fallo(401, "SESSION_REVOKED"),
+        "POST /api/auth/logout": { datos: {} },
+        "POST /api/auth/login": { datos: { usuario: fundador } },
+      },
+      async pasos(p) {
+        await p.clic("Carrera sin lugar");
+        await pulsar(p, "Voy a ir");
+        await p.espera(1000);
+        if (!(await ruta(p)).startsWith("/cuentas/login")) {
+          await p.evaluar(() => document.querySelector('a[href="/cuentas/login"]').click());
+          await p.espera(900);
+        }
+        await p.evaluar(() => {
+          const poner = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+          for (const [id, valor] of [["correo", "ana@ejemplo.com"], ["password", "Clave123"]]) {
+            const campo = document.getElementById(id);
+            poner.call(campo, valor);
+            campo.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        });
+        await p.espera(100);
+        await p.evaluar(() => document.querySelector("form button[type=submit]").click());
+        await p.espera(1200);
+        p.comprobar((await ruta(p)) === "/inicio", `no entró: ${await ruta(p)}`);
+        const antes = pedidas.length;
+        for (let i = 0; i < 4 && !(await ruta(p)).startsWith("/explorar?"); i++) {
+          await p.evaluar(() => history.back());
+          await p.espera(900);
+        }
+        p.comprobar((await ruta(p)) === "/explorar?cuando=30d" && pedidas.length === antes + 1, `${await ruta(p)}: reutilizó la lista de la sesión anterior`);
       },
     },
     // Volver antes de que responda «Voy a ir»

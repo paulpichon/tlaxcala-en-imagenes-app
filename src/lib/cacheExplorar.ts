@@ -28,7 +28,7 @@ let ultimaVuelta = 0;
 const listasMontadas = new Set<(cambios: CambiosEvento) => void>();
 const conteosRecientes = new Map<string, { asistentes: number | null; en: number }>();
 
-/** La flecha «Volver» de la ficha es un enlace normal: así cuenta como volver. */
+/** Cuando la flecha «Volver» de la ficha funciona como enlace, así cuenta como volver. */
 export function marcarVuelta() {
   ultimaVuelta = Date.now();
 }
@@ -44,6 +44,15 @@ export function leerLista(uid: string | undefined, cuando: CuandoEventos): Lista
   if (!guardada || !vuelve) return null;
   const vale = guardada.uid === uid && guardada.cuando === cuando && ahora - guardada.en < TTL_LISTA_MS;
   return vale ? guardada : null;
+}
+
+/** Con una lista guardada, la entrada anterior a la ficha en el historial es esa lista. */
+export const hayListaGuardada = () => guardada !== null;
+
+/** Al cerrar sesión o cambiar de cuenta. */
+export function borrarExplorar() {
+  guardada = null;
+  conteosRecientes.clear();
 }
 
 /** Devuelve `eventos` con los cambios de uno de ellos. */

@@ -22,6 +22,7 @@ import {
   ApiErrorCode,
 } from '@/lib/apiClient';
 import { darDeBajaPushDelDispositivo } from '@/lib/dispositivos';
+import { borrarExplorar } from '@/lib/cacheExplorar';
 import { borrarFeeds } from '@/lib/cacheFeed';
 
 const AuthContext = createContext<IAuthContext | undefined>(undefined);
@@ -189,12 +190,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const clearError = useCallback(() => setError(null), []);
 
-  // El feed de /inicio guardado en memoria (`cacheFeed`) es de una cuenta: se
-  // borra al cerrar sesión o cambiar de cuenta. Va en un efecto porque corre
-  // después de que el feed se desmonte y se guarde por última vez.
+  // El feed de /inicio (`cacheFeed`) y la lista de /explorar (`cacheExplorar`)
+  // guardados en memoria son de una cuenta: se borran al cerrar sesión o cambiar
+  // de cuenta. Va en un efecto porque corre después de que esas pantallas se
+  // desmonten y se guarden por última vez.
   const uidActual = user?.uid;
   useEffect(() => {
     borrarFeeds();
+    borrarExplorar();
   }, [uidActual]);
 
   const clearMotivoCierreSesion = useCallback(() => {

@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FiArrowLeft, FiCalendar, FiCamera, FiCheck, FiClock, FiMapPin, FiTag } from "react-icons/fi";
 import { useAuth } from "@/context/AuthContext";
 import { useAhora } from "@/app/hooks/useAhora";
@@ -13,7 +14,7 @@ import {
   isNotFound,
   isValidationFailed,
 } from "@/lib/apiClient";
-import { actualizarEvento, anotarAsistencia, marcarVuelta } from "@/lib/cacheExplorar";
+import { actualizarEvento, anotarAsistencia, hayListaGuardada, marcarVuelta } from "@/lib/cacheExplorar";
 import { descargarIcs } from "@/lib/calendario";
 import { detalleLoader } from "@/lib/cloudinary/cloudinaryLoader";
 import { admiteFotos, enlaceComoLlegar, lugarCompleto, ubicacionDeEvento, yaTermino } from "@/lib/eventos";
@@ -38,6 +39,8 @@ interface Props {
 
 export default function DetalleEvento({ id, cuando }: Props) {
   const { fetchWithAuth } = useAuth();
+  const router = useRouter();
+  const volviendo = useRef(false);
   const [evento, setEvento] = useState<EventoDetalle | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [toast, setToast] = useState("");
@@ -71,6 +74,16 @@ export default function DetalleEvento({ id, cuando }: Props) {
     []
   );
 
+  /** Si vino de la lista, retrocede en el historial; si no, el enlace la abre. */
+  const volver = (e: MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // abre otra pestaña
+    if (!cuando || !hayListaGuardada()) return marcarVuelta();
+    e.preventDefault();
+    if (volviendo.current) return; // un segundo toque saldría también de la lista
+    volviendo.current = true;
+    router.back();
+  };
+
   let contenido;
   if (esInsigniaRequerida(error)) contenido = <AvisoSoloFundadores />;
   // Un id con otro formato (`422`) tampoco es un evento
@@ -103,7 +116,7 @@ export default function DetalleEvento({ id, cuando }: Props) {
           href={cuando ? `/explorar?cuando=${cuando}` : "/explorar?origen=aviso"}
           className={pantalla.volver}
           aria-label="Volver a los eventos"
-          onClick={marcarVuelta}
+          onClick={volver}
           scroll={false} // la lista fija su scroll al montarse
         >
           <FiArrowLeft size={20} aria-hidden="true" />
@@ -275,6 +288,7 @@ function Ficha({ evento, cuando, onCambio, onRecargar, onError, onAviso }: Props
                   key={dia.id}
                   href={`/explorar/evento/${dia.id}${cuando ? `?cuando=${cuando}` : ""}`}
                   className={estilos.otro_dia}
+                  replace // «Atrás» vuelve a la lista, no al día anterior
                 >
                   <span className={dia.estado === "cancelado" ? "text-decoration-line-through" : undefined}>
                     {textoDiaCorto(dia.inicio)}

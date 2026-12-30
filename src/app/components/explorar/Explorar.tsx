@@ -73,8 +73,8 @@ export default function Explorar() {
   const quedan = cargados.filter((e) => !yaTermino(e, ahora)).length;
   const eventos = useMemo(() => cargados.filter((e) => !yaTermino(e, ahora)), [cargados, quedan]);
   const puntos = useMemo(() => puntosDeEventos(eventos), [eventos]);
-  // Si el lugar elegido no tiene eventos en estas fechas, no hay selección
-  const elegido = puntos.features.some((f) => f.properties.clave === seleccion) ? seleccion : null;
+  // Sin mapa, o si el lugar elegido no tiene eventos en estas fechas, no hay selección
+  const elegido = !mapaFallo && puntos.features.some((f) => f.properties.clave === seleccion) ? seleccion : null;
   const visibles = elegido ? eventos.filter((e) => claveLugar(e) === elegido) : eventos;
 
   if (esInsigniaRequerida(error)) return <AvisoSoloFundadores />;
@@ -111,7 +111,7 @@ export default function Explorar() {
       )}
 
       <div aria-live="polite">
-        {!mapaFallo && elegido && (
+        {elegido && (
           <div className={`${estilos.recuadro} d-flex align-items-center gap-2 mx-3 mt-3 p-3`}>
             <div className="flex-grow-1" style={{ minWidth: 0 }}>
               <div className={`${estilos.nombre} text-truncate`}>{nombreLocalidad(visibles[0]) || visibles[0].lugar}</div>
