@@ -15,7 +15,7 @@
     "date-fns": "4.4.0",
     "framer-motion": "12.42.2",
     "maplibre-gl": "6.23.1",
-    "next": "16.2.12",
+    "next": "16.4.6",
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "react-hook-form": "7.82.0",
