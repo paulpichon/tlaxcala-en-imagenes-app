@@ -2,7 +2,9 @@
 
 Volver al [índice](README.md). Convenciones globales: [README § Convenciones globales](README.md#convenciones-globales).
 
-Montaje: `models/server.js:142` (municipios) y `:144` (ubicación). Modelo: `models/Municipio.js` (60 municipios, localidades embebidas, `geometry` GeoJSON). Los polígonos (`geometry`) **nunca** se devuelven en estas rutas.
+Montaje: `models/server.js:142` (municipios) y `:144` (ubicación). Modelos: `models/Municipio.js` (60 municipios, localidades embebidas, `geometry` GeoJSON) y `models/Asentamiento.js` (barrios, colonias y secciones dentro de una localidad; `geometry` de 318 de los 460 de INEGI + 2dsphere `:68`). Los polígonos (`geometry`) **nunca** se devuelven en estas rutas.
+
+> **Revisión 2026-12-31 (Asentamientos: `POST /api/ubicacion/reverse` — delta del sincronizador).** La ruta y su forma de respuesta **no cambian**; cambia la resolución de `localidad_cercana` (commits `89c100e` y `29cd94f`): **primero se busca el polígono del asentamiento** que contiene el punto (`Asentamiento.geometry`, 2dsphere `$geoIntersects`, filtrado por `municipio`, `controllers/ubicacion.js:24-32` `encontrarLocalidadPorAsentamiento`); si lo encuentra, sugiere la **localidad de esa colonia** (`localidadClave` del asentamiento, buscada en `municipio.localidades` y pasada por `encontrarLocalidadCercana`, `:30-31`, con su `location`). Por eso en una ciudad ya no gana un rancho vecino más cercano (test `test/integration/asentamientos.test.js`: «dentro de una colonia sugiere su localidad, no el rancho más cercano»). Si ningún asentamiento contiene el punto (solo **318 de 460** asentamientos de INEGI tienen polígono; los agregados desde el panel, `origen: 'tlaxapp'`, no lo tienen; **21 municipios no tienen ningún asentamiento**), cae a la localidad más cercana por haversine como antes (`controllers/ubicacion.js:100-102`). `distancia_metros` sigue siendo la distancia al punto de referencia de la **localidad** (`location`), no al polígono; el asentamiento **no se devuelve** en la respuesta (forma `data: { municipio, localidad_cercana, metodo, precision }` sin cambios; test de claves exactas en `test/integration/asentamientos.test.js`). El 422 de `lat`/`lng` es `VALIDATION_FAILED` (ver tabla). Detalle con citas en `2026-12-31_12-40-00_documentacion-endpoints.md`.
 
 > **Ejemplos:** **[EJEMPLO CONSTRUIDO A PARTIR DEL ESQUEMA — NO VERIFICADO EN EJECUCIÓN]**.
 
@@ -133,9 +135,9 @@ Cookie: accessToken=…
 
 ## [POST] /api/ubicacion/reverse
 
-**Descripción:** Geolocalización inversa. Dado un punto (lat/lng), devuelve el municipio que lo contiene (intersección exacta o, como respaldo, cercanía de 100 m) y la localidad más cercana dentro de ese municipio (haversine en JS).
+**Descripción:** Geolocalización inversa. Dado un punto (lat/lng), devuelve el municipio que lo contiene (intersección exacta o, como respaldo, cercanía de 100 m) y la localidad: **desde 2026-12-31 (Asentamientos)**, si el punto cae dentro del polígono de un asentamiento (barrio/colonia), la localidad de esa colonia; si no, la localidad más cercana dentro de ese municipio (haversine en JS).
 **Archivo de ruta:** `routes/ubicacion.js:11`
-**Controlador:** `controllers/ubicacion.js` — `obtenerMunicipioPorCoords` (línea 41)
+**Controlador:** `controllers/ubicacion.js` — `obtenerMunicipioPorCoords` (línea 55); helpers `encontrarLocalidadPorAsentamiento` (`:24-32`), `encontrarLocalidadCercana` (`:36-53`)
 
 ### Autenticación y permisos
 - Requiere token: **Sí**.
@@ -192,13 +194,14 @@ Si la intersección falla y el respaldo de cercanía sí encuentra municipio: `"
 | 401 | `UNAUTHORIZED` | Authentication Required | "No hay token en la petición" / "Token no válido" | `middlewares/validar-jwt-cookies-sesion.js:60,34` |
 | 401 / 403 / 500 | `SESSION_REVOKED` · `ACCOUNT_RESTRICTED` · `FORBIDDEN` · `INTERNAL_ERROR` | — | Errores comunes de la sesión (sesión cerrada o vencida, cuenta restringida o no activada, fallo de BD): ver [README § Errores comunes de la sesión de usuario](README.md#errores-comunes-de-la-sesión-de-usuario) | `middlewares/validar-jwt-cookies-sesion.js:38,46,48-49,67-68` |
 | 422 | `VALIDATION_FAILED` | Validation Failed | "La latitud es obligatoria y debe ser un número" / "La longitud es obligatoria y debe ser un número" | `routes/ubicacion.js:14-15` |
-| 404 | `NOT_FOUND` | Resource Not Found | "Ubicación fuera de la zona de cobertura (Tlaxcala)" | `controllers/ubicacion.js:84` |
-| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error interno al obtener la ubicación" (incluye coordenadas inválidas que rechaza MongoDB, derivado) | `controllers/ubicacion.js:103` |
+| 404 | `NOT_FOUND` | Resource Not Found | "Ubicación fuera de la zona de cobertura (Tlaxcala)" | `controllers/ubicacion.js:98` |
+| 500 | `INTERNAL_ERROR` | Internal Server Error | "Error interno al obtener la ubicación" (incluye coordenadas inválidas que rechaza MongoDB, derivado) | `controllers/ubicacion.js:118` |
 
 ### Notas para el Frontend
 - Es un `POST` de solo lectura: no escribe en la base.
 - `precision` distingue exacta (`"exacta"`) de aproximada (`"aproximada (radio 100m)"`). Muéstralo al usuario si lo necesitas.
 - El `municipio` devuelto no incluye `geometry` ni `localidades`.
+- **Resolución de `localidad_cercana` (2026-12-31):** 1) si el punto cae dentro del polígono (`geometry`, 2dsphere) de un `Asentamiento` de ese municipio, se devuelve la localidad del asentamiento (su `localidadClave` en el catálogo, con su `location`); 2) si ningún asentamiento lo contiene (p. ej. colonia sin polígono, colonia agregada desde el panel, o municipio sin asentamientos — 21 de 60), la localidad más cercana por haversine, como antes. `localidad_cercana` sigue siendo `{ clave, nombre, distancia_metros }` (o `null`): la `distancia_metros` se mide al `location` de la **localidad**, no al polígono. El asentamiento **no** aparece en la respuesta ni hay campos nuevos.
 - **Privacidad:** el backend guarda posteos con coordenadas redondeadas a 3 decimales; este endpoint recibe coordenadas exactas, por lo que el cliente no debería persistirlas.
 
 ---
