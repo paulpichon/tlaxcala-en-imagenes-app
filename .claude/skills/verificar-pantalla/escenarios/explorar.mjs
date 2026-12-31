@@ -34,6 +34,17 @@ const SIN_FIN = [
   evento("sinfin-curso", "apizaco", enHoras(-1), enHoras(3), { titulo: "Baile popular", finEstimado: true }),
   evento("sinfin", "huamantla", enTlaxcala(1, 19), enTlaxcala(1, 23), { titulo: "Concierto en la plaza", finEstimado: true }),
 ];
+/** Dos colonias y el centro de una ciudad, un nombre largo y un evento de un backend que no manda el campo. */
+const enColonia = (id, asentamiento, coordenadas, cambios) =>
+  evento(id, "huamantla", enTlaxcala(1, 19), enTlaxcala(1, 23), { localidad: { ...LUGARES.huamantla[0], asentamiento }, coordenadas, ...cambios });
+const COLONIA_LARGA = "Fraccionamiento Residencial Hacienda de San Francisco Soltepec Segunda Sección";
+const COLONIAS = [
+  enColonia("mm1", "Mariano Matamoros", [-97.94, 19.33], { titulo: "Baile en la colonia" }),
+  enColonia("mm2", "Mariano Matamoros", [-97.94, 19.33], { titulo: "Torneo en la colonia" }),
+  enColonia("centro", null, LUGARES.huamantla[1], { titulo: "Concierto en el centro" }),
+  enColonia("larga", COLONIA_LARGA, [-97.85, 19.42], { titulo: "Convivio vecinal", inicio: enHoras(-1), fin: enHoras(2), lugar: "Salón de usos múltiples" }),
+  evento("anterior", "huamantla", enTlaxcala(1, 19), enTlaxcala(1, 23), { titulo: "Evento sin el campo" }),
+];
 const detalle = (e, cambios = {}) => ({
   ...e,
   descripcion: "Programa:\n10:00 Inauguración\n12:00 Baile\nhttps://maps.app.goo.gl/abc123\nhttps://otro-sitio.com",
@@ -178,6 +189,56 @@ export default {
       api: { "GET /api/eventos/:id": { datos: detalle(SIN_FIN[1], { inicio: enHoras(-5), fin: enHoras(-1) }) } },
       async pasos(p) {
         p.comprobar((await p.hayTexto("Este evento ya terminó.")) && !(await hayBoton(p, "Voy a ir")) && (await hayBoton(p, "Publicar mi foto")), "no usa el fin estimado para saber si terminó");
+      },
+    },
+    colonias: {
+      api: { "GET /api/eventos": { datos: COLONIAS } },
+      async pasos(p) {
+        const f = await filas(p);
+        const de = (titulo) => f.find((x) => x.startsWith(titulo)) ?? "";
+        p.comprobar(de("Baile").endsWith("7:00 p. m. · Mariano Matamoros, Huamantla"), `con colonia: ${de("Baile")}`);
+        p.comprobar(de("Concierto").endsWith("· Huamantla") && de("Evento sin").endsWith("· Huamantla"), `sin colonia: ${de("Concierto")} / ${de("Evento sin")}`);
+        const cortadas = await p.evaluar(() => [...document.querySelectorAll("main li a > span > span")].filter((s) => s.scrollHeight > s.clientHeight + 1).map((s) => s.innerText));
+        p.comprobar(!cortadas.some((t) => t.includes("Mariano Matamoros")), `se corta un nombre normal: ${cortadas}`);
+      },
+    },
+    "colonias-mapa": {
+      red: ["https://tiles.openfreemap.org"],
+      api: { "GET /api/eventos": { datos: COLONIAS } },
+      async pasos(p) {
+        await p.espera(1500);
+        await p.reposo();
+        const m = await marcadores(p);
+        p.comprobar([...m].sort().join("|") === [`${COLONIA_LARGA}, Huamantla, 1 evento`, "Huamantla, 2 eventos", "Mariano Matamoros, Huamantla, 2 eventos"].sort().join("|"), `marcadores ${m.join("|")}`);
+        for (const [lugar, cuantos] of [["Mariano Matamoros", 2], ["Huamantla", 2], [COLONIA_LARGA, 1]]) {
+          await p.evaluar((l) => document.querySelector(`[aria-label^="${l}"]`).click(), lugar);
+          await p.espera(200);
+          p.comprobar((await filas(p)).length === cuantos, `${lugar}: ${(await filas(p)).length} eventos`);
+        }
+        await p.revisar("elegida-larga");
+      },
+    },
+    "colonia-ficha": {
+      ruta: "/explorar/evento/larga",
+      api: { "GET /api/eventos/:id": { datos: detalle(COLONIAS[3]) } },
+      async pasos(p) {
+        const lugar = `Salón de usos múltiples, ${COLONIA_LARGA}, Huamantla`;
+        const renglon = await p.evaluar(() => document.querySelectorAll("main article ul li")[2].innerText);
+        p.comprobar(renglon.startsWith(`${lugar}\n`), `lugar «${renglon}»`);
+        const destino = await p.evaluar(() => [...document.querySelectorAll("main a")].find((a) => a.innerText.trim() === "Cómo llegar").href);
+        p.comprobar(destino.endsWith("destination=19.42,-97.85"), `destino ${destino}`);
+        const ics = (await leerIcs(p)).replaceAll("\r\n ", "");
+        p.comprobar(ics.includes(`LOCATION:${lugar.replaceAll(",", "\\,")}\r\n`), `calendario: ${ics}`);
+      },
+    },
+    // Sin coordenadas, «Cómo llegar» busca el lugar completo por su nombre
+    "colonia-sin-coordenadas": {
+      anchos: [360],
+      ruta: "/explorar/evento/mm1",
+      api: { "GET /api/eventos/:id": { datos: detalle(COLONIAS[0], { coordenadas: null }) } },
+      async pasos(p) {
+        const destino = await p.evaluar(() => new URL([...document.querySelectorAll("main a")].find((a) => a.innerText.trim() === "Cómo llegar").href).searchParams.get("destination"));
+        p.comprobar(destino === "Explanada municipal, Mariano Matamoros, Huamantla, Tlaxcala, México", `destino ${destino}`);
       },
     },
     // Con el mapa real de OpenFreeMap: necesita internet

@@ -535,6 +535,8 @@ export interface Evento extends AsistenciaEvento {
     municipioNombre: string | null;
     clave: string;
     nombre: string | null;
+    /** Barrio o colonia. Un backend anterior no lo manda: tratar `undefined` como `null`. */
+    asentamiento: string | null;
   };
   /** [lng, lat]. Sin coordenadas, el evento sale en la lista y no en el mapa. */
   coordenadas: [number, number] | null;

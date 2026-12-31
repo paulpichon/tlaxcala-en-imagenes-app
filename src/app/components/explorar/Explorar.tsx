@@ -114,7 +114,7 @@ export default function Explorar() {
         {elegido && (
           <div className={`${estilos.recuadro} d-flex align-items-center gap-2 mx-3 mt-3 p-3`}>
             <div className="flex-grow-1" style={{ minWidth: 0 }}>
-              <div className={`${estilos.nombre} text-truncate`}>{nombreLocalidad(visibles[0]) || visibles[0].lugar}</div>
+              <div className={`${estilos.nombre} ${estilos.dos_lineas}`}>{nombreLocalidad(visibles[0]) || visibles[0].lugar}</div>
               <div className={estilos.detalle}>Solo ves los eventos de este lugar</div>
             </div>
             <button type="button" className={estilos.cerrar} aria-label="Ver todos los lugares" onClick={() => setSeleccion(null)}>

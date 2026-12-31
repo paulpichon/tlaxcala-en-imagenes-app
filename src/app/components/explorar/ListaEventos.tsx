@@ -34,7 +34,7 @@ function Fila({ evento, cuando, ahora, km }: PropsFila) {
           <span className={`${estilos.nombre} ${estilos.dos_lineas} ${cancelado ? "text-decoration-line-through" : ""}`}>
             {evento.titulo}
           </span>
-          <span className={`${estilos.detalle} d-block text-truncate`}>{detalle.filter(Boolean).join(" · ")}</span>
+          <span className={`${estilos.detalle} ${estilos.dos_lineas}`}>{detalle.filter(Boolean).join(" · ")}</span>
           {km !== undefined && (
             <span className={`${estilos.detalle} d-block`}>
               {km === Infinity ? "Sin ubicación en el mapa" : `Está ${textoDistancia(km)}`}

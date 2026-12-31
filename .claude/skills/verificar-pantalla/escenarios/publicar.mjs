@@ -172,7 +172,21 @@ export default {
         });
         await pulsar(p, "Estoy aquí ahora");
         await p.espera(600);
-        p.comprobar((await p.hayTexto("Detectada automáticamente")) && (await p.hayTexto("Cerca de")), "no muestra la ubicación detectada");
+        p.comprobar((await p.hayTexto("Detectada automáticamente")) && (await p.hayTexto("Localidad: Santa María Texcalac")), "no muestra la ubicación detectada");
+        p.comprobar(!(await p.evaluar(() => /Cerca de|\d+ m\b/.test(document.querySelector("[role=dialog] .alert-success").innerText))), "muestra la distancia a la localidad");
+        // Cambiar la localidad conserva el GPS: el recuadro sigue a la elegida
+        const elegirLocalidad = async (clave) => {
+          await p.evaluar((c) => {
+            const s = document.querySelector("[role=dialog] [aria-label='Seleccionar localidad']");
+            s.value = c;
+            s.dispatchEvent(new Event("change", { bubbles: true }));
+          }, clave);
+          await p.espera(200);
+        };
+        await elegirLocalidad("");
+        p.comprobar(!(await p.hayTexto("Localidad: ")) && (await p.hayTexto("Detectada automáticamente")), "sin localidad, sigue mostrando la detectada");
+        await elegirLocalidad("0024");
+        p.comprobar(await p.hayTexto("Localidad: Santa María Texcalac"), "no muestra la localidad elegida");
         await escribir(p, "Una foto de prueba");
         await pulsar(p, "Solo perfil\nSolo se muestra en tu perfil; no aparece en el inicio.");
         await p.espera(200);

@@ -61,7 +61,6 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated, ubicaci
     estado,
     pais,
     localidad,
-    localidadCercana,
     setMunicipioId,
     setCiudad,
     setEstado,
@@ -346,7 +345,7 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated, ubicaci
                           estado={estado}
                           pais={pais}
                           detectada={Boolean(lat && lng)}
-                          localidadCercana={localidadCercana}
+                          localidad={localidad}
                         />
                       )}
 

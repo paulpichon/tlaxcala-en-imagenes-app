@@ -20,11 +20,6 @@ export function useObtenerUbicacion() {
   const [lat, setLat] = useState<number | null>(null);
   const [lng, setLng] = useState<number | null>(null);
 
-  // Localidad sugerida por el backend (puede ser null: municipio sin
-  // localidades con coordenadas)
-  const [localidadCercana, setLocalidadCercana] =
-    useState<LocalidadCercana | null>(null);
-
   // Número de la última detección: una respuesta de otra anterior se descarta
   const deteccion = useRef(0);
 
@@ -82,6 +77,7 @@ export function useObtenerUbicacion() {
 
       if (cancelada()) return null;
 
+      // Puede ser null: municipio sin localidades con coordenadas
       const cercana = data.data.localidad_cercana || null;
 
       // 3️⃣ Guardar valores. Las coordenadas van siempre junto con su municipio
@@ -91,7 +87,6 @@ export function useObtenerUbicacion() {
       setCiudad(data.data.municipio?.nombreMunicipio || null);
       setEstado(data.data.municipio?.nombreEntidad || null);
       setPais("México"); // Asumimos que siempre sera Mexico, ya que el servicio solo devuelve municipios mexicanos
-      setLocalidadCercana(cercana);
 
       return {
         lat: coords.latitude,
@@ -125,12 +120,10 @@ export function useObtenerUbicacion() {
     ciudad,
     estado,
     pais,
-    localidadCercana,
     setMunicipioId,
     setCiudad,
     setEstado,
     setPais,
-    setLocalidadCercana,
     setLat,
     setLng,
   };

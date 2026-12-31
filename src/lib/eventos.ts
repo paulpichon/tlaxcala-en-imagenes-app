@@ -24,17 +24,19 @@ export const yaTermino = (e: Evento, ahora: number) => Date.parse(e.fin) <= ahor
 export const admiteFotos = (e: Evento, ahora: number) =>
   e.estado !== "cancelado" && yaEmpezo(e, ahora) && ahora <= Date.parse(e.fin) + 7 * DIA_MS;
 
-/** Localidad para la lista. Los nombres pueden faltar en el catálogo. */
-export const nombreLocalidad = (e: Evento) => e.localidad.nombre ?? e.localidad.municipioNombre ?? "";
+/** «Mariano Matamoros, Huamantla», o solo la localidad. Los nombres pueden faltar en el catálogo. */
+export const nombreLocalidad = (e: Evento) =>
+  [e.localidad.asentamiento, e.localidad.nombre ?? e.localidad.municipioNombre].filter(Boolean).join(", ");
 
-/** «Recinto ferial, Val'Quirico, Nativitas», sin repetir ni dejar huecos. */
+/** «Recinto ferial, Mariano Matamoros, Huamantla», del lugar al municipio, sin repetir ni dejar huecos. */
 export const lugarCompleto = (e: Evento) =>
-  [...new Set([e.lugar, e.localidad.nombre, e.localidad.municipioNombre].filter(Boolean))].join(", ");
+  [...new Set([e.lugar, e.localidad.asentamiento, e.localidad.nombre, e.localidad.municipioNombre].filter(Boolean))].join(", ");
 
-/** Agrupa los eventos por localidad. */
-export const claveLugar = (e: Evento) => `${e.localidad.municipio}-${e.localidad.clave}`;
+/** Agrupa los eventos por barrio o colonia o, si no tienen, por localidad. */
+export const claveLugar = ({ localidad: { municipio, clave, asentamiento } }: Evento) =>
+  `${municipio}-${clave}-${asentamiento ?? ""}`;
 
-/** Un punto por localidad, con cuántos eventos tiene. Los días de una feria cuentan como uno. */
+/** Un punto por lugar (ver `claveLugar`), con cuántos eventos tiene. Los días de una feria cuentan como uno. */
 export function puntosDeEventos(eventos: Evento[]): PuntosMapa {
   const lugares = new Map<string, { nombre: string; coordenadas: Punto; distintos: Set<string> }>();
   for (const e of eventos) {

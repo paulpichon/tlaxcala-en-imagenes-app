@@ -156,7 +156,6 @@ export default function EditarPosteoModal({
     ciudad,
     estado,
     pais,
-    localidadCercana,
     setMunicipioId,
     setCiudad,
     setEstado,
@@ -498,7 +497,7 @@ export default function EditarPosteoModal({
                       estado={estado}
                       pais={pais}
                       detectada={Boolean(lat && lng)}
-                      localidadCercana={localidadCercana}
+                      localidad={localidad}
                     />
                   )}
 
