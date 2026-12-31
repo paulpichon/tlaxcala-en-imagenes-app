@@ -33,10 +33,11 @@ export interface Posteo {
     localidadClave?: string | null; // clave INEGI de 4 dígitos, ej. "0024" (posts antiguos: null)
     localidadNombre?: string | null; // resuelto por el backend, solo lectura
     esExacta?: boolean; // true solo si la ubicación provino de GPS (coordenadas redondeadas a 3 decimales)
+    // Solo las recibe el autor; a los demás les llega null
     coordinates?: {
       type: "Point",
       coordinates: [number, number] //[lng, lat]
-    }
+    } | null
   }
   visibilidad: Visibilidad;
   fecha_creacion: string;

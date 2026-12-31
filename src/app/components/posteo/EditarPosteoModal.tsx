@@ -168,6 +168,9 @@ export default function EditarPosteoModal({
   // el nombre alimenta la etiqueta y el objeto optimista.
   const [localidad, setLocalidad] = useState<SeleccionLocalidad | null>(null);
 
+  // Tras «Quitar», volver al municipio original no recupera las coordenadas guardadas
+  const ubicacionQuitada = useRef(false);
+
   const [toastMessage, setToastMessage] = useState("");
   const [toastType, setToastType] = useState<"success" | "danger" | "creacion">("success");
 
@@ -214,6 +217,7 @@ export default function EditarPosteoModal({
       // Si el posteo no tiene ninguna ubicación, reseteamos todo
       eliminarUbicacion();
     }
+    ubicacionQuitada.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [posteo]);
   
@@ -262,6 +266,7 @@ export default function EditarPosteoModal({
 
   const eliminarUbicacion = () => {
     cancelarDeteccion();
+    ubicacionQuitada.current = true;
     setMunicipioId(null);
     setCiudad(null);
     setEstado(null);
@@ -318,6 +323,22 @@ export default function EditarPosteoModal({
       // Regla de Oro (spec): enviar campos de ubicación SOLO si el usuario los modificó.
       // Los vacíos en el PUT significan "no tocar", nunca borrar la ubicación guardada.
       const putConUbicacion = ubicacionElegida && huboCambiosUbicacion;
+
+      // El backend no mandó las coordenadas guardadas (sesión vencida que no se pudo
+      // renovar): este PUT las borraría sin que el autor lo sepa.
+      if (
+        putConUbicacion &&
+        posteo.ubicacion?.esExacta &&
+        inicial.lat === null &&
+        lat === null &&
+        municipioId === inicial.municipioId
+      ) {
+        setToastMessage(
+          "No pudimos cargar la ubicación exacta de esta publicación. Recarga la página para cambiar la localidad."
+        );
+        setToastType("danger");
+        return;
+      }
 
       // Formulario sin ubicación + posteo con ubicación guardada => quitar al guardar
       const eliminarUbicacionGuardada =
@@ -512,11 +533,15 @@ export default function EditarPosteoModal({
                     localidadClave={localidad?.clave ?? null}
                     onSelect={(id, data, localidadSel) => {
                       cancelarDeteccion();
-                      // Cambiar de municipio abandona el GPS detectado.
+                      // Cambiar de municipio abandona el GPS detectado; volver al
+                      // original recupera las coordenadas guardadas.
                       // Cambiar sólo la localidad conserva lat/lng (esExacta: true).
                       if (id !== municipioId) {
-                        setLat(null);
-                        setLng(null);
+                        const inicial = snapshotDesdePosteo(posteo.ubicacion);
+                        const recuperar =
+                          id !== null && id === inicial.municipioId && !ubicacionQuitada.current;
+                        setLat(recuperar ? inicial.lat : null);
+                        setLng(recuperar ? inicial.lng : null);
                       }
                       setMunicipioId(id);
                       setCiudad(data.ciudad);

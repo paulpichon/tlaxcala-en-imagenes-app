@@ -7,7 +7,6 @@ import Image from "next/image";
 import ImageModal from "./ImageModal";
 import {
   Posteo,
-  ApiResponse,
   ApiResponsePaginado,
   PublicacionesUsuarioProps,
 } from "@/types/types";
@@ -15,6 +14,7 @@ import { useAuth } from "@/context/AuthContext";
 import { gridLoader } from "@/lib/cloudinary/cloudinaryLoader";
 import ToastGlobal from "../ToastGlobal";
 import { apiGet, isNotFound, getUserMessage } from "@/lib/apiClient";
+import { obtenerPosteo } from "@/lib/posteosApi";
 import { MENSAJE_REPORTE_EXITOSO } from "@/lib/validaciones";
 import { FiCamera, FiEyeOff } from "react-icons/fi";
 
@@ -27,7 +27,7 @@ export default function PublicacionesUsuarioGrid({
   onPostRemoved,
   insigniasAutor
 }: PublicacionesUsuarioProps) {
-  const { fetchWithAuth } = useAuth();
+  const { fetchWithAuth, user } = useAuth();
   const [posteos, setPosteos] = useState<Posteo[]>([]);
   const [nextUrl, setNextUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -168,14 +168,11 @@ export default function PublicacionesUsuarioGrid({
     if (openingPostId) return;
     setOpeningPostId(posteo._id);
     try {
-      const data = await apiGet<ApiResponse<{ posteo: Posteo; isFollowing: boolean; isFavorito: boolean }>>(
-        fetchWithAuth,
-        `/api/posteos/post/${posteo._id}`
-      );
+      const detalle = await obtenerPosteo(fetchWithAuth, posteo._id, Boolean(user));
       setSelectedImage({
-        ...data.data.posteo,
-        isFollowing: data.data.isFollowing,
-        isFavorito: data.data.isFavorito,
+        ...detalle.posteo,
+        isFollowing: detalle.isFollowing ?? false,
+        isFavorito: detalle.isFavorito ?? false,
       });
       setIsFirstModalOpen(true);
     } catch (err) {

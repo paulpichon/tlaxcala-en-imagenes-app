@@ -3,19 +3,22 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 
-import { ApiResponse, Posteo } from "@/types/types";
+import { Posteo } from "@/types/types";
 import { useAuth } from "@/context/AuthContext";
 import Spinner from "./spinner";
 import PosteoCard from "./PosteoCard";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { apiGet, isNotFound, isValidationFailed, isUnauthorized, getUserMessage } from "@/lib/apiClient";
+import { isNotFound, isValidationFailed, isUnauthorized, getUserMessage } from "@/lib/apiClient";
+import { obtenerPosteo } from "@/lib/posteosApi";
 import { FiLock } from "react-icons/fi";
 
 export default function PosteoDetalle() {
   const params = useParams() as { idposteo?: string } | null;
   const id = params?.idposteo ?? "";
   const { fetchWithAuth, user } = useAuth();
+  // Solo la cuenta: `user` cambia en cada `refrescarUsuario()` y volvería a pedir la publicación
+  const uid = user?.uid;
   
   const [post, setPost] = useState<Posteo | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -36,14 +39,10 @@ export default function PosteoDetalle() {
     setIsAuthRequired(false);
 
     try {
-      const data = await apiGet<ApiResponse<{ posteo: Posteo; isFollowing?: boolean; isFavorito?: boolean }>>(
-        user ? fetchWithAuth : fetch,
-        `/api/posteos/post/${id}`
-      );
-      const posteo = data.data.posteo;
+      const { posteo, isFollowing, isFavorito } = await obtenerPosteo(fetchWithAuth, id, Boolean(uid));
 
-      posteo.isFollowing = data.data.isFollowing ?? false;
-      posteo.isFavorito = data.data.isFavorito ?? false;
+      posteo.isFollowing = isFollowing ?? false;
+      posteo.isFavorito = isFavorito ?? false;
       posteo.hasLiked = posteo.hasLiked ?? false;
 
       setPost(posteo);
@@ -64,7 +63,7 @@ export default function PosteoDetalle() {
     } finally {
       setLoading(false);
     }
-  }, [id, fetchWithAuth, user]);
+  }, [id, fetchWithAuth, uid]);
 
   useEffect(() => {
     fetchPost();
