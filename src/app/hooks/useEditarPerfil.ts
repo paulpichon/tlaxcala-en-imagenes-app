@@ -98,7 +98,7 @@ export function useEditarPerfil() {
       try {
         const data = await apiGet<ApiResponse<{ municipios: Municipio[] }>>(
           fetchWithAuth,
-          '/api/municipios/'
+          '/api/municipios'
         );
         setMunicipios(data.data.municipios || []);
       } catch (err) {

@@ -8,7 +8,7 @@ import estilos from "@/app/ui/fundadores/fundadores.module.css";
 
 /**
  * Funciones en prueba para Usuarios Fundadores (Fase 8, contrato §3).
- * Hoy no hay ninguna (D5): esto queda listo para la primera.
+ * La primera es Explorar (`src/app/explorar/layout.tsx`).
  *
  * **Uso:**
  *

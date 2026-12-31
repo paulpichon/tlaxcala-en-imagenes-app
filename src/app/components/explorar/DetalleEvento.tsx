@@ -210,7 +210,7 @@ function Ficha({ evento, cuando, onCambio, onRecargar, onError, onAviso }: Props
 
         <ul className="list-unstyled mb-3">
           <li className={estilos.dato}><FiCalendar size={20} aria-hidden="true" /><span>{textoDiaInicial(evento.inicio)}</span></li>
-          <li className={estilos.dato}><FiClock size={20} aria-hidden="true" /><span>{textoHorario(evento.inicio, evento.fin)}</span></li>
+          <li className={estilos.dato}><FiClock size={20} aria-hidden="true" /><span>{evento.finEstimado ? textoHora(evento.inicio) : textoHorario(evento.inicio, evento.fin)}</span></li>
           <li className={estilos.dato}>
             <FiMapPin size={20} aria-hidden="true" />
             <span>

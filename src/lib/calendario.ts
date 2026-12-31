@@ -35,7 +35,8 @@ export function crearIcs(evento: Evento, url: string, ahora = new Date()): strin
     `UID:${evento.id}@tlaxapp.com`,
     `DTSTAMP:${fechaIcs(ahora)}`,
     `DTSTART:${fechaIcs(new Date(evento.inicio))}`,
-    `DTEND:${fechaIcs(new Date(evento.fin))}`,
+    // Sin hora de fin anunciada, el calendario solo lleva la de inicio
+    ...(evento.finEstimado ? [] : [`DTEND:${fechaIcs(new Date(evento.fin))}`]),
     `SUMMARY:${escapar(evento.titulo)}`,
     `LOCATION:${escapar(lugarCompleto(evento))}`,
     `DESCRIPTION:${escapar(`Consulta si hubo cambios: ${url}`)}`,

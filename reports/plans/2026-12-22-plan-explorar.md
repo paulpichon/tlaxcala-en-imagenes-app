@@ -17,6 +17,8 @@ related: "login-autenticacion/engineering/working/implementation-plans/2026-12-2
 - Informes: `reports/code-reviews/2026-12-29-code-review-explorar-eventos.md`, `reports/api-contract/2026-12-29_18-00-00_contrato-api.md` y `reports/dependency-auditor/2026-12-29-frontend.md`.
 - Falta: la variable del mapa en local y en Vercel (B3), aprobar el borrador de privacidad (C3) y las pruebas de D sin marcar.
 
+**V2c, eventos sin hora de fin (2026-12-30):** hecha en la app, sin desplegar. Con `finEstimado: true`, `fin` no se muestra: la ficha dice solo la hora de inicio, la lista dice «Ya empezó» y el `.ics` va sin `DTEND`. `fin` sigue decidiendo si el evento terminó y si admite fotos. Con un backend sin V2c el campo falta y todo se ve como antes.
+
 **Decisiones del 2026-12-28:**
 
 - `descripcion` y `costo` son opcionales: si vienen vacíos, no mostrar su renglón.
@@ -59,6 +61,7 @@ Al implementarse el backend, mandan los contratos de `docs/specs/`.
 - [ ] **A7.** (Después del estreno, con el correo.) Tarjeta del resumen semanal: pedirlo y dejarlo.
 - [ ] **A8.** «Sugerir un evento», solo fundadores. Es lo primero si hay que recortar.
 - [x] **A9.** Estados: cargando, vacío, error, `429`, `INSIGNIA_REQUIRED`, cancelado y terminado.
+- [x] **A10.** (V2c) Eventos sin hora de fin: `finEstimado` en la lista, la ficha y el calendario.
 
 ## B. Mapa (V7b)
 

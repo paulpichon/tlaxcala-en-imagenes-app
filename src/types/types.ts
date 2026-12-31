@@ -523,7 +523,10 @@ export interface Evento extends AsistenciaEvento {
   titulo: string;
   /** ISO en UTC. Se muestran siempre en hora de Tlaxcala (`fechasTlaxcala.ts`). */
   inicio: string;
+  /** Viene siempre. Con `finEstimado` sirve para calcular, pero no se muestra. */
   fin: string;
+  /** El evento no anunció a qué hora termina: `fin` es un cálculo del backend. */
+  finEstimado: boolean;
   /** Igual en todos los días de una feria. En el mapa, una serie cuenta como un evento. */
   serie: string | null;
   lugar: string;

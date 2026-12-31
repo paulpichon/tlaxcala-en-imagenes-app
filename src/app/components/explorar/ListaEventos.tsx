@@ -6,6 +6,12 @@ import { grupoDeFecha, textoDiaCorto, textoHora } from "@/lib/fechasTlaxcala";
 import type { CuandoEventos, Evento } from "@/types/types";
 import estilos from "@/app/ui/explorar/explorar.module.css";
 
+/** Hora de inicio o, en curso, hasta cuándo. Un fin estimado no se muestra. */
+function textoCuando(evento: Evento, ahora: number): string {
+  if (!yaEmpezo(evento, ahora)) return textoHora(evento.inicio);
+  return evento.finEstimado ? "Ya empezó" : `Hasta las ${textoHora(evento.fin)}`;
+}
+
 interface PropsFila {
   evento: Evento;
   cuando: CuandoEventos;
@@ -16,10 +22,9 @@ interface PropsFila {
 
 function Fila({ evento, cuando, ahora, km }: PropsFila) {
   const cancelado = evento.estado === "cancelado";
-  const hora = yaEmpezo(evento, ahora) ? `Hasta las ${textoHora(evento.fin)}` : textoHora(evento.inicio);
   const detalle = [
     km !== undefined && !yaEmpezo(evento, ahora) && textoDiaCorto(evento.inicio),
-    hora,
+    textoCuando(evento, ahora),
     nombreLocalidad(evento),
   ];
   return (

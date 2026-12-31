@@ -119,7 +119,7 @@ export default {
   ruta: "/configuracion",
   sesion: yo,
   api: {
-    "GET /api/municipios/": { datos: { municipios: [{ _id: "m5", claveMunicipio: 5, nombreMunicipio: "Apizaco" }] } },
+    "GET /api/municipios": { datos: { municipios: [{ _id: "m5", claveMunicipio: 5, nombreMunicipio: "Apizaco" }] } },
     "GET /api/auth/sesiones": { datos: [sesion(0), sesion(1), sesion(2), sesion(3), sesion(4), sesion(5)] },
     "GET /api/notificaciones/vapidPublicKey": { datos: { key: "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U" } },
     "GET /api/notificaciones/estado": {

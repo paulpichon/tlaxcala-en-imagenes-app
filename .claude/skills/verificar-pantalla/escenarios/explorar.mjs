@@ -15,7 +15,7 @@ const LUGARES = {
   sinDatos: [{ municipio: "m9", municipioNombre: null, clave: "0009", nombre: null }, null],
 };
 const evento = (id, en, inicio, fin, cambios = {}) => ({
-  id, titulo: `Evento ${id}`, inicio, fin, serie: null, lugar: "Explanada municipal",
+  id, titulo: `Evento ${id}`, inicio, fin, finEstimado: false, serie: null, lugar: "Explanada municipal",
   localidad: LUGARES[en][0], coordenadas: LUGARES[en][1], costo: "Entrada libre", cartel: null,
   estado: "programado", aviso: null, publicador: { tipo: "tlaxapp", nombre: "TlaxApp" },
   asistentes: null, voyAIr: false, recordatorioAt: null, ...cambios,
@@ -27,6 +27,12 @@ const EVENTOS = [
   evento("feria2", "apizaco", enTlaxcala(2, 10), enTlaxcala(2, 20), { titulo: "Feria del pan", serie: "s1" }),
   evento("cancelado", "tlaxcala", enTlaxcala(2, 18), enTlaxcala(2, 20), { titulo: "Obra de teatro", estado: "cancelado", aviso: "El organizador canceló la función.", voyAIr: true }),
   evento("sindatos", "sinDatos", enTlaxcala(3, 9), enTlaxcala(3, 12), { titulo: "Carrera sin lugar en el catálogo", costo: "" }),
+];
+/** Sin hora de fin anunciada: `fin` es el inicio más 4 horas y no debe verse. */
+const SIN_FIN = [
+  EVENTOS[0],
+  evento("sinfin-curso", "apizaco", enHoras(-1), enHoras(3), { titulo: "Baile popular", finEstimado: true }),
+  evento("sinfin", "huamantla", enTlaxcala(1, 19), enTlaxcala(1, 23), { titulo: "Concierto en la plaza", finEstimado: true }),
 ];
 const detalle = (e, cambios = {}) => ({
   ...e,
@@ -80,6 +86,16 @@ const entrar = async (p) => {
   await p.evaluar(() => document.querySelector("form button[type=submit]").click());
   await p.espera(1200);
 };
+/** Toca «Agregar a mi calendario» y devuelve el `.ics` sin descargarlo. */
+const leerIcs = (p) =>
+  p.evaluar(async () => {
+    let blob;
+    const crear = URL.createObjectURL;
+    URL.createObjectURL = (b) => ((blob = b), crear.call(URL, b));
+    HTMLAnchorElement.prototype.click = () => {};
+    [...document.querySelectorAll("main button")].find((b) => b.innerText.includes("calendario")).click();
+    return blob.text();
+  });
 const ultimoLibre = (p) =>
   p.evaluar(() => {
     const filas = [...document.querySelectorAll("main li a, main article p")];
@@ -114,6 +130,7 @@ export default {
         p.comprobar(e.filas === 6 && e.grupos[0] === "En curso" && e.grupos[1].startsWith("Mañana, ") && e.grupos.length === 4, `grupos ${JSON.stringify(e)}`);
         const main = await texto(p, "main");
         p.comprobar(main.includes("10:00 a. m. · Apizaco"), "la hora no es la de Tlaxcala");
+        p.comprobar(main.includes("Hasta las ") && !main.includes("Ya empezó"), "no dice hasta qué hora es el evento en curso");
         p.comprobar(main.includes("34 personas van a ir") && main.split("personas").length === 2, "muestra un conteo que no debe");
         p.comprobar(!main.includes("Movimiento"), "muestra el selector de capas");
         // Aquí el servidor del mapa está bloqueado: la lista sigue completa
@@ -121,6 +138,46 @@ export default {
         await p.bajar();
         p.comprobar(await ultimoLibre(p), "el menú tapa la última fila");
         await p.revisar("final");
+      },
+    },
+    // Sin hora de fin anunciada (`finEstimado`), junto a un evento que sí la tiene
+    "sin-fin": {
+      api: { "GET /api/eventos": { datos: SIN_FIN } },
+      async pasos(p) {
+        const revisarFilas = async (orden) => {
+          const f = await filas(p);
+          const de = (titulo) => f.find((x) => x.startsWith(titulo)) ?? "";
+          p.comprobar(de("Baile").includes("Ya empezó · Apizaco") && !de("Baile").includes("Hasta las"), `${orden}, en curso sin fin: ${de("Baile")}`);
+          p.comprobar(de("Noche").includes("Hasta las ") && !de("Noche").includes("Ya empezó"), `${orden}, en curso con fin: ${de("Noche")}`);
+          p.comprobar(de("Concierto").includes("7:00 p. m. · Huamantla") && !de("Concierto").includes("11:00"), `${orden}, por empezar: ${de("Concierto")}`);
+        };
+        await revisarFilas("por fecha");
+        await simularGps(p, { longitude: -98.14, latitude: 19.41 });
+        await p.clic("Cerca de mí");
+        await p.espera(300);
+        p.comprobar(await p.hayTexto("Más cerca de ti"), "no ordenó por cercanía");
+        await revisarFilas("por cercanía");
+        await p.revisar("cercania");
+      },
+    },
+    "sin-fin-ficha": {
+      ruta: "/explorar/evento/sinfin",
+      api: { "GET /api/eventos/:id": { datos: detalle(SIN_FIN[2]) } },
+      async pasos(p) {
+        const horario = await p.evaluar(() => document.querySelectorAll("main article ul li")[1].innerText.trim());
+        p.comprobar(horario === "7:00 p. m.", `horario «${horario}»`);
+        p.comprobar(!(await texto(p, "main")).includes("11:00"), "muestra el fin estimado");
+        const ics = await leerIcs(p);
+        p.comprobar(ics.includes("DTSTART:") && ics.includes("END:VEVENT") && !ics.includes("DTEND"), `calendario: ${ics}`);
+      },
+    },
+    // El fin estimado no se ve, pero sigue decidiendo si ya terminó
+    "sin-fin-terminado": {
+      anchos: [360],
+      ruta: "/explorar/evento/sinfin-curso",
+      api: { "GET /api/eventos/:id": { datos: detalle(SIN_FIN[1], { inicio: enHoras(-5), fin: enHoras(-1) }) } },
+      async pasos(p) {
+        p.comprobar((await p.hayTexto("Este evento ya terminó.")) && !(await hayBoton(p, "Voy a ir")) && (await hayBoton(p, "Publicar mi foto")), "no usa el fin estimado para saber si terminó");
       },
     },
     // Con el mapa real de OpenFreeMap: necesita internet
@@ -512,16 +569,11 @@ export default {
       ruta: "/explorar/evento/cambio",
       async pasos(p) {
         p.comprobar(await p.hayTexto("Hubo un cambio. Cambió la hora"), "no muestra el aviso");
-        const ics = await p.evaluar(async () => {
-          let blob;
-          const crear = URL.createObjectURL;
-          URL.createObjectURL = (b) => ((blob = b), crear.call(URL, b));
-          HTMLAnchorElement.prototype.click = () => {};
-          [...document.querySelectorAll("main button")].find((b) => b.innerText.includes("calendario")).click();
-          return blob.text();
-        });
+        const ics = await leerIcs(p);
         const renglones = ics.split("\r\n");
         p.comprobar(renglones[0] === "BEGIN:VCALENDAR" && /DTSTART:\d{8}T\d{6}Z/.test(ics) && renglones.every((r) => new TextEncoder().encode(r).length <= 75), `calendario mal formado: ${ics}`);
+        const fin = EVENTOS[2].fin.replace(/[-:]|\.\d{3}/g, "");
+        p.comprobar(renglones.includes(`DTEND:${fin}`), `falta la hora de fin: ${ics}`);
       },
     },
     cancelado: {
