@@ -84,7 +84,7 @@ export const metadata: Metadata = {
   // Metadata adicional para documentos legales
   other: {
     'document-type': 'legal',
-    'last-modified': '2026-12',
+    'last-modified': '2027-01',
     'language': 'es-MX',
   },
 };
@@ -94,7 +94,7 @@ export const metadata: Metadata = {
  * 
  * Documento legal que describe:
  * - Responsable del tratamiento de datos personales
- * - Tipos de datos recopilados (identificación, uso, ubicación opcional)
+ * - Tipos de datos recopilados (identificación, uso, ubicación opcional, sesión y dispositivos)
  * - Finalidades del tratamiento (primarias y secundarias)
  * - Uso de cookies y tecnologías similares
  * - Política de transferencias de datos
@@ -122,7 +122,7 @@ export default function PoliticaDePrivacidad() {
       '@type': 'Article',
       headline: 'Política de Privacidad de TlaxApp',
       datePublished: '2026-01-01',
-      dateModified: '2026-12-16',
+      dateModified: '2027-01-01',
       author: {
         '@type': 'Organization',
         name: 'TlaxApp',
@@ -196,7 +196,7 @@ export default function PoliticaDePrivacidad() {
               <div className={politica.contenedor_titulos}>
                 <h1 className={politica.titulo}>Política de Privacidad</h1>
                 <p className={politica.fecha}>
-                  Última actualización: <strong>Diciembre 2026</strong>
+                  Última actualización: <strong>Enero 2027</strong>
                 </p>
               </div>
 
@@ -254,13 +254,53 @@ export default function PoliticaDePrivacidad() {
                   <li>Publicaciones (imágenes, descripciones y metadatos)</li>
                   <li>Interacciones dentro de la Plataforma (likes, comentarios, seguidores)</li>
                   <li>Historial básico de actividad</li>
+                  <li>
+                    Eventos a los que indicas que piensas ir. Se conservan hasta 90 días
+                    después de que termina el evento
+                  </li>
+                  <li>
+                    Días en que abres la sección Explorar, qué parte consultas y si
+                    llegaste desde el menú o desde un aviso. Se conservan 60 días y se
+                    analizan solo como totales
+                  </li>
                 </ul>
 
                 <h3>c) Datos de ubicación (opcionales)</h3>
                 <ul>
                   <li>
-                    Estado, municipio o ciudad asociados a una publicación, cuando
-                    el usuario los proporciona voluntariamente
+                    Estado, municipio, ciudad o localidad asociados a una publicación,
+                    cuando los proporcionas voluntariamente
+                  </li>
+                  <li>
+                    Ubicación de tu dispositivo, solo si pides detectarla al crear o
+                    editar una publicación y das permiso. La usamos para encontrar
+                    tu municipio y localidad. Si publicas con esa ubicación, guardamos
+                    las coordenadas aproximadas (con un margen de unos 100 metros)
+                    junto con la publicación, sin mostrarlas a otras personas. Puedes
+                    quitar la ubicación al editar la publicación
+                  </li>
+                </ul>
+                <p>
+                  Si usas «Cerca de mí» en Explorar, tu ubicación se utiliza
+                  únicamente en tu dispositivo para ordenar los eventos por
+                  distancia. En ese caso, TlaxApp no la recibe ni la guarda.
+                </p>
+
+                <h3>d) Datos de sesión y dispositivos</h3>
+                <ul>
+                  <li>
+                    Dirección IP, navegador, sistema operativo y fechas de inicio y
+                    último uso de cada sesión. Se eliminan cuando la sesión vence, como
+                    máximo 90 días después de iniciarla
+                  </li>
+                  <li>
+                    Navegador y sistema operativo de los dispositivos donde has iniciado
+                    sesión, para avisarte si alguien entra desde uno nuevo
+                  </li>
+                  <li>
+                    Datos técnicos necesarios para enviar notificaciones a los
+                    dispositivos donde las activaste. Puedes desactivarlas en
+                    Configuración
                   </li>
                 </ul>
 
@@ -283,6 +323,19 @@ export default function PoliticaDePrivacidad() {
                     Habilitar funciones sociales (seguir usuarios, dar like, comentar)
                   </li>
                   <li>Gestión de verificación y recuperación de cuenta</li>
+                  <li>
+                    Mostrar eventos, recordarte los eventos a los que piensas ir y
+                    avisarte si cambian o se cancelan. Si se cancelan o cambian a
+                    última hora, también te avisamos por correo
+                  </li>
+                  <li>
+                    Sugerir el municipio y la localidad de una publicación cuando usas
+                    la ubicación de tu dispositivo
+                  </li>
+                  <li>
+                    Proteger tu cuenta, detectar accesos inusuales y avisarte de inicios
+                    de sesión nuevos
+                  </li>
                 </ul>
 
                 <h3>Finalidades secundarias</h3>
@@ -293,7 +346,20 @@ export default function PoliticaDePrivacidad() {
                     Envío de promociones, publicidad o eventos relacionados con el
                     comercio local en Tlaxcala
                   </li>
+                  <li>
+                    Enviarte un resumen semanal de eventos, cuya notificación push puedes
+                    desactivar en Configuración
+                  </li>
+                  <li>Medir el uso de la sección Explorar para mejorarla</li>
                 </ul>
+                <p>
+                  Si no quieres que usemos tus datos para las finalidades
+                  secundarias, escríbenos a{" "}
+                  <a href={`mailto:${process.env.CORREO_LEGAL}`}>
+                    { process.env.CORREO_LEGAL }
+                  </a>
+                  . Esto no afecta tu cuenta ni el uso de TlaxApp.
+                </p>
 
                 {/* Sección 4: Cookies */}
                 <h2>4. Cookies y tecnologías similares</h2>
@@ -326,6 +392,12 @@ export default function PoliticaDePrivacidad() {
                   <li>
                     Para el funcionamiento técnico del servicio (proveedores de
                     hosting, servicios en la nube)
+                  </li>
+                  <li>
+                    Para mostrar el mapa de Explorar, tu dispositivo se conecta
+                    directamente con OpenFreeMap, que recibe tu dirección IP y la zona
+                    del mapa que consultas. Sus servidores están fuera de México.
+                    TlaxApp no le envía tu nombre, tu cuenta ni tu ubicación
                   </li>
                   <li>
                     Con el consentimiento expreso del titular de los datos

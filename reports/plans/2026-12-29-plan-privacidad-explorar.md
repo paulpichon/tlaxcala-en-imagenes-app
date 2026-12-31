@@ -8,7 +8,7 @@ related: "reports/plans/2026-12-22-plan-explorar.md"
 
 # Borrador: Política de Privacidad y Explorar
 
-> **Sin publicar.** Espera la aprobación de Paúl; conviene que lo revise alguien con conocimiento legal. La página `/legal/politica-de-privacidad` no se modificó.
+> **Textos aprobados por Paúl el 2026-12-31** y pasados a `/legal/politica-de-privacidad`, sin desplegar. Conviene que los revise alguien con conocimiento legal.
 >
 > **Actualizado el 2026-12-31:** finalidades corregidas y textos nuevos de GPS, sesiones y dispositivos.
 >
@@ -38,7 +38,7 @@ related: "reports/plans/2026-12-22-plan-explorar.md"
 **Sección 2 c), Datos de ubicación.** Reemplazar la lista por:
 
 > - Estado, municipio, ciudad o localidad asociados a una publicación, cuando los proporcionas voluntariamente
-> - Ubicación de tu dispositivo, solo si tocas «Estoy aquí ahora» al crear o editar una publicación y das permiso. La usamos para encontrar tu municipio y localidad. Si publicas con esa ubicación, guardamos las coordenadas aproximadas (con un margen de unos 100 metros) junto con la publicación, sin mostrarlas a otras personas. Puedes quitar la ubicación al editar la publicación
+> - Ubicación de tu dispositivo, solo si pides detectarla al crear o editar una publicación y das permiso. La usamos para encontrar tu municipio y localidad. Si publicas con esa ubicación, guardamos las coordenadas aproximadas (con un margen de unos 100 metros) junto con la publicación, sin mostrarlas a otras personas. Puedes quitar la ubicación al editar la publicación
 >
 > Si usas «Cerca de mí» en Explorar, tu ubicación se utiliza únicamente en tu dispositivo para ordenar los eventos por distancia. En ese caso, TlaxApp no la recibe ni la guarda.
 
@@ -58,10 +58,12 @@ related: "reports/plans/2026-12-22-plan-explorar.md"
 
 > - Enviarte un resumen semanal de eventos, cuya notificación push puedes desactivar en Configuración
 > - Medir el uso de la sección Explorar para mejorarla
+>
+> Si no quieres que usemos tus datos para las finalidades secundarias, escríbenos a [correo legal]. Esto no afecta tu cuenta ni el uso de TlaxApp.
 
 **Sección 5, Transferencias.** Agregar a la lista:
 
-> - Para mostrar el mapa de Explorar, tu dispositivo se conecta directamente con OpenFreeMap, que recibe tu dirección IP y la zona del mapa que consultas. TlaxApp no le envía tu nombre, tu cuenta ni tu ubicación.
+> - Para mostrar el mapa de Explorar, tu dispositivo se conecta directamente con OpenFreeMap, que recibe tu dirección IP y la zona del mapa que consultas. Sus servidores están fuera de México. TlaxApp no le envía tu nombre, tu cuenta ni tu ubicación.
 
 ## Por confirmar antes de publicar
 
@@ -71,9 +73,12 @@ related: "reports/plans/2026-12-22-plan-explorar.md"
 - [x] GPS, sesiones y dispositivos. Fuentes en el backend: `controllers/ubicacion.js`, `controllers/posteos.js`, `helpers/redondear-coordenadas.js`, `models/UserToken.js` y `models/Usuario.js`.
 - [ ] **Requisito antes de publicar:** el backend debe devolver las coordenadas de una publicación (`ubicacion.coordinates`) solo a su autor, que las necesita al editar. Decidido por Paúl el 2026-12-31. Hasta que esté desplegado, «sin mostrarlas a otras personas» del inciso c) no es cierto.
 - [x] Registros del servidor con la IP en avisos de seguridad: según Paúl (2026-12-31), DigitalOcean App Platform no los conserva a largo plazo; se borran al reiniciar o desplegar. Los de compilación y despliegue duran 90 días y no incluyen IP. No se agrega nada a la política.
-- [ ] Preguntas legales:
-  - si la conexión con OpenFreeMap cuenta como transferencia y si hay que decir que sus servidores están fuera de México;
-  - si es correcta la división entre finalidades primarias y secundarias, y cómo puede alguien negarse a las secundarias.
+- [x] Servidores de OpenFreeMap fuera de México: se dice en cualquier caso (decidido por Paúl el 2026-12-31).
+- [ ] **Exclusión de las finalidades secundarias.** La política ofrece pedirla por correo, pero el backend aún no puede excluir a una persona. Hay que dejar de registrar su uso de Explorar y de mandarle el resumen semanal y la publicidad.
+- [ ] Preguntas para un abogado (no bloquean, según Paúl):
+  - si la conexión con OpenFreeMap cuenta como transferencia y si basta con informarla;
+  - si es correcta la división entre finalidades primarias y secundarias;
+  - si basta un correo para negarse a las secundarias o debe poder hacerse antes de crear la cuenta.
 - [x] Se trata como cambio sustancial y se avisa a los usuarios con una notificación en la app (decidido por Paúl el 2026-12-31).
-- [ ] Enviar ese aviso al publicar la política, con enlace a `/legal/politica-de-privacidad`.
-- [ ] Actualizar la fecha en los tres lugares de `page.tsx`: el texto visible, `last-modified` y `dateModified`.
+- [ ] Enviar ese aviso (lo hace Paúl) al publicar la política, con enlace a `/legal/politica-de-privacidad`.
+- [x] Fecha en los tres lugares de `page.tsx`: «Enero 2027», `2027-01` y `2027-01-01`. Ajustarla si se publica en otro mes.
