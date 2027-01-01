@@ -84,7 +84,7 @@ export const metadata: Metadata = {
   // Metadata adicional para documentos legales
   other: {
     'document-type': 'legal',
-    'last-modified': '2027-01',
+    'last-modified': '2027-01-01',
     'language': 'es-MX',
   },
 };
@@ -94,7 +94,7 @@ export const metadata: Metadata = {
  * 
  * Documento legal que describe:
  * - Responsable del tratamiento de datos personales
- * - Tipos de datos recopilados (identificación, uso, ubicación opcional, sesión y dispositivos)
+ * - Tipos de datos recopilados (identificación, uso, ubicación opcional con colonia o barrio, sesión y dispositivos)
  * - Finalidades del tratamiento (primarias y secundarias)
  * - Uso de cookies y tecnologías similares
  * - Política de transferencias de datos
@@ -196,7 +196,7 @@ export default function PoliticaDePrivacidad() {
               <div className={politica.contenedor_titulos}>
                 <h1 className={politica.titulo}>Política de Privacidad</h1>
                 <p className={politica.fecha}>
-                  Última actualización: <strong>Enero 2027</strong>
+                  Última actualización: <strong>1 de enero de 2027</strong>
                 </p>
               </div>
 
@@ -272,9 +272,17 @@ export default function PoliticaDePrivacidad() {
                     cuando los proporcionas voluntariamente
                   </li>
                   <li>
+                    Colonia o barrio de una publicación. Es opcional y solo se publica
+                    si lo eliges. Lo ve cualquier persona que pueda ver la
+                    publicación; si es pública, también quien abra el enlace sin
+                    iniciar sesión. Puedes quitarlo al editar la publicación
+                  </li>
+                  <li>
                     Ubicación de tu dispositivo, solo si pides detectarla al crear o
                     editar una publicación y das permiso. La usamos para encontrar
-                    tu municipio y localidad. Si publicas con esa ubicación, guardamos
+                    tu municipio y localidad, y podemos sugerirte una colonia o
+                    barrio. Si no eliges la sugerencia, no la guardamos en la
+                    publicación. Si publicas con esa ubicación, guardamos
                     las coordenadas aproximadas (con un margen de unos 100 metros)
                     junto con la publicación, sin mostrarlas a otras personas. Puedes
                     quitar la ubicación al editar la publicación
@@ -329,8 +337,8 @@ export default function PoliticaDePrivacidad() {
                     última hora, también te avisamos por correo
                   </li>
                   <li>
-                    Sugerir el municipio y la localidad de una publicación cuando usas
-                    la ubicación de tu dispositivo
+                    Sugerir el municipio, la localidad y la colonia o barrio de una
+                    publicación cuando usas la ubicación de tu dispositivo
                   </li>
                   <li>
                     Proteger tu cuenta, detectar accesos inusuales y avisarte de inicios
