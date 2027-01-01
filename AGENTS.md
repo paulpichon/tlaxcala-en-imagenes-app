@@ -123,6 +123,12 @@ La ubicación es opcional y con el municipio basta. Solo aplica a `CrearPosteoMo
 
 - **Recordatorio:** al tocar «Publicar» con visibilidad `publico` y sin municipio se muestra un aviso (`ModalConfirmar` con `alternativa`), **una sola vez por foto**. Cerrarlo de cualquier forma cuenta como visto; solo se reinicia en `resetForm` (foto nueva o formulario limpio). Coordenadas sin municipio cuentan como «sin ubicación».
 - **Sin municipio no se envía ningún dato de ubicación**, tampoco `lat`/`lng`: fuera de Tlaxcala el GPS da coordenadas que la persona no ve en pantalla, y el backend las guardaría.
+- **Colonia o barrio** (también al editar; contrato: `SPECS-MUNICIPIOS-LOCALIDADES.md` §9 del backend):
+  - Siempre la elige la persona. El GPS solo la sugiere, con una casilla sin marcar (`SugerenciaColonia`); sin marcarla no se envía ni se muestra. Lo dice la política de privacidad.
+  - Se envía solo el id (`asentamiento`), con municipio y localidad. Cambiar cualquiera de los dos la limpia.
+  - **Un `PUT` con datos de ubicación y sin `asentamiento` quita la colonia guardada:** hay que reenviarla siempre que siga elegida. Para quitar solo la colonia se reenvía el resto de la ubicación; `{ asentamiento: null }` solo responde `200` y no la quita.
+  - Un backend anterior no manda `asentamientos` ni `asentamiento_sugerido`, y las publicaciones anteriores no traen `asentamiento`: tratarlo como «sin colonia».
+  - Un `400` de ubicación limpia la colonia y llama a `invalidarCatalogos()`, que hace que los selectores abiertos recarguen el catálogo.
 - El GPS («Estoy aquí ahora») da el lugar actual de la persona, no el de la foto, y el permiso solo se pide al tocar el botón.
 - Probado con `.claude/skills/verificar-pantalla/escenarios/publicar.mjs` y en iPhone (diciembre de 2026).
 

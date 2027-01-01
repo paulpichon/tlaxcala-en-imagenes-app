@@ -2,10 +2,11 @@
 import { posteo, usuario, usuarios } from "./datos.mjs";
 
 const ubicacion = { ciudad: "Apizaco", estado: "Tlaxcala", pais: "México", localidadNombre: "Santa María Texcalac" };
+const conColonia = { ...ubicacion, asentamiento: "a1", asentamientoNombre: "Quinta Sección Colonia Agrícola de Dolores" };
 const fundador = { insignias: [{ tipo: "fundador", otorgadaAt: "2026-12-14T06:00:00Z" }] };
 const FEED = [
   posteo(0, { _idUsuario: usuario(4, fundador), ubicacion, totalComentarios: 1234, likesCount: 1234 }), // nombre largo, con insignia y «Seguir»
-  posteo(1, { _idUsuario: usuario(3), hasLiked: true, isFollowing: true, likesCount: 1, totalComentarios: 1 }),
+  posteo(1, { _idUsuario: usuario(3), ubicacion: conColonia, hasLiked: true, isFollowing: true, likesCount: 1, totalComentarios: 1 }),
   posteo(2, { _idUsuario: usuario(2), likesCount: 0, comentariosActivos: false }),
   posteo(3, { _idUsuario: usuario(5), texto: "" }),
 ];

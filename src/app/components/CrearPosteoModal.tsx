@@ -9,6 +9,7 @@ import perfil from "../ui/perfil/perfil.module.css";
 import ModalConfirmar from "./ModalConfirmar";
 import SelectorVisibilidad from "./posteo/SelectorVisibilidad";
 import UbicacionElegida from "./posteo/UbicacionElegida";
+import SugerenciaColonia from "./posteo/SugerenciaColonia";
 import ToastGlobal from "./ToastGlobal";
 import { useEffect, useId, useRef, useState } from "react";
 import { CrearPosteoModalProps } from "@/types/types";
@@ -61,6 +62,10 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated, ubicaci
     estado,
     pais,
     localidad,
+    colonia,
+    setColonia,
+    coloniaSugerida,
+    limpiarColonia,
     setMunicipioId,
     setCiudad,
     setEstado,
@@ -101,6 +106,7 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated, ubicaci
     setLocalidad(null);
     setLat(null);
     setLng(null);
+    limpiarColonia();
   };
 
   // Mantener visible el toast por unos segundos
@@ -346,7 +352,12 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated, ubicaci
                           pais={pais}
                           detectada={Boolean(lat && lng)}
                           localidad={localidad}
+                          colonia={colonia}
                         />
+                      )}
+
+                      {coloniaSugerida && (
+                        <SugerenciaColonia sugerida={coloniaSugerida} elegida={colonia} onElegir={setColonia} />
                       )}
 
                       {ubicacionError && !municipioId && (
@@ -355,10 +366,12 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated, ubicaci
                         </div>
                       )}
 
-                      {/* Selector manual en cascada (municipio → localidad) */}
+                      {/* Selector manual en cascada (municipio → localidad → colonia) */}
                       <ManualMunicipioSelector
                         municipio={municipioId}
                         localidadClave={localidad?.clave ?? null}
+                        colonia={colonia}
+                        onColonia={setColonia}
                         etiqueta="Elegir municipio"
                         opcionVacia="Sin municipio"
                         onSelect={(id, data, localidadSel) => {
@@ -375,6 +388,7 @@ export default function CrearPosteoModal({ show, onClose, onPostCreated, ubicaci
                           setEstado(data.estado);
                           setPais(data.pais);
                           setLocalidad(localidadSel);
+                          limpiarColonia();
                         }}
                       />
                     </div>

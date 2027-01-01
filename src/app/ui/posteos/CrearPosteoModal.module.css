@@ -112,6 +112,23 @@
 .seccion select {
   min-height: 44px;
 }
+/* Casilla de la colonia sugerida: toda la fila se puede tocar */
+.sugerencia {
+  min-height: 44px;
+  border: 1px solid var(--tlx-borde);
+  border-radius: var(--tlx-radio);
+  background-color: var(--tlx-fondo);
+  cursor: pointer;
+}
+.sugerencia input {
+  width: 22px;
+  height: 22px;
+  border-color: var(--tlx-texto-secundario);
+}
+.sugerencia input:checked {
+  background-color: var(--tlx-cafe-enlace);
+  border-color: var(--tlx-cafe-enlace);
+}
 .seccion_titulo {
   display: flex;
   align-items: center;

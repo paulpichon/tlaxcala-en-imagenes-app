@@ -20,7 +20,7 @@ import {
   ApiErrorCode,
   type Operacion,
 } from "@/lib/apiClient";
-import { invalidarCatalogos } from "@/lib/catalogos";
+import { invalidarCatalogos, mensajeUbicacionInvalida } from "@/lib/catalogos";
 import { MAX_TEXTO_POSTEO } from "@/lib/validaciones";
 import { AYUDA_ENLACE_MAPAS } from "@/lib/enlaces";
 import EmojiPicker from "../EmojiPicker";
@@ -31,6 +31,7 @@ import perfil from "@/app/ui/perfil/perfil.module.css";
 import ModalConfirmar from "../ModalConfirmar";
 import SelectorVisibilidad from "./SelectorVisibilidad";
 import UbicacionElegida from "./UbicacionElegida";
+import SugerenciaColonia from "./SugerenciaColonia";
 
 // Ubicación normalizada para comparar el formulario contra lo guardado en el posteo
 type SnapshotUbicacion = {
@@ -39,6 +40,7 @@ type SnapshotUbicacion = {
   estado: string | null;
   pais: string | null;
   localidadClave: string | null;
+  asentamiento: string | null;
   lat: number | null;
   lng: number | null;
 };
@@ -73,6 +75,7 @@ function snapshotDesdePosteo(u?: Posteo["ubicacion"]): SnapshotUbicacion {
     estado: normalizada?.estado || null,
     pais: normalizada?.pais || null,
     localidadClave: normalizada?.localidadClave || null,
+    asentamiento: normalizada?.asentamiento || null, // posts anteriores: null o ausente
     lat: coords && coords.length >= 2 ? coords[1] : null,
     lng: coords && coords.length >= 2 ? coords[0] : null,
   };
@@ -84,6 +87,7 @@ const esMismaUbicacion = (a: SnapshotUbicacion, b: SnapshotUbicacion): boolean =
   a.estado === b.estado &&
   a.pais === b.pais &&
   a.localidadClave === b.localidadClave &&
+  a.asentamiento === b.asentamiento &&
   a.lat === b.lat &&
   a.lng === b.lng;
 
@@ -152,6 +156,10 @@ export default function EditarPosteoModal({
     loadingUbicacion,
     ubicacionError,
     cancelarDeteccion,
+    colonia,
+    setColonia,
+    coloniaSugerida,
+    limpiarColonia,
     municipioId,
     ciudad,
     estado,
@@ -184,6 +192,7 @@ export default function EditarPosteoModal({
 
   useEffect(() => {
     cancelarDeteccion();
+    limpiarColonia();
     setVisibilidad(posteo?.visibilidad ?? "publico");
     if (posteo?.ubicacion) {
       const ubicacionNormalizada = normalizarUbicacionBackend(posteo.ubicacion);
@@ -200,6 +209,11 @@ export default function EditarPosteoModal({
           ? { clave: localidadClave, nombre: localidadNombre }
           : null
       );
+
+      const { asentamiento, asentamientoNombre } = ubicacionNormalizada;
+      if (asentamiento && asentamientoNombre) {
+        setColonia({ id: asentamiento, nombre: asentamientoNombre });
+      }
 
       // ✅ Verificación ultra-segura
       // Comprobamos que existan las coordenadas y que el array interno no sea null
@@ -230,6 +244,7 @@ export default function EditarPosteoModal({
       estado,
       pais,
       localidadClave: localidad?.clave ?? null,
+      asentamiento: colonia?.id ?? null,
       lat,
       lng,
     });
@@ -272,6 +287,7 @@ export default function EditarPosteoModal({
     setEstado(null);
     setPais(null);
     setLocalidad(null);
+    limpiarColonia();
     setLat(null);
     setLng(null);
   };
@@ -302,6 +318,7 @@ export default function EditarPosteoModal({
     }
 
     let operacionError: Operacion = "editar_posteo";
+    let enviaUbicacion = false;
 
     try {
       setLoading(true);
@@ -313,6 +330,7 @@ export default function EditarPosteoModal({
         estado,
         pais,
         localidadClave: localidad?.clave ?? null,
+        asentamiento: colonia?.id ?? null,
         lat,
         lng,
       };
@@ -323,6 +341,7 @@ export default function EditarPosteoModal({
       // Regla de Oro (spec): enviar campos de ubicación SOLO si el usuario los modificó.
       // Los vacíos en el PUT significan "no tocar", nunca borrar la ubicación guardada.
       const putConUbicacion = ubicacionElegida && huboCambiosUbicacion;
+      enviaUbicacion = putConUbicacion;
 
       // El backend no mandó las coordenadas guardadas (sesión vencida que no se pudo
       // renovar): este PUT las borraría sin que el autor lo sepa.
@@ -334,7 +353,7 @@ export default function EditarPosteoModal({
         municipioId === inicial.municipioId
       ) {
         setToastMessage(
-          "No pudimos cargar la ubicación exacta de esta publicación. Recarga la página para cambiar la localidad."
+          "No pudimos cargar la ubicación exacta de esta publicación. Recarga la página para cambiar la localidad o la colonia."
         );
         setToastType("danger");
         return;
@@ -366,6 +385,9 @@ export default function EditarPosteoModal({
           // Clave INEGI; el backend valida que pertenezca al municipio
           if (localidad) {
             body.localidadClave = localidad.clave;
+            // Un PUT con ubicación y sin `asentamiento` quita la colonia guardada:
+            // se reenvía siempre que siga elegida y se omite para quitarla.
+            if (colonia) body.asentamiento = colonia.id;
           }
           if (lat !== null && lng !== null) {
             body.lat = lat;
@@ -413,15 +435,15 @@ export default function EditarPosteoModal({
         setToastMessage("La publicación ya no existe");
         setToastType("danger");
       } else if (isApiErrorCode(err, ApiErrorCode.BAD_REQUEST)) {
-        // 400 típico: municipio inexistente o localidad ajena al municipio.
-        // Catálogo obsoleto → invalidar y pedir re-selección.
-        invalidarCatalogos();
-        setToastMessage(
-          getApiErrorMessage(
-            err,
-            "Datos de ubicación inválidos. Vuelve a seleccionar municipio y localidad"
-          )
-        );
+        if (enviaUbicacion) {
+          // 400 típico: municipio inexistente, o localidad o colonia que no corresponden.
+          // Catálogo obsoleto → recargarlo y pedir re-selección.
+          limpiarColonia();
+          invalidarCatalogos();
+          setToastMessage(mensajeUbicacionInvalida(err));
+        } else {
+          setToastMessage(getApiErrorMessage(err));
+        }
         setToastType("danger");
       } else if (isForbidden(err)) {
         setToastMessage(
@@ -519,7 +541,12 @@ export default function EditarPosteoModal({
                       pais={pais}
                       detectada={Boolean(lat && lng)}
                       localidad={localidad}
+                      colonia={colonia}
                     />
+                  )}
+
+                  {coloniaSugerida && (
+                    <SugerenciaColonia sugerida={coloniaSugerida} elegida={colonia} onElegir={setColonia} />
                   )}
 
                   {ubicacionError && (
@@ -531,6 +558,8 @@ export default function EditarPosteoModal({
                   <ManualMunicipioSelector
                     municipio={municipioId}
                     localidadClave={localidad?.clave ?? null}
+                    colonia={colonia}
+                    onColonia={setColonia}
                     onSelect={(id, data, localidadSel) => {
                       cancelarDeteccion();
                       // Cambiar de municipio abandona el GPS detectado; volver al
@@ -548,6 +577,7 @@ export default function EditarPosteoModal({
                       setEstado(data.estado);
                       setPais(data.pais);
                       setLocalidad(localidadSel);
+                      limpiarColonia();
                     }}
                   />
                 </div>

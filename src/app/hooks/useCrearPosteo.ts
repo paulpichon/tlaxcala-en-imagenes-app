@@ -15,7 +15,7 @@ import {
   getApiErrorMessage,
   ApiErrorCode,
 } from "@/lib/apiClient";
-import { invalidarCatalogos } from "@/lib/catalogos";
+import { invalidarCatalogos, mensajeUbicacionInvalida } from "@/lib/catalogos";
 import { borrarFeeds } from "@/lib/cacheFeed";
 import { sumarPosteoFundador } from "@/lib/fundadores";
 
@@ -86,6 +86,7 @@ export function useCrearPosteo(
     setLocalidad(ubicacionInicial?.localidad ?? null);
     setLat(null); // sin esto, la siguiente publicación enviaría las coordenadas de esta
     setLng(null);
+    limpiarColonia(); // la del evento tampoco se propone: siempre la elige la persona
   };
 
   /*
@@ -128,6 +129,10 @@ export function useCrearPosteo(
     loadingUbicacion,
     ubicacionError,
     cancelarDeteccion,
+    colonia,
+    setColonia,
+    coloniaSugerida,
+    limpiarColonia,
     municipioId,
     ciudad,
     estado,
@@ -208,6 +213,7 @@ export function useCrearPosteo(
         // Localidad INEGI (4 dígitos); el backend resuelve y valida el nombre
         // contra la colección Municipio.
         if (localidad) formData.append("localidadClave", localidad.clave);
+        if (localidad && colonia) formData.append("asentamiento", colonia.id);
         if (lat) formData.append("lat", String(lat));
         if (lng) formData.append("lng", String(lng));
       }
@@ -239,15 +245,15 @@ export function useCrearPosteo(
       if (err instanceof ZodError) {
         setErrors(err.issues.map((e) => e.message));
       } else if (isApiErrorCode(err, ApiErrorCode.BAD_REQUEST)) {
-        // 400 típico: municipio inexistente o localidad ajena al municipio.
-        // El catálogo local quedó obsoleto → invalidar y pedir re-selección.
-        invalidarCatalogos();
-        setErrors([
-          getApiErrorMessage(
-            err,
-            "Datos de ubicación inválidos. Vuelve a seleccionar municipio y localidad"
-          ),
-        ]);
+        if (municipioId && !sinUbicacion) {
+          // 400 típico: municipio inexistente, o localidad o colonia que no corresponden.
+          // El catálogo local quedó obsoleto → recargarlo y pedir re-selección.
+          limpiarColonia();
+          invalidarCatalogos();
+          setErrors([mensajeUbicacionInvalida(err)]);
+        } else {
+          setErrors([getApiErrorMessage(err)]);
+        }
       } else {
         setErrors([getUserMessage(err, 'crear_posteo')]);
       }
@@ -300,6 +306,10 @@ export function useCrearPosteo(
     estado,
     pais,
     localidad,
+    colonia,
+    setColonia,
+    coloniaSugerida,
+    limpiarColonia,
     setMunicipioId,
     setCiudad,
     setEstado,

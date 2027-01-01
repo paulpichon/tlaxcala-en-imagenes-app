@@ -9,7 +9,7 @@
 //   publicar, llamar invalidarCatalogos() y pedir re-selección (spec §4).
 
 import { ApiResponse, Localidad, Municipio } from "@/types/types";
-import { apiGet } from "@/lib/apiClient";
+import { apiGet, getApiErrorMessage } from "@/lib/apiClient";
 
 export type FetchWithAuthFn = (
   input: RequestInfo,
@@ -21,22 +21,29 @@ export type FetchWithAuthFn = (
 let municipiosCache: Municipio[] | null = null;
 let municipiosInFlight: Promise<Municipio[]> | null = null;
 
+// Sube con cada invalidación: una petición anterior ya no llena la caché
+let version = 0;
+const oyentes = new Set<() => void>();
+
 export async function getMunicipios(
   fetchWithAuth: FetchWithAuthFn
 ): Promise<Municipio[]> {
   if (municipiosCache) return municipiosCache;
 
   if (!municipiosInFlight) {
-    municipiosInFlight = apiGet<
+    const pedida = version;
+    const peticion = apiGet<
       ApiResponse<{ municipios: Municipio[] }>
     >(fetchWithAuth, "/api/municipios")
       .then((data) => {
-        municipiosCache = data.data.municipios || [];
-        return municipiosCache;
+        const municipios = data.data.municipios || [];
+        if (pedida === version) municipiosCache = municipios;
+        return municipios;
       })
       .finally(() => {
-        municipiosInFlight = null;
+        if (municipiosInFlight === peticion) municipiosInFlight = null;
       });
+    municipiosInFlight = peticion;
   }
 
   return municipiosInFlight;
@@ -57,7 +64,8 @@ export async function getLocalidades(
 
   let inFlight = localidadesInFlight.get(claveMunicipio);
   if (!inFlight) {
-    inFlight = apiGet<
+    const pedida = version;
+    const peticion = apiGet<
       ApiResponse<{ municipio: string; localidades: Localidad[] }>
     >(
       fetchWithAuth,
@@ -65,27 +73,44 @@ export async function getLocalidades(
     )
       .then((data) => {
         const localidades = data.data.localidades || [];
-        localidadesCache.set(claveMunicipio, localidades);
+        if (pedida === version) localidadesCache.set(claveMunicipio, localidades);
         return localidades;
       })
       .finally(() => {
-        localidadesInFlight.delete(claveMunicipio);
+        if (localidadesInFlight.get(claveMunicipio) === peticion) {
+          localidadesInFlight.delete(claveMunicipio);
+        }
       });
-    localidadesInFlight.set(claveMunicipio, inFlight);
+    inFlight = peticion;
+    localidadesInFlight.set(claveMunicipio, peticion);
   }
 
   return inFlight;
 }
 
 // ── Invalidación ──
-// Con clave: descarta solo las localidades de ese municipio.
-// Sin clave: descarta todo el catálogo (usar tras un 400 del backend).
+// Descarta todo el catálogo (usar tras un 400 de ubicación del backend) y avisa
+// a los selectores abiertos para que lo vuelvan a pedir.
 
-export function invalidarCatalogos(claveMunicipio?: number): void {
-  if (typeof claveMunicipio === "number") {
-    localidadesCache.delete(claveMunicipio);
-  } else {
-    municipiosCache = null;
-    localidadesCache.clear();
-  }
+export function invalidarCatalogos(): void {
+  version++;
+  municipiosCache = null;
+  municipiosInFlight = null;
+  localidadesCache.clear();
+  localidadesInFlight.clear();
+  oyentes.forEach((avisar) => avisar());
+}
+
+/** Aviso para un 400 de ubicación: municipio, localidad y colonia comparten código. */
+export const mensajeUbicacionInvalida = (err: unknown) =>
+  `${getApiErrorMessage(err, "Datos de ubicación inválidos").replace(/\.$/, "")}. Vuelve a elegir la ubicación.`;
+
+/** Para `useSyncExternalStore`: cambia cuando hay que volver a pedir el catálogo. */
+export const versionCatalogos = () => version;
+
+export function suscribirCatalogos(avisar: () => void): () => void {
+  oyentes.add(avisar);
+  return () => {
+    oyentes.delete(avisar);
+  };
 }

@@ -32,6 +32,9 @@ export interface Posteo {
     pais?: string;
     localidadClave?: string | null; // clave INEGI de 4 dígitos, ej. "0024" (posts antiguos: null)
     localidadNombre?: string | null; // resuelto por el backend, solo lectura
+    // Colonia o barrio que eligió la persona. En publicaciones anteriores es null o no viene
+    asentamiento?: string | null; // id
+    asentamientoNombre?: string | null; // resuelto por el backend, solo lectura
     esExacta?: boolean; // true solo si la ubicación provino de GPS (coordenadas redondeadas a 3 decimales)
     // Solo las recibe el autor; a los demás les llega null
     coordinates?: {
@@ -426,7 +429,19 @@ export interface Localidad {
     type: "Point";
     coordinates: [number, number]; // [lng, lat] — orden GeoJSON
   };
+  /** Colonias, barrios, etc. Un backend anterior no lo manda: tratar `undefined` como `[]`. */
+  asentamientos?: Asentamiento[];
 }
+
+/** Colonia, barrio o similar dentro de una localidad. Puede haber dos con el mismo nombre y distinto `tipo`. */
+export interface Asentamiento {
+  id: string;
+  nombre: string;
+  tipo: string;
+}
+
+/** Colonia elegida: el id se envía y el nombre se muestra. */
+export type SeleccionColonia = Pick<Asentamiento, "id" | "nombre">;
 
 // Selección mínima que propaga el selector en cascada (clave para enviar + nombre para UI/optimista)
 export interface SeleccionLocalidad {

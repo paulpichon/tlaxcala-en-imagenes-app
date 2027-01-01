@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { apiPost, getUserMessage } from "@/lib/apiClient";
-import { ApiResponse, LocalidadCercana } from "@/types/types";
+import { ApiResponse, Asentamiento, LocalidadCercana, SeleccionColonia } from "@/types/types";
 
 export function useObtenerUbicacion() {
   const { fetchWithAuth } = useAuth();
@@ -19,6 +19,17 @@ export function useObtenerUbicacion() {
   // Guardar coordenadas y datos de ubicacion en el estado del componente
   const [lat, setLat] = useState<number | null>(null);
   const [lng, setLng] = useState<number | null>(null);
+
+  // Colonia o barrio. Solo se envía la elegida; la sugerida por el GPS es una propuesta
+  // que la persona confirma con una casilla (privacidad: nunca se marca sola)
+  const [colonia, setColonia] = useState<SeleccionColonia | null>(null);
+  const [coloniaSugerida, setColoniaSugerida] = useState<SeleccionColonia | null>(null);
+
+  /** Al cambiar de municipio o localidad, quitar la ubicación o cambiar de foto. */
+  const limpiarColonia = () => {
+    setColonia(null);
+    setColoniaSugerida(null);
+  };
 
   // Número de la última detección: una respuesta de otra anterior se descarta
   const deteccion = useRef(0);
@@ -49,6 +60,7 @@ export function useObtenerUbicacion() {
     try {
       setLoadingUbicacion(true);
       setUbicacionError(null);
+      limpiarColonia();
 
       // 1️⃣ Obtener coordenadas del navegador
       const coords = await new Promise<GeolocationCoordinates>((resolve, reject) => {
@@ -68,6 +80,8 @@ export function useObtenerUbicacion() {
       const data = await apiPost<ApiResponse<{
         municipio?: { _id: string; nombreMunicipio: string; nombreEntidad: string };
         localidad_cercana?: LocalidadCercana | null;
+        /** Un backend anterior no lo manda. */
+        asentamiento_sugerido?: Asentamiento | null;
         metodo?: string;
         precision?: string;
       }>>(fetchWithAuth, "/api/ubicacion/reverse", {
@@ -86,6 +100,8 @@ export function useObtenerUbicacion() {
       setMunicipioId(data.data.municipio?._id || null);
       setCiudad(data.data.municipio?.nombreMunicipio || null);
       setEstado(data.data.municipio?.nombreEntidad || null);
+      const sugerida = cercana && data.data.asentamiento_sugerido;
+      setColoniaSugerida(sugerida ? { id: sugerida.id, nombre: sugerida.nombre } : null);
       setPais("México"); // Asumimos que siempre sera Mexico, ya que el servicio solo devuelve municipios mexicanos
 
       return {
@@ -115,6 +131,11 @@ export function useObtenerUbicacion() {
     loadingUbicacion,
     ubicacionError,
     cancelarDeteccion,
+
+    colonia,
+    setColonia,
+    coloniaSugerida,
+    limpiarColonia,
 
     municipioId,
     ciudad,

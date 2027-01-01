@@ -687,7 +687,12 @@ export default {
     },
     publicar: {
       ruta: "/explorar/evento/curso",
-      api: { "POST /api/posteos": { datos: { posteo: posteo(9) }, retraso: 300 } },
+      api: {
+        "POST /api/posteos": { datos: { posteo: posteo(9) }, retraso: 300 },
+        // La colonia del evento no se propone para la foto
+        "GET /api/eventos/:id": ficha({ localidad: { ...LUGARES.tlaxcala[0], asentamiento: "Centro" } }),
+        "GET /api/municipios/:clave/localidades": { datos: { municipio: "Tlaxcala", localidades: [{ clave: "0001", nombre: "Tlaxcala de Xicohténcatl", asentamientos: [{ id: "a1", nombre: "Centro", tipo: "colonia" }] }] } },
+      },
       async pasos(p) {
         await p.evaluar(() => {
           window.__envios = [];
@@ -712,7 +717,7 @@ export default {
         await p.espera(300);
         await elegirFoto();
         await p.reposo();
-        p.comprobar((await selects()) === "m33,0001", `lugar propuesto: ${await selects()}`);
+        p.comprobar((await selects()) === "m33,0001,", `lugar propuesto: ${await selects()}`);
         await p.evaluar(() => document.querySelector("[role=dialog] select").scrollIntoView({ block: "end", behavior: "instant" }));
         await p.revisar("lugar");
         // Se puede cambiar, y otra foto vuelve al lugar del evento
@@ -725,7 +730,7 @@ export default {
         await p.evaluar(() => [...document.querySelectorAll("[role=dialog] button")].find((b) => b.innerText.trim() === "Publicar").click());
         await p.espera(900);
         const [envio] = await p.evaluar(() => window.__envios);
-        p.comprobar(envio?.municipio === "m33" && envio.localidadClave === "0001" && !("lat" in envio), `envío ${JSON.stringify(envio)}`);
+        p.comprobar(envio?.municipio === "m33" && envio.localidadClave === "0001" && !("lat" in envio) && !("asentamiento" in envio), `envío ${JSON.stringify(envio)}`);
         p.comprobar(await p.hayTexto("se creó con éxito"), "no confirma la publicación");
       },
     },
