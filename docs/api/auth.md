@@ -152,7 +152,7 @@ Content-Type: application/json
 - Código de estado: `200`
 - Cookies: `Set-Cookie: accessToken=…; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=3600` y `refreshToken=…` (`Max-Age=604800`). Los `Max-Age` mostrados corresponden a los defaults (`ACCESS_TOKEN_EXPIRY=1h`, `REFRESH_TOKEN_EXPIRY=7d`, `helpers/tokensUtils.js:20-21`); el valor real se deriva del `exp` de cada token recién firmado (`helpers/tokensUtils.js:88-106`, `helpers/vigencia-cookie.js`).
 - Claims (`helpers/tokensUtils.js:7-9`): access `{ id, tokenVersion, sid }`; refresh `{ id, tokenVersion, sid, jti, type: "refresh" }`. Ambos firmados **solo con HS256** (`helpers/tokensUtils.js:23-24`).
-- Cuerpo (forma exacta de `controllers/auth.js:224-237`):
+- Cuerpo (forma exacta de `controllers/auth.js:224-239`):
 ```json
 {
   "success": true,
@@ -168,6 +168,7 @@ Content-Type: application/json
       "fecha_actualizacion": "2026-10-01T10:00:00.000Z",
       "url": "ana-lopez-3f9a1",
       "nombre_completo_changed_at": null,
+      "insignias": [{ "tipo": "fundador", "otorgadaAt": "2026-12-14T06:10:00.000Z" }],
       "uid": "6650a1…",
       "_id": "6650a1…"
     }
@@ -195,6 +196,7 @@ Content-Type: application/json
 - Las cookies se emiten con `sameSite: 'none'`, `secure: true`: requiere `credentials: 'include'` y HTTPS.
 - Tras el login, usar `GET /api/auth/me` o el objeto `data.usuario` (incluye `uid` y `_id`).
 - ⚠ Discrepancia de contrato: `data.usuario` incluye `_id` **y** `uid`; `GET /api/auth/me` devuelve solo `uid` (ver `me`).
+- **`insignias` (2026-12-31):** siempre un arreglo (`[]` si no tiene), igual que en `/me`. La app muestra con ellas el menú de Explorar sin recargar. `fundador` (el progreso) sigue solo en `/me`.
 - **Cada login abre una sesión nueva** (no reemplaza las anteriores). La fila `UserToken` guarda `sessionId`, hash SHA-256 del refresh, `ipPrimera`/`ipUltima` (`ipCliente(req)`), `userAgent`, `deviceName`, `creadaEn`, `lastUsed` y `expiraEn` (`controllers/auth.js:194-212`). `expiraEn = min(exp del refresh, creadaEn + SESION_MAX_ABSOLUTA_DIAS)` (default 90 días, `helpers/vigencia-sesion.js:14,36-43`). La sesión aparece después en `GET /api/auth/sesiones`.
 - Efectos secundarios: además de la sesión, resetea `intentos_login`, borra `reset_password_token` y actualiza `ultimo_inicio_sesion` (`controllers/auth.js:218-223`).
 - **Aviso de seguridad (2026-11-25):** si es el primer login de esta cuenta desde ese navegador/OS (firma de user-agent nueva), se crea una `Notificacion` in-app `tipo: "seguridad"` con push y correo (sin cooldown) **después de responder** y best-effort (`controllers/auth.js:246-250`; `helpers/avisos-cuenta.js:76-113`). No cambia el contrato de la respuesta ni puede hacer fallar el login. La primera vez que la cuenta ve un dispositivo se siembra la lista **sin** avisar (`helpers/dispositivos-conocidos.js:38-59`).
